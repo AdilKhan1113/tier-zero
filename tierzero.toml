@@ -23,6 +23,7 @@ prompt_version = "v1"    # a folder in tierzero/agent/prompts. A new version nee
 # The groundedness judge used by the evaluation. Keep it separate from the agent's model where you can.
 provider = "auto"
 anthropic_model = "claude-sonnet-5-6"
+google_model = "gemini-3.1-flash-lite"
 ollama_model = "qwen3:4b-instruct"
 
 [retrieval]

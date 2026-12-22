@@ -245,7 +245,7 @@ def build_chat(settings: ModelSettings) -> BaseChatModel:
             model=settings.google_model,
             max_output_tokens=settings.max_tokens,
             timeout=90,
-            max_retries=3,
+            max_retries=6,  # the free models are often overloaded for a moment
             rate_limiter=limiter(settings.google_model, settings.google_requests_per_minute),
         )
     from langchain_ollama import ChatOllama
