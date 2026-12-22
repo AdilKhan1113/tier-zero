@@ -111,7 +111,7 @@ def run_all(
 ) -> None:
     """`only` runs one kind of agent and leaves every other saved result as it is.
 
-    Language models go through the tickets in parts of 30. `sample` stops after the first part. Unfinished runs get
+    Language models go through the tickets in parts. `sample` stops after the first part. Unfinished runs get
     their own file and their own table, never a column next to full runs.
     """
     results = settings.docs_dir / "results"

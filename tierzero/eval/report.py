@@ -293,8 +293,8 @@ def sample_section(sample: AgentRun, control: AgentRun) -> str:
     return f"""## A first look at {sample.name}
 
 Only {s.cases} of the {control.scores.cases} tickets, with the same mix of kinds, because this model is too slow
-or its key too limited for all of them so far. The other column is the same {s.cases} tickets, so the two can be compared. With so few tickets, only
-large gaps mean something.
+or its key too limited for all of them so far. The other column is the same {s.cases} tickets, so the two can be
+compared. With so few tickets, only large gaps mean something.
 
 {table([f"{s.cases} test tickets", sample.name, control.name], [[label, cell(s), cell(same)] for label, cell in rows])}
 
@@ -328,7 +328,7 @@ def readme_table(runs: Sequence[AgentRun], retrieval: RetrievalRun, samples: Seq
     )
     control = next((r for r in runs if r.provider == "baseline"), None)
     first_look = "".join(
-        f"First look at the local model {s.name}, on {s.scores.cases} of the tickets: {count(s.scores.decision)} right "
+        f"First look at {s.name}, on {s.scores.cases} of the tickets: {count(s.scores.decision)} right "
         f"decisions. The rules get {same_tickets(control, s).decision.k} of the same tickets right.\n\n"
         for s in samples
         if control

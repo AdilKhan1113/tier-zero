@@ -20,6 +20,8 @@ Tier Zero answers IT tickets before they reach a person. It sorts them, looks fo
 | Seconds per ticket, median | not run yet | not run yet | 0.05 |
 | Cost per ticket, median | not run yet | not run yet | $0 |
 
+First look at gemini-3.5-flash-lite, on 30 of the tickets: 24 of 30 right decisions. The rules get 25 of the same tickets right.
+
 Search finds **91.3%** of the right articles within its first five results (Hybrid (RRF), 77 held-out tickets, MRR 0.816). Brackets are 95% intervals. Last run: 2026-12-22 14:18 UTC.
 <!-- results:end -->
 
@@ -110,7 +112,7 @@ That is the free part, in about three minutes: search, the learning rule and the
 uv run tierzero eval --full
 ```
 
-**It works without paying.** Google gives out [free Gemini keys](https://aistudio.google.com/apikey) with a daily limit. The 120 tickets don't fit into one day, so the run goes in parts of 30. When the limit is reached, it stops, and the same command goes on the next day:
+**It works without paying.** Google gives out [free Gemini keys](https://aistudio.google.com/apikey) with a daily limit. The 120 tickets don't fit into one day, so the run goes in parts. When the limit is reached, it stops, and the same command goes on the next day:
 
 ```bash
 uv run tierzero eval --only hosted

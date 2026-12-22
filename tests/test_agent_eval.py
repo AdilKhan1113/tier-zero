@@ -481,12 +481,12 @@ def test_a_run_goes_on_where_the_daily_limit_stopped_it(
 
     first = run_in_parts(arm, cases, tmp_path, run)
     assert not first.complete and "limit" in first.problem
-    assert first.done and first.done.run.scores.cases == 60
+    assert first.done and first.done.run.scores.cases == 45
 
     limit = 99
     second = run_in_parts(arm, cases, tmp_path, run)
     assert second.complete and second.done
-    assert len(seen) == 4  # the first two weren't sent again
+    assert len(seen) == 7  # the first two weren't sent again
     whole = run_agent(arm, template, cases).run
     joined = second.done.run
     assert joined.scores.decision == whole.scores.decision
@@ -495,7 +495,7 @@ def test_a_run_goes_on_where_the_daily_limit_stopped_it(
 
     other = Arm("baseline", "Rules", own, verify=False)  # another experiment never reuses these parts
     run_in_parts(other, cases, tmp_path, run, first_only=True)
-    assert len(seen) == 5
+    assert len(seen) == 8
 
 
 def test_a_run_stops_early_when_every_model_call_fails(

@@ -1,4 +1,4 @@
-"""Long runs go in parts of 30 tickets.
+"""Long runs go in parts: first 30 tickets, which are enough for a first look, then 15 at a time.
 
 A free key has a daily limit, and a laptop gets closed. So every finished part is saved, and the same command goes
 on where the last one stopped. Until all parts are there, the finished ones count as a sample.
@@ -20,7 +20,7 @@ from tierzero.eval.agent_metrics import AgentRun, join, split
 from tierzero.eval.dataset import EvalCase
 from tierzero.eval.run_agent import Arm, EvaluationError, Finished
 
-SIZE = 30
+FIRST, NEXT = 30, 15
 
 
 class Part(BaseModel):
@@ -62,7 +62,8 @@ def run_in_parts(
     first_only: bool = False,
 ) -> Progress:
     """`run` sends some tickets through the agent. A part that is already saved isn't run again."""
-    wanted = split(cases, SIZE)
+    first, *others = split(cases, FIRST)
+    wanted = [first, *split([c for part in others for c in part], NEXT)]
     finished: list[Part] = []
     problem = ""
     for number, part in enumerate(wanted[:1] if first_only else wanted, start=1):
