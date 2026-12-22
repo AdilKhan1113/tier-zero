@@ -345,8 +345,44 @@ def review_article(article_id: str, body: ArticleReview, person: Technician, rt:
 # ---- metrics ----
 
 
+class Totals(BaseModel):
+    tickets: int
+    handled: int
+    solved: int
+    refused: int
+
+
+class CategoryCount(BaseModel):
+    category: str
+    tickets: int
+    solved: int
+
+
+class RunNumbers(BaseModel):
+    """Median and 95th percentile. Empty until the agent has run."""
+
+    runs: int
+    seconds: list[float] | None
+    cost: list[float] | None
+    models: list[str]
+
+
+class SlaNumbers(BaseModel):
+    warnings: int
+    missed: int
+
+
+class Metrics(BaseModel):
+    days: int
+    totals: Totals
+    by_category: list[CategoryCount]
+    runs: RunNumbers
+    sla: SlaNumbers
+    evaluation: dict[str, Any]  # the JSON files in docs/results, written by `tierzero eval`
+
+
 @router.get("/metrics")
-def metrics(rt: Rt, days: int = 30) -> dict[str, Any]:
+def metrics(rt: Rt, days: int = 30) -> Metrics:
     """Live numbers from this installation, and the saved evaluation runs."""
     since = {"days": min(max(days, 1), 365)}
     scope = "channel IN ('portal', 'email') AND created_at > now() - make_interval(days => %(days)s)"
@@ -383,14 +419,14 @@ def metrics(rt: Rt, days: int = 30) -> dict[str, Any]:
         )
     folder = rt.settings.docs_dir / "results"
     evaluation = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))}
-    return {
-        "days": since["days"],
-        "totals": totals,
-        "by_category": by_category,
-        "runs": runs,
-        "sla": sla,
-        "evaluation": evaluation,
-    }
+    return Metrics(
+        days=since["days"],
+        totals=Totals(**totals),
+        by_category=[CategoryCount(**r) for r in by_category],
+        runs=RunNumbers(**runs),
+        sla=SlaNumbers(**sla),
+        evaluation=evaluation,
+    )
 
 
 # ---- automations ----

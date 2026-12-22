@@ -1,0 +1,208 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Route, Routes } from "react-router";
+import { describe, expect, it } from "vitest";
+import { App } from "./App";
+import { Approvals } from "./console/Approvals";
+import { DraftReview } from "./console/DraftReview";
+import { Bars } from "./console/Metrics";
+import { Trace } from "./console/Trace";
+import { Attach } from "./portal/Attach";
+import { TicketPage } from "./portal/TicketPage";
+import { show } from "./testing";
+
+const mira = {
+  employee_id: "QF0013",
+  name: "Mira Quillmere",
+  title: "Route Planner",
+  location: "Marram Point",
+};
+const kofi = { employee_id: "QF0006", name: "Kofi Pebbleworth", title: "Technician", location: "Dunlow" };
+const at = "2026-12-22T12:00:00Z";
+
+describe("an employee's ticket", () => {
+  const ticket = {
+    id: 1001,
+    subject: "VPN",
+    body: "It doesn't work.",
+    created_at: at,
+    updated_at: at,
+    close_reason: null,
+    attachments: [],
+    messages: [],
+  };
+  const open = (status: string, more = {}) =>
+    show(
+      <Routes>
+        <Route path="/tickets/:id" element={<TicketPage />} />
+      </Routes>,
+      { "GET /me": mira, "GET /tickets/1001": { ...ticket, status }, "GET /phone": [], ...more },
+      "/tickets/1001",
+    );
+
+  it("asks for the code, and says when it's wrong", async () => {
+    const sent = open("waiting_identity", { "POST /tickets/1001/code": { result: "wrong" } });
+    await userEvent.type(await screen.findByLabelText("Type the code we sent to your phone"), "123456");
+    await userEvent.click(screen.getByRole("button", { name: "Confirm it's me" }));
+    expect(await screen.findByText(/That code isn't right/)).toBeTruthy();
+    expect(sent).toEqual([{ path: "POST /tickets/1001/code", body: { code: "123456" } }]);
+  });
+
+  it("asks whether the answer helped", async () => {
+    const sent = open("resolved");
+    await userEvent.click(await screen.findByRole("button", { name: "No, not yet" }));
+    expect(document.activeElement?.id).toBe("reply");
+    expect(screen.getByLabelText(/A technician will read this/)).toBeTruthy();
+    expect(sent).toEqual([]);
+  });
+
+  it("shows a refusal from the server", async () => {
+    open("nothing", { "GET /tickets/1001": 404 });
+    expect((await screen.findByRole("alert")).textContent).toBe("Not today.");
+  });
+});
+
+it("refuses files that are too large", async () => {
+  let files: unknown[] = ["untouched"];
+  show(<Attach id="f" onChange={(f) => (files = f)} />);
+  const input = screen.getByLabelText("Attach a report (optional)");
+  await userEvent.upload(input, new File(["x".repeat(500_001)], "big.log"));
+  expect(await screen.findByText("big.log is larger than 500 KB.")).toBeTruthy();
+  expect(files).toEqual([]);
+  await userEvent.upload(input, new File(["ok"], "small.log"));
+  await waitFor(() => expect(files).toEqual([{ name: "small.log", content: "ok" }]));
+});
+
+it("needs a reason before a change can be approved", async () => {
+  const action = {
+    id: 7,
+    ticket_id: 1001,
+    kind: "unlock",
+    reason: "Locked",
+    risk_flags: ["Executive account"],
+    verified_at: at,
+  };
+  const item = {
+    action,
+    subject: "VPN",
+    requester: mira,
+    target: mira,
+    account_status: "locked",
+    failed_logins: 7,
+    risk: "low",
+    risk_reasons: [],
+  };
+  const sent = show(<Approvals />, { "GET /console/approvals": { waiting: [item], decided: [] } });
+  const approve = await screen.findByRole<HTMLButtonElement>("button", { name: "Approve" });
+  expect(approve.disabled).toBe(true);
+  expect(screen.getByText("Executive account")).toBeTruthy();
+  await userEvent.type(screen.getByLabelText("Reason for your decision"), "Code confirmed");
+  await userEvent.click(approve);
+  expect(sent).toEqual([
+    { path: "POST /console/approvals/7", body: { approve: true, comment: "Code confirmed" } },
+  ]);
+});
+
+it("doesn't publish an article with a gap in it", async () => {
+  const content = {
+    title: "Badge printing",
+    category: "devices",
+    systems: ["printing"],
+    audience: "employee",
+    body: "1. Hold the badge.\n\nTODO: who to contact.",
+  };
+  const draft = {
+    id: 3,
+    ticket_id: 1010,
+    status: "pending",
+    draft: content,
+    final: null,
+    warnings: ["Something is missing, look for TODO", "Odd text"],
+    closest_id: null,
+    model: "a model",
+  };
+  show(<DraftReview />, { "GET /console/drafts/": { draft, subject: "Badge", body: "x", resolution: "y" } });
+  const publish = await screen.findByRole<HTMLButtonElement>("button", { name: "Approve and publish" });
+  expect(publish.disabled).toBe(true);
+  expect(screen.getByText("Odd text")).toBeTruthy();
+  await userEvent.clear(screen.getByLabelText("Text"));
+  await userEvent.type(screen.getByLabelText("Text"), "Hold the badge on the reader.");
+  expect(publish.disabled).toBe(false);
+});
+
+it("shows the agent's steps, and where it waited for a person", () => {
+  const step = { at, ms: 12, usage: {}, detail: {} };
+  const trace = [
+    {
+      ...step,
+      node: "retrieve",
+      summary: "Best match 0.52",
+      detail: {
+        sources: [
+          {
+            ref: "KB-005 §1",
+            title: "Account locked",
+            similarity: 0.497,
+            vector_rank: 2,
+            keyword_rank: null,
+          },
+        ],
+        conflicts: ["KB-032 is newer"],
+      },
+    },
+    {
+      ...step,
+      node: "draft",
+      summary: "Draft 1",
+      usage: { model_calls: 1, input_tokens: 5200, cached_tokens: 4000, output_tokens: 310, cost_usd: 0.012 },
+    },
+    { ...step, node: "confirm_identity", summary: "Code sent" },
+  ];
+  show(
+    <Trace
+      run={{
+        id: 1,
+        model: "a model",
+        status: "waiting",
+        result: {},
+        trace,
+        usage: { seconds: 2 },
+        started_at: at,
+        finished_at: null,
+      }}
+    />,
+  );
+  const stops = screen.getAllByRole("listitem").filter((l) => l.parentElement?.className === "route");
+  expect(stops.map((s) => s.className)).toEqual(["", "", "person", "person"]);
+  expect(
+    within(stops[0] as HTMLElement)
+      .getByRole("link")
+      .getAttribute("href"),
+  ).toBe("/kb/KB-005#s1");
+  expect(screen.getByText("5,200 tokens in (4,000 cached), 310 out, $0.01")).toBeTruthy();
+});
+
+it("draws bars to scale and describes them in words", () => {
+  show(<Bars rows={[{ name: "Network", parts: [1, 3], label: "4", tip: "1 of 4 solved" }]} />);
+  const bar = screen.getByRole("img", { name: "Network: 1 of 4 solved" });
+  expect([...bar.querySelectorAll("i")].map((i) => i.style.width)).toEqual(["22%", "66%"]);
+});
+
+describe("the whole app", () => {
+  it("starts with the choice of a person, and takes a technician to the console", async () => {
+    const people = [{ ...kofi, is_staff: true, note: "Technician" }];
+    const sent = show(<App />, {
+      "GET /me": 401,
+      "GET /demo/people": people,
+      "POST /login": { ...kofi, is_staff: true },
+    });
+    await userEvent.click(await screen.findByRole("button", { name: /Kofi/ }));
+    expect(sent[0]).toEqual({ path: "POST /login", body: { employee_id: "QF0006" } });
+  });
+
+  it("has no console for employees", async () => {
+    show(<App />, { "GET /me": { ...mira, is_staff: false } }, "/console");
+    expect(await screen.findByRole("heading", { name: "There is no such page" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Console" })).toBeNull();
+  });
+});

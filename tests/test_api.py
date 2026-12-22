@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -16,7 +17,8 @@ from tierzero.api import auth
 from tierzero.api.app import create_app
 from tierzero.api.portal import without_overlap
 from tierzero.automation.worker import Worker
-from tierzero.demo import seed_demo
+from tierzero.config import ROOT
+from tierzero.demo import EMAILS, seed_demo
 from tierzero.mockdir.directory import Directory
 from tierzero.runtime import Runtime
 
@@ -300,7 +302,12 @@ def test_the_page_and_its_headers(rt: Runtime, tmp_path: Path) -> None:
         assert c.get("/api/nothing").status_code == 404
 
 
+def test_the_web_app_knows_the_current_api(rt: Runtime) -> None:
+    saved = json.loads((ROOT / "web/src/api/openapi.json").read_text(encoding="utf-8"))
+    assert saved == create_app(rt).openapi(), "run scripts/export_openapi.py, then `npm run types` in web/"
+
+
 def test_every_demo_person_is_in_the_directory(rt: Runtime) -> None:
     from tierzero.api.portal import DEMO_PEOPLE
 
-    assert all(Directory(rt.pool).get(i) for i in DEMO_PEOPLE)
+    assert all(Directory(rt.pool).get(i) for i in [*DEMO_PEOPLE, *(e[0] for e in EMAILS.values())])

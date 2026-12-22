@@ -5,6 +5,7 @@ The model never says that an account was changed. That sentence is written here,
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from tierzero.agent.context import evidence
@@ -35,12 +36,17 @@ def cite(refs: list[str]) -> str:
     return "".join(f" [{r}]" for r in shown)
 
 
+def plain(text: str) -> str:
+    """Replies are plain text, also in emails, so bold and code marks copied from an article would only be noise."""
+    return re.sub(r"\*\*(.+?)\*\*|`([^`]+)`", lambda m: m.group(1) or m.group(2), text.strip())
+
+
 def render(blocks: list[Block]) -> str:
     """Steps become a numbered list, questions a bulleted one, everything else sentences in paragraphs."""
     parts: list[str] = []
     previous, number = "", 0
     for b in blocks:
-        text = b.text.strip()
+        text = plain(b.text)
         if b.kind == "step":
             number = number + 1 if previous == "step" else 1
             line, joiner = f"{number}. {text}{cite(b.cites)}", "\n" if previous == "step" else "\n\n"

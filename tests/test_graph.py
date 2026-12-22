@@ -45,7 +45,7 @@ def test_resolve_with_citations(rt: Runtime, make_ticket: Make) -> None:
     assert nodes(r) == [
         "intake", "screen", "classify", "retrieve", "act", "tools", "act", "draft", "verify", "route",
     ]  # fmt: skip
-    assert "1. Open **Company Portal** from the Start menu. [KB-032 §1]" in r.reply
+    assert "1. Open Company Portal from the Start menu. [KB-032 §1]" in r.reply
     assert [s["ref"] for s in r.sources] == ["KB-032 §1"]
     ticket = service.store.get(ticket_id)
     assert ticket is not None

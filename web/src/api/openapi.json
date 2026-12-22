@@ -1,0 +1,3082 @@
+{
+ "components": {
+  "schemas": {
+   "Action": {
+    "properties": {
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     },
+     "decided_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided By"
+     },
+     "employee_id": {
+      "title": "Employee Id",
+      "type": "string"
+     },
+     "executed_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Executed At"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "kind": {
+      "enum": [
+       "unlock",
+       "password_reset"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "requested_by": {
+      "title": "Requested By",
+      "type": "string"
+     },
+     "risk_flags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Risk Flags",
+      "type": "array"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "ticket_id": {
+      "title": "Ticket Id",
+      "type": "integer"
+     },
+     "verified_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verified At"
+     }
+    },
+    "required": [
+     "id",
+     "ticket_id",
+     "kind",
+     "employee_id",
+     "requested_by",
+     "reason",
+     "risk_flags",
+     "status",
+     "verified_at",
+     "decided_by",
+     "decided_at",
+     "comment",
+     "executed_at",
+     "created_at"
+    ],
+    "title": "Action",
+    "type": "object"
+   },
+   "Approval": {
+    "properties": {
+     "account_status": {
+      "title": "Account Status",
+      "type": "string"
+     },
+     "action": {
+      "$ref": "#/components/schemas/Action"
+     },
+     "failed_logins": {
+      "title": "Failed Logins",
+      "type": "integer"
+     },
+     "requester": {
+      "$ref": "#/components/schemas/PersonOut"
+     },
+     "risk": {
+      "title": "Risk",
+      "type": "string"
+     },
+     "risk_reasons": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Risk Reasons",
+      "type": "array"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "target": {
+      "$ref": "#/components/schemas/PersonOut"
+     }
+    },
+    "required": [
+     "action",
+     "subject",
+     "requester",
+     "target",
+     "account_status",
+     "failed_logins",
+     "risk",
+     "risk_reasons"
+    ],
+    "title": "Approval",
+    "type": "object"
+   },
+   "ArticleOut": {
+    "properties": {
+     "audience": {
+      "enum": [
+       "employee",
+       "technician"
+      ],
+      "title": "Audience",
+      "type": "string"
+     },
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "last_reviewed": {
+      "format": "date-time",
+      "title": "Last Reviewed",
+      "type": "string"
+     },
+     "owner_team": {
+      "title": "Owner Team",
+      "type": "string"
+     },
+     "retired": {
+      "title": "Retired",
+      "type": "boolean"
+     },
+     "sections": {
+      "items": {
+       "$ref": "#/components/schemas/Section"
+      },
+      "title": "Sections",
+      "type": "array"
+     },
+     "source": {
+      "enum": [
+       "seed",
+       "learned"
+      ],
+      "title": "Source",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "category",
+     "audience",
+     "last_reviewed",
+     "owner_team",
+     "source",
+     "retired",
+     "sections"
+    ],
+    "title": "ArticleOut",
+    "type": "object"
+   },
+   "ArticleReview": {
+    "properties": {
+     "comment": {
+      "maxLength": 1000,
+      "title": "Comment",
+      "type": "string"
+     },
+     "retire": {
+      "title": "Retire",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "comment",
+     "retire"
+    ],
+    "title": "ArticleReview",
+    "type": "object"
+   },
+   "ArticleRow": {
+    "properties": {
+     "audience": {
+      "title": "Audience",
+      "type": "string"
+     },
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "failed": {
+      "title": "Failed",
+      "type": "integer"
+     },
+     "flagged": {
+      "title": "Flagged",
+      "type": "boolean"
+     },
+     "flagged_since": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Flagged Since"
+     },
+     "helped": {
+      "title": "Helped",
+      "type": "integer"
+     },
+     "high": {
+      "title": "High",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "last_reviewed": {
+      "format": "date-time",
+      "title": "Last Reviewed",
+      "type": "string"
+     },
+     "low": {
+      "title": "Low",
+      "type": "number"
+     },
+     "mean": {
+      "title": "Mean",
+      "type": "number"
+     },
+     "p_bad": {
+      "title": "P Bad",
+      "type": "number"
+     },
+     "retired": {
+      "title": "Retired",
+      "type": "boolean"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "category",
+     "audience",
+     "source",
+     "last_reviewed",
+     "retired",
+     "helped",
+     "failed",
+     "mean",
+     "low",
+     "high",
+     "p_bad",
+     "flagged",
+     "flagged_since"
+    ],
+    "title": "ArticleRow",
+    "type": "object"
+   },
+   "AttachmentIn": {
+    "properties": {
+     "content": {
+      "maxLength": 500000,
+      "title": "Content",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 200,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "content"
+    ],
+    "title": "AttachmentIn",
+    "type": "object"
+   },
+   "AttachmentOut": {
+    "properties": {
+     "content": {
+      "title": "Content",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "content"
+    ],
+    "title": "AttachmentOut",
+    "type": "object"
+   },
+   "AuditEntry": {
+    "properties": {
+     "actor": {
+      "title": "Actor",
+      "type": "string"
+     },
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "details": {
+      "additionalProperties": true,
+      "title": "Details",
+      "type": "object"
+     },
+     "event": {
+      "title": "Event",
+      "type": "string"
+     }
+    },
+    "required": [
+     "at",
+     "actor",
+     "event",
+     "details"
+    ],
+    "title": "AuditEntry",
+    "type": "object"
+   },
+   "Automation": {
+    "properties": {
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "enabled": {
+      "title": "Enabled",
+      "type": "boolean"
+     },
+     "last_result": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Result"
+     },
+     "last_run_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Run At"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "description",
+     "enabled",
+     "last_run_at",
+     "last_result"
+    ],
+    "title": "Automation",
+    "type": "object"
+   },
+   "CategoryCount": {
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "solved": {
+      "title": "Solved",
+      "type": "integer"
+     },
+     "tickets": {
+      "title": "Tickets",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "category",
+     "tickets",
+     "solved"
+    ],
+    "title": "CategoryCount",
+    "type": "object"
+   },
+   "Clock": {
+    "description": "One target of one ticket, seen at one moment.",
+    "properties": {
+     "due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due At"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "target": {
+      "title": "Target",
+      "type": "string"
+     },
+     "used": {
+      "title": "Used",
+      "type": "number"
+     }
+    },
+    "required": [
+     "target",
+     "state",
+     "used",
+     "due_at"
+    ],
+    "title": "Clock",
+    "type": "object"
+   },
+   "Code": {
+    "properties": {
+     "code": {
+      "maxLength": 20,
+      "title": "Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "title": "Code",
+    "type": "object"
+   },
+   "Comment": {
+    "properties": {
+     "comment": {
+      "maxLength": 1000,
+      "title": "Comment",
+      "type": "string"
+     }
+    },
+    "required": [
+     "comment"
+    ],
+    "title": "Comment",
+    "type": "object"
+   },
+   "ConsoleTicket": {
+    "properties": {
+     "action": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Action"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "attachments": {
+      "items": {
+       "$ref": "#/components/schemas/AttachmentOut"
+      },
+      "title": "Attachments",
+      "type": "array"
+     },
+     "audit": {
+      "items": {
+       "$ref": "#/components/schemas/AuditEntry"
+      },
+      "title": "Audit",
+      "type": "array"
+     },
+     "clocks": {
+      "items": {
+       "$ref": "#/components/schemas/Clock"
+      },
+      "title": "Clocks",
+      "type": "array"
+     },
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/MessageOut"
+      },
+      "title": "Messages",
+      "type": "array"
+     },
+     "requester": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "runs": {
+      "items": {
+       "$ref": "#/components/schemas/Run"
+      },
+      "title": "Runs",
+      "type": "array"
+     },
+     "ticket": {
+      "$ref": "#/components/schemas/Ticket"
+     }
+    },
+    "required": [
+     "ticket",
+     "requester",
+     "clocks",
+     "messages",
+     "attachments",
+     "runs",
+     "action",
+     "audit"
+    ],
+    "title": "ConsoleTicket",
+    "type": "object"
+   },
+   "Decision": {
+    "properties": {
+     "approve": {
+      "title": "Approve",
+      "type": "boolean"
+     },
+     "comment": {
+      "maxLength": 1000,
+      "title": "Comment",
+      "type": "string"
+     }
+    },
+    "required": [
+     "approve",
+     "comment"
+    ],
+    "title": "Decision",
+    "type": "object"
+   },
+   "DemoPerson": {
+    "properties": {
+     "employee_id": {
+      "title": "Employee Id",
+      "type": "string"
+     },
+     "is_staff": {
+      "title": "Is Staff",
+      "type": "boolean"
+     },
+     "location": {
+      "title": "Location",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "employee_id",
+     "name",
+     "title",
+     "location",
+     "is_staff",
+     "note"
+    ],
+    "title": "DemoPerson",
+    "type": "object"
+   },
+   "DraftApproval": {
+    "properties": {
+     "comment": {
+      "default": "",
+      "title": "Comment",
+      "type": "string"
+     },
+     "content": {
+      "$ref": "#/components/schemas/DraftContent"
+     }
+    },
+    "required": [
+     "content"
+    ],
+    "title": "DraftApproval",
+    "type": "object"
+   },
+   "DraftContent": {
+    "properties": {
+     "audience": {
+      "enum": [
+       "employee",
+       "technician"
+      ],
+      "title": "Audience",
+      "type": "string"
+     },
+     "body": {
+      "maxLength": 20000,
+      "minLength": 20,
+      "title": "Body",
+      "type": "string"
+     },
+     "category": {
+      "enum": [
+       "accounts",
+       "networking",
+       "devices",
+       "m365",
+       "security",
+       "policies"
+      ],
+      "title": "Category",
+      "type": "string"
+     },
+     "systems": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Systems",
+      "type": "array"
+     },
+     "title": {
+      "maxLength": 120,
+      "minLength": 5,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "category",
+     "systems",
+     "audience",
+     "body"
+    ],
+    "title": "DraftContent",
+    "type": "object"
+   },
+   "DraftPage": {
+    "properties": {
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "closest_title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closest Title"
+     },
+     "draft": {
+      "$ref": "#/components/schemas/KbDraft"
+     },
+     "resolution": {
+      "title": "Resolution",
+      "type": "string"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     }
+    },
+    "required": [
+     "draft",
+     "subject",
+     "body",
+     "resolution",
+     "closest_title"
+    ],
+    "title": "DraftPage",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "KbDraft": {
+    "properties": {
+     "article_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Article Id"
+     },
+     "closest_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closest Id"
+     },
+     "closest_similarity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closest Similarity"
+     },
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     },
+     "decided_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided By"
+     },
+     "draft": {
+      "$ref": "#/components/schemas/DraftContent"
+     },
+     "final": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DraftContent"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "pending",
+       "approved",
+       "discarded"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "ticket_id": {
+      "title": "Ticket Id",
+      "type": "integer"
+     },
+     "warnings": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "ticket_id",
+     "status",
+     "draft",
+     "final",
+     "warnings",
+     "closest_id",
+     "closest_similarity",
+     "model",
+     "article_id",
+     "decided_by",
+     "decided_at",
+     "comment",
+     "created_at"
+    ],
+    "title": "KbDraft",
+    "type": "object"
+   },
+   "Knowledge": {
+    "properties": {
+     "articles": {
+      "items": {
+       "$ref": "#/components/schemas/ArticleRow"
+      },
+      "title": "Articles",
+      "type": "array"
+     },
+     "certainty": {
+      "title": "Certainty",
+      "type": "number"
+     },
+     "drafts": {
+      "items": {
+       "$ref": "#/components/schemas/KbDraft"
+      },
+      "title": "Drafts",
+      "type": "array"
+     },
+     "failure_limit": {
+      "title": "Failure Limit",
+      "type": "number"
+     },
+     "min_outcomes": {
+      "title": "Min Outcomes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "articles",
+     "drafts",
+     "failure_limit",
+     "certainty",
+     "min_outcomes"
+    ],
+    "title": "Knowledge",
+    "type": "object"
+   },
+   "Login": {
+    "properties": {
+     "employee_id": {
+      "title": "Employee Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "employee_id"
+    ],
+    "title": "Login",
+    "type": "object"
+   },
+   "MessageOut": {
+    "properties": {
+     "author": {
+      "enum": [
+       "employee",
+       "agent",
+       "technician",
+       "system"
+      ],
+      "title": "Author",
+      "type": "string"
+     },
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "internal": {
+      "title": "Internal",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "author",
+     "name",
+     "body",
+     "internal",
+     "created_at"
+    ],
+    "title": "MessageOut",
+    "type": "object"
+   },
+   "Metrics": {
+    "properties": {
+     "by_category": {
+      "items": {
+       "$ref": "#/components/schemas/CategoryCount"
+      },
+      "title": "By Category",
+      "type": "array"
+     },
+     "days": {
+      "title": "Days",
+      "type": "integer"
+     },
+     "evaluation": {
+      "additionalProperties": true,
+      "title": "Evaluation",
+      "type": "object"
+     },
+     "runs": {
+      "$ref": "#/components/schemas/RunNumbers"
+     },
+     "sla": {
+      "$ref": "#/components/schemas/SlaNumbers"
+     },
+     "totals": {
+      "$ref": "#/components/schemas/Totals"
+     }
+    },
+    "required": [
+     "days",
+     "totals",
+     "by_category",
+     "runs",
+     "sla",
+     "evaluation"
+    ],
+    "title": "Metrics",
+    "type": "object"
+   },
+   "NewMessage": {
+    "properties": {
+     "attachments": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/AttachmentIn"
+      },
+      "maxItems": 5,
+      "title": "Attachments",
+      "type": "array"
+     },
+     "body": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Body",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body"
+    ],
+    "title": "NewMessage",
+    "type": "object"
+   },
+   "NewTicket": {
+    "properties": {
+     "attachments": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/AttachmentIn"
+      },
+      "maxItems": 5,
+      "title": "Attachments",
+      "type": "array"
+     },
+     "body": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Body",
+      "type": "string"
+     },
+     "subject": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Subject",
+      "type": "string"
+     }
+    },
+    "required": [
+     "subject",
+     "body"
+    ],
+    "title": "NewTicket",
+    "type": "object"
+   },
+   "PersonOut": {
+    "properties": {
+     "employee_id": {
+      "title": "Employee Id",
+      "type": "string"
+     },
+     "is_staff": {
+      "title": "Is Staff",
+      "type": "boolean"
+     },
+     "location": {
+      "title": "Location",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "employee_id",
+     "name",
+     "title",
+     "location",
+     "is_staff"
+    ],
+    "title": "PersonOut",
+    "type": "object"
+   },
+   "PhoneMessage": {
+    "properties": {
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "sent_at": {
+      "format": "date-time",
+      "title": "Sent At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "body",
+     "sent_at"
+    ],
+    "title": "PhoneMessage",
+    "type": "object"
+   },
+   "QueuePage": {
+    "properties": {
+     "counts": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Counts",
+      "type": "object"
+     },
+     "tickets": {
+      "items": {
+       "$ref": "#/components/schemas/QueueRow"
+      },
+      "title": "Tickets",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tickets",
+     "counts"
+    ],
+    "title": "QueuePage",
+    "type": "object"
+   },
+   "QueueRow": {
+    "properties": {
+     "assigned_to": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assigned To"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "clocks": {
+      "items": {
+       "$ref": "#/components/schemas/Clock"
+      },
+      "title": "Clocks",
+      "type": "array"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "priority": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Priority"
+     },
+     "queue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Queue"
+     },
+     "requester": {
+      "title": "Requester",
+      "type": "string"
+     },
+     "risk": {
+      "title": "Risk",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "subject",
+     "requester",
+     "status",
+     "category",
+     "priority",
+     "queue",
+     "risk",
+     "assigned_to",
+     "created_at",
+     "updated_at",
+     "clocks"
+    ],
+    "title": "QueueRow",
+    "type": "object"
+   },
+   "Resolution": {
+    "properties": {
+     "article_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Article Id"
+     },
+     "resolution": {
+      "maxLength": 5000,
+      "title": "Resolution",
+      "type": "string"
+     }
+    },
+    "required": [
+     "resolution"
+    ],
+    "title": "Resolution",
+    "type": "object"
+   },
+   "Run": {
+    "properties": {
+     "finished_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "result": {
+      "additionalProperties": true,
+      "title": "Result",
+      "type": "object"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "trace": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Trace",
+      "type": "array"
+     },
+     "usage": {
+      "additionalProperties": true,
+      "title": "Usage",
+      "type": "object"
+     }
+    },
+    "required": [
+     "id",
+     "model",
+     "status",
+     "result",
+     "trace",
+     "usage",
+     "started_at",
+     "finished_at"
+    ],
+    "title": "Run",
+    "type": "object"
+   },
+   "RunNumbers": {
+    "description": "Median and 95th percentile. Empty until the agent has run.",
+    "properties": {
+     "cost": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost"
+     },
+     "models": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Models",
+      "type": "array"
+     },
+     "runs": {
+      "title": "Runs",
+      "type": "integer"
+     },
+     "seconds": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seconds"
+     }
+    },
+    "required": [
+     "runs",
+     "seconds",
+     "cost",
+     "models"
+    ],
+    "title": "RunNumbers",
+    "type": "object"
+   },
+   "Section": {
+    "properties": {
+     "number": {
+      "title": "Number",
+      "type": "integer"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "number",
+     "text"
+    ],
+    "title": "Section",
+    "type": "object"
+   },
+   "SlaNumbers": {
+    "properties": {
+     "missed": {
+      "title": "Missed",
+      "type": "integer"
+     },
+     "warnings": {
+      "title": "Warnings",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "warnings",
+     "missed"
+    ],
+    "title": "SlaNumbers",
+    "type": "object"
+   },
+   "Switch": {
+    "properties": {
+     "enabled": {
+      "title": "Enabled",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "enabled"
+    ],
+    "title": "Switch",
+    "type": "object"
+   },
+   "Ticket": {
+    "properties": {
+     "assigned_to": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assigned To"
+     },
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "channel": {
+      "enum": [
+       "portal",
+       "email",
+       "cli",
+       "eval"
+      ],
+      "title": "Channel",
+      "type": "string"
+     },
+     "close_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Close Reason"
+     },
+     "closed_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closed At"
+     },
+     "contact_email": {
+      "title": "Contact Email",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "decision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decision"
+     },
+     "decision_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decision Reason"
+     },
+     "first_response_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Response At"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "linked_article": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Linked Article"
+     },
+     "priority": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Priority"
+     },
+     "queue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Queue"
+     },
+     "requester_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Requester Id"
+     },
+     "resolution": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolution"
+     },
+     "resolved_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolved At"
+     },
+     "resolved_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolved By"
+     },
+     "risk": {
+      "title": "Risk",
+      "type": "string"
+     },
+     "risk_reasons": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Risk Reasons",
+      "type": "array"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "system": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "System"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "requester_id",
+     "contact_email",
+     "channel",
+     "subject",
+     "body",
+     "status",
+     "category",
+     "priority",
+     "system",
+     "queue",
+     "decision",
+     "decision_reason",
+     "risk",
+     "risk_reasons",
+     "assigned_to",
+     "close_reason",
+     "created_at",
+     "updated_at",
+     "resolved_at",
+     "closed_at",
+     "first_response_at",
+     "resolution",
+     "resolved_by",
+     "linked_article"
+    ],
+    "title": "Ticket",
+    "type": "object"
+   },
+   "TicketOut": {
+    "properties": {
+     "attachments": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Attachments",
+      "type": "array"
+     },
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "close_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Close Reason"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/MessageOut"
+      },
+      "title": "Messages",
+      "type": "array"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "subject",
+     "status",
+     "created_at",
+     "updated_at",
+     "body",
+     "close_reason",
+     "attachments",
+     "messages"
+    ],
+    "title": "TicketOut",
+    "type": "object"
+   },
+   "TicketRow": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "subject",
+     "status",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "TicketRow",
+    "type": "object"
+   },
+   "Totals": {
+    "properties": {
+     "handled": {
+      "title": "Handled",
+      "type": "integer"
+     },
+     "refused": {
+      "title": "Refused",
+      "type": "integer"
+     },
+     "solved": {
+      "title": "Solved",
+      "type": "integer"
+     },
+     "tickets": {
+      "title": "Tickets",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "tickets",
+     "handled",
+     "solved",
+     "refused"
+    ],
+    "title": "Totals",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "Tier Zero",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/console/approvals": {
+   "get": {
+    "description": "Changes that wait for a decision, and the latest ones that got one.",
+    "operationId": "approvals_api_console_approvals_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "items": {
+           "$ref": "#/components/schemas/Approval"
+          },
+          "type": "array"
+         },
+         "title": "Response Approvals Api Console Approvals Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Approvals"
+   }
+  },
+  "/api/console/approvals/{action_id}": {
+   "post": {
+    "operationId": "decide_api_console_approvals__action_id__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "action_id",
+      "required": true,
+      "schema": {
+       "title": "Action Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Decision"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Action"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Decide"
+   }
+  },
+  "/api/console/articles/{article_id}/review": {
+   "post": {
+    "operationId": "review_article_api_console_articles__article_id__review_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "article_id",
+      "required": true,
+      "schema": {
+       "title": "Article Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ArticleReview"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Review Article Api Console Articles  Article Id  Review Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Review Article"
+   }
+  },
+  "/api/console/automations": {
+   "get": {
+    "operationId": "automations_api_console_automations_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Automation"
+         },
+         "title": "Response Automations Api Console Automations Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Automations"
+   }
+  },
+  "/api/console/automations/{name}": {
+   "post": {
+    "operationId": "switch_automation_api_console_automations__name__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Switch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Automation"
+         },
+         "title": "Response Switch Automation Api Console Automations  Name  Post",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Switch Automation"
+   }
+  },
+  "/api/console/drafts/{draft_id}": {
+   "get": {
+    "operationId": "draft_api_console_drafts__draft_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "title": "Draft Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DraftPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Draft"
+   }
+  },
+  "/api/console/drafts/{draft_id}/approve": {
+   "post": {
+    "operationId": "approve_draft_api_console_drafts__draft_id__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "title": "Draft Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DraftApproval"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Approve Draft Api Console Drafts  Draft Id  Approve Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Approve Draft"
+   }
+  },
+  "/api/console/drafts/{draft_id}/discard": {
+   "post": {
+    "operationId": "discard_draft_api_console_drafts__draft_id__discard_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "title": "Draft Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Comment"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Discard Draft Api Console Drafts  Draft Id  Discard Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Discard Draft"
+   }
+  },
+  "/api/console/knowledge": {
+   "get": {
+    "operationId": "knowledge_api_console_knowledge_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Knowledge"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Knowledge"
+   }
+  },
+  "/api/console/metrics": {
+   "get": {
+    "description": "Live numbers from this installation, and the saved evaluation runs.",
+    "operationId": "metrics_api_console_metrics_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Metrics"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Metrics"
+   }
+  },
+  "/api/console/tickets": {
+   "get": {
+    "description": "Open tickets by default, the most urgent first.",
+    "operationId": "queue_api_console_tickets_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "default": "open",
+       "title": "Status",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "queue",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Queue",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "priority",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Priority",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QueuePage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Queue"
+   }
+  },
+  "/api/console/tickets/{ticket_id}": {
+   "get": {
+    "operationId": "console_ticket_api_console_tickets__ticket_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ticket_id",
+      "required": true,
+      "schema": {
+       "title": "Ticket Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleTicket"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Console Ticket"
+   }
+  },
+  "/api/console/tickets/{ticket_id}/assign": {
+   "post": {
+    "operationId": "assign_api_console_tickets__ticket_id__assign_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ticket_id",
+      "required": true,
+      "schema": {
+       "title": "Ticket Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Assign Api Console Tickets  Ticket Id  Assign Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Assign"
+   }
+  },
+  "/api/console/tickets/{ticket_id}/note": {
+   "post": {
+    "operationId": "add_note_api_console_tickets__ticket_id__note_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ticket_id",
+      "required": true,
+      "schema": {
+       "title": "Ticket Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewMessage"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Add Note Api Console Tickets  Ticket Id  Note Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Note"
+   }
+  },
+  "/api/console/tickets/{ticket_id}/reply": {
+   "post": {
+    "operationId": "technician_reply_api_console_tickets__ticket_id__reply_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ticket_id",
+      "required": true,
+      "schema": {
+       "title": "Ticket Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewMessage"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Technician Reply Api Console Tickets  Ticket Id  Reply Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Technician Reply"
+   }
+  },
+  "/api/console/tickets/{ticket_id}/resolve": {
+   "post": {
+    "operationId": "resolve_api_console_tickets__ticket_id__resolve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ticket_id",
+      "required": true,
+      "schema": {
+       "title": "Ticket Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Resolution"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Resolve Api Console Tickets  Ticket Id  Resolve Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Resolve"
+   }
+  },
+  "/api/demo/people": {
+   "get": {
+    "operationId": "demo_people_api_demo_people_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DemoPerson"
+         },
+         "title": "Response Demo People Api Demo People Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Demo People"
+   }
+  },
+  "/api/health": {
+   "get": {
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Health Api Health Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/api/kb/{article_id}": {
+   "get": {
+    "operationId": "article_api_kb__article_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "article_id",
+      "required": true,
+      "schema": {
+       "title": "Article Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ArticleOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Article"
+   }
+  },
+  "/api/login": {
+   "post": {
+    "operationId": "login_api_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Login"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PersonOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Login"
+   }
+  },
+  "/api/logout": {
+   "post": {
+    "operationId": "logout_api_logout_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Logout Api Logout Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Logout"
+   }
+  },
+  "/api/me": {
+   "get": {
+    "operationId": "me_api_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PersonOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Me"
+   }
+  },
+  "/api/phone": {
+   "get": {
+    "description": "Demo only: what the mock text message service sent to this person's registered phone.",
+    "operationId": "phone_api_phone_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PhoneMessage"
+         },
+         "title": "Response Phone Api Phone Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Phone"
+   }
+  },
+  "/api/tickets": {
+   "get": {
+    "operationId": "my_tickets_api_tickets_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TicketRow"
+         },
+         "title": "Response My Tickets Api Tickets Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "My Tickets"
+   },
+   "post": {
+    "operationId": "submit_api_tickets_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewTicket"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "integer"
+         },
+         "title": "Response Submit Api Tickets Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Submit"
+   }
+  },
+  "/api/tickets/{ticket_id}": {
+   "get": {
+    "operationId": "my_ticket_api_tickets__ticket_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ticket_id",
+      "required": true,
+      "schema": {
+       "title": "Ticket Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TicketOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "My Ticket"
+   }
+  },
+  "/api/tickets/{ticket_id}/code": {
+   "post": {
+    "operationId": "enter_code_api_tickets__ticket_id__code_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ticket_id",
+      "required": true,
+      "schema": {
+       "title": "Ticket Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Code"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Enter Code Api Tickets  Ticket Id  Code Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Enter Code"
+   }
+  },
+  "/api/tickets/{ticket_id}/messages": {
+   "post": {
+    "operationId": "reply_api_tickets__ticket_id__messages_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ticket_id",
+      "required": true,
+      "schema": {
+       "title": "Ticket Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewMessage"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Reply Api Tickets  Ticket Id  Messages Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reply"
+   }
+  },
+  "/api/tickets/{ticket_id}/new-code": {
+   "post": {
+    "operationId": "new_code_api_tickets__ticket_id__new_code_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "ticket_id",
+      "required": true,
+      "schema": {
+       "title": "Ticket Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response New Code Api Tickets  Ticket Id  New Code Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "New Code"
+   }
+  }
+ }
+}

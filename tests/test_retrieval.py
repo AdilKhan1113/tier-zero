@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import math
+import os
+import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -127,3 +130,10 @@ def test_similar_tickets_come_back_closest_first(rt: Runtime) -> None:
     found = rt.retriever.similar_tickets("printer shows offline", limit=5)
     assert len(found) == 5
     assert [t.similarity for t in found] == sorted((t.similarity for t in found), reverse=True)
+
+
+def test_onnxruntime_does_not_report_to_microsoft() -> None:
+    env = {k: v for k, v in os.environ.items() if k != "ORT_DISABLE_TELEMETRY"}
+    code = "import os, tierzero.retrieval.embeddings; print(os.environ.get('ORT_DISABLE_TELEMETRY'))"
+    done = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True)
+    assert done.stdout.strip() == "1"

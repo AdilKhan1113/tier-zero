@@ -14,6 +14,9 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 | Mailpit | 1.35.1 | SMTP, POP3 and REST only. No IMAP. |
 | tokenizers | 1.0.0 | Tokenizers are compiled before use, and padding and truncation are passed per call. There is no overflow option any more, so long texts are windowed in our own code. |
 | all-MiniLM-L6-v2 (ONNX) | – | The bundled tokenizer truncates at 128 tokens unless told otherwise. |
+- **onnxruntime 1.32 reports usage to Microsoft by default.** A log line in the container gave it away. `ORT_DISABLE_TELEMETRY=1` has to be set before the library is imported, so `tierzero/__init__.py` does it, and a test checks it.
+- **TypeScript 7 has no compiler API for other tools yet:** typescript-eslint needs a version below 6.1 and openapi-typescript needs 5.x. Biome does the linting and formatting, and the type generator runs through `npx` with its own TypeScript 5.9.
+- **`mutate(..., { onSuccess })` in TanStack Query doesn't run if the component is gone by then.** Signing in removes the sign-in form, so the redirect never happened. `useSend` now takes the follow-up step itself.
 
 ## Decisions
 
@@ -62,3 +65,12 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **Learned articles get ids from KB-901 and live only in the database:** the 78 files stay the source for the rest. A trigger refuses a learned article without an approved draft.
 - **A draft can't be approved while it contains a TODO:** the agent writes TODO where the ticket doesn't say something, instead of guessing.
 - **A draft is checked for hidden instructions:** a ticket could try to plant an order in an article that the agent reads later. The reviewer sees a warning.
+- **The API server also serves the web page:** a separate `web` container would only add a proxy. `docker compose up` starts four services: api, worker, postgres and mailpit.
+- **Demo sign-in is a choice of person, without passwords:** the cookie is signed, and every request checks the owner, but anyone who can open the page can be anyone. All ports are bound to this machine only. SAFETY.md says so.
+- **Someone else's ticket answers 404, not 403:** with 403, guessing numbers would show which tickets exist.
+- **The one-time code appears in a mock phone next to the ticket, never in the ticket:** see point 6 in PLAN.md.
+- **Demo tickets go through the real agent with the rule-based model:** starting the demo costs nothing, and the trace of every ticket names the model.
+- **Replies are plain text:** they also go out by email, so bold marks copied from an article are removed.
+- **Links in articles only work to other articles:** any other address is shown as text. An article drafted from a ticket could contain a link someone planted.
+- **The page loads nothing from other sites:** fonts are part of the build, and the content security policy blocks everything else.
+- **Types in the web app are generated from the API description:** a test fails when the two drift apart.

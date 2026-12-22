@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Annotated, Literal
 
 import typer
 from rich.console import Console
@@ -97,9 +98,7 @@ def worker(jobs: int = typer.Option(2, min=1, help="How many tickets to work on 
     rt.close()
 
 
-@app.command()
-def seed() -> None:
-    """Index everything and add demo tickets, unless there are tickets already. Free: no LLM is used."""
+def add_demo_tickets() -> None:
     from tierzero.demo import seed_demo
 
     rt = Runtime.open(get_settings())
@@ -110,13 +109,35 @@ def seed() -> None:
 
 
 @app.command()
+def seed() -> None:
+    """Index everything and add demo tickets, unless there are tickets already. Free: no LLM is used."""
+    add_demo_tickets()
+
+
+@app.command("demo-email")
+def demo_email(
+    name: Annotated[Literal["vpn", "ceo"], typer.Argument(help="Which email of the demo story")],
+) -> None:
+    """Send an email of the demo story to the help desk, through the local test mail server."""
+    from tierzero.demo import send_demo_email
+
+    rt = Runtime.open(get_settings())
+    sender = send_demo_email(rt, name)
+    rt.close()
+    console.print(f"Sent as {sender}. The ticket appears in the console within a few seconds.")
+
+
+@app.command()
 def serve(
     host: str = typer.Option("127.0.0.1", help="Only this machine by default: the demo has no passwords."),
     port: int = typer.Option(8000),
+    demo: bool = typer.Option(False, "--demo", help="Add the demo tickets first, if there are no tickets."),
 ) -> None:
     """Run the web application."""
     import uvicorn
 
+    if demo:
+        add_demo_tickets()
     uvicorn.run("tierzero.api.app:create_app", factory=True, host=host, port=port, access_log=False)
 
 
