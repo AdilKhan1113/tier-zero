@@ -1,0 +1,121 @@
+"""Settings: `tierzero.toml` first, then environment variables on top."""
+
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field
+from pydantic_settings import (
+    BaseSettings,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+    TomlConfigSettingsSource,
+)
+
+ROOT = Path(os.environ.get("TIERZERO_ROOT", Path(__file__).resolve().parents[1]))
+Provider = Literal["auto", "anthropic", "ollama", "baseline"]
+
+
+class ModelSettings(BaseModel):
+    provider: Provider = "auto"
+    anthropic_model: str = "claude-opus-5-6"
+    ollama_model: str = "qwen3:4b"
+    ollama_url: str = "http://localhost:11434"
+    effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
+    max_tokens: int = 8000
+
+    def resolved_provider(self) -> Literal["anthropic", "ollama", "baseline"]:
+        if self.provider == "auto":
+            return "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "baseline"
+        return self.provider
+
+    def model_name(self) -> str:
+        return {
+            "anthropic": self.anthropic_model,
+            "ollama": self.ollama_model,
+            "baseline": "rule-based baseline (no LLM)",
+        }[self.resolved_provider()]
+
+
+class RetrievalSettings(BaseModel):
+    embedding_model: str = "all-MiniLM-L6-v2"
+    reranker: str = "none"
+    mode: Literal["vector", "keyword", "hybrid"] = "hybrid"
+    candidates: int = 20
+    top_k: int = 5
+    rrf_k: int = 60
+    min_relevance: float = 0.43
+
+
+class ChunkingSettings(BaseModel):
+    target_tokens: int = 500
+    min_tokens: int = 80
+    overlap_tokens: int = 50
+
+
+class LimitSettings(BaseModel):
+    max_tool_calls: int = 8
+    max_tokens_per_ticket: int = 120_000
+    max_seconds_per_ticket: float = 180.0
+
+
+class StalenessSettings(BaseModel):
+    failure_rate_threshold: float = 0.3
+    probability_threshold: float = 0.9
+
+
+class MailSettings(BaseModel):
+    enabled: bool = True
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    pop3_host: str = "localhost"
+    pop3_port: int = 1110
+    pop3_user: str = "helpdesk"
+    pop3_password: str = "helpdesk"
+    address: str = "helpdesk@quillhaven.example"
+    poll_seconds: float = 3.0
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="TIERZERO_",
+        env_nested_delimiter="__",
+        toml_file=ROOT / "tierzero.toml",
+        extra="ignore",
+    )
+
+    database_url: str = "postgresql://tierzero:tierzero@localhost:5432/tierzero"
+    data_dir: Path = ROOT / "data"
+    docs_dir: Path = ROOT / "docs"
+    web_dist: Path = ROOT / "web" / "dist"
+    cache_dir: Path = Path.home() / ".cache" / "tierzero"
+    portal_url: str = "http://localhost:8000"
+    session_secret: str = "demo-only-secret-change-me"
+    timezone: str = "Europe/London"
+    tracing: Literal["off", "langsmith", "langfuse"] = "off"
+    model: ModelSettings = Field(default_factory=ModelSettings)
+    judge: ModelSettings = Field(default_factory=ModelSettings)
+    retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)
+    chunking: ChunkingSettings = Field(default_factory=ChunkingSettings)
+    limits: LimitSettings = Field(default_factory=LimitSettings)
+    staleness: StalenessSettings = Field(default_factory=StalenessSettings)
+    mail: MailSettings = Field(default_factory=MailSettings)
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        return init_settings, env_settings, TomlConfigSettingsSource(settings_cls)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
