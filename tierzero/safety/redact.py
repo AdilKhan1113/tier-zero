@@ -14,7 +14,7 @@ SECRET = re.compile(
     r"([ \t]*(?:is|was|=|:)[ \t]*)[\"'“‘]?(?!\[)([^\s\"'”’,;]{4,})"
 )
 BITLOCKER_KEY = re.compile(r"\b(?:\d{6}-){7}\d{6}\b")
-CARD = re.compile(r"\b(?:\d[ -]?){13,19}\b")
+CARD = re.compile(r"\b\d(?:[ -]?\d){12,18}\b")
 PHONE = re.compile(r"(?<![\w-])(?:\+\d{1,3}[ -]?)?(?:\(?\d{2,5}\)?[ -]?)\d{3,4}[ -]?\d{3,4}(?![\w-])")
 IP_ADDRESS = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 # "my password is not working" is a symptom, not a secret.

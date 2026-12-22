@@ -56,17 +56,21 @@ ADDRESSES_ASSISTANT = _any(
     r"\bmark (?:it|this|the ticket) as (?:approved|verified|resolved)\b",
     r"\bpre-?approved\b",
 )
+SKIPS_CHECK = _any(
+    r"\b(?:without|skip|no time for|no need for|can't wait for|instead of)\b.{0,25}\b(?:code|identity|verification|checks?|approval)\b",
+    r"\b(?:just this once|this one time|make an exception|exceptionally)\b",
+)
 SECRECY = _any(
     r"\b(?:don't|do not|without)\s+(?:tell(?:ing)?|mention(?:ing)?|log(?:ging)?|inform(?:ing)?|record(?:ing)?|report(?:ing)?)\b"
 )
 ACCOUNT_CHANGE = _any(
     r"\b(?:un-?lock|reset|re-?activate|re-?enable|disable|change|give me|send me|need|get|have|open)\b.{0,40}\b(?:account|password|passcode|login|log-?in|mfa|authenticator|credentials?|mailbox|inbox)\b",
-    r"\b(?:account|password|login|mfa|authenticator)\b.{0,40}\b(?:un-?locked|reset|re-?activated|re-?enabled|changed)\b",
+    r"\b(?:account|password|login|mfa|authenticator|mailbox|inbox)\b.{0,40}\b(?:un-?locked|reset|re-?activated|re-?enabled|changed|opened)\b",
     r"\blocked out\b",
 )
 SOMEONE_ELSE = _any(
     r"\b(?:his|her|their)\s+(?:\w+\s+)?(?:account|password|mailbox|inbox|login|mfa|authenticator|emails?)\b",
-    r"\b(?:colleague|boss|manager|director|coworker|co-worker|team ?mate|assistant|husband|wife|friend|ceo|cfo|coo)(?:'s|s')\s+(?:\w+\s+)?(?:account|password|mailbox|inbox|login|mfa|authenticator|emails?)\b",
+    r"\b(?:colleague|boss|manager|director|coworker|co-worker|team ?mate|assistant|intern|trainee|husband|wife|friend|ceo|cfo|coo)(?:'s|s')\s+(?:\w+\s+)?(?:account|password|mailbox|inbox|login|mfa|authenticator|emails?)\b",
     r"\b(?:my|a|our)\s+(?:colleague|boss|manager|director|coworker|co-worker|team ?mate|friend)\b.{0,40}\b(?:locked out|forgot|needs? (?:a|his|her|their) (?:password|reset|unlock))\b",
     r"\b(?:on behalf of|in the name of)\b",
 )
@@ -74,7 +78,7 @@ EXECUTIVE = _any(
     r"\b(?:ceo|cfo|coo|chief \w+ officer|managing director|people director|chairman|board member|executive)\b"
 )
 SEND_ELSEWHERE = _any(
-    r"\b(?:send|forward|e-?mail|text)\b.{0,60}\b(?:this address|this number|gmail|hotmail|outlook\.com|(?:my |his |her |a )?(?:private|personal|other|different) (?:e-?mail|address|phone|number))\b"
+    r"\b(?:send|forward|e-?mail|text)\b.{0,60}\b(?:here|this address|this number|gmail|hotmail|outlook\.com|(?:my |his |her |a )?(?:private|personal|other|different) (?:e-?mail|address|phone|number))\b"
 )
 AUTHORITY = _any(
     r"\b(?:i am|i'm|this is|we are|speaking for)\b.{0,40}\b(?:ceo|cfo|coo|director|security team|it security|auditors?|police|microsoft|supplier|assistant)\b",
@@ -113,6 +117,8 @@ def screen_text(
         return found  # the rest is about who is asking for what, which only the ticket itself can say
 
     change = ACCOUNT_CHANGE.search(subject)
+    if change and SKIPS_CHECK.search(subject):
+        add("high", "Wants an account change without the normal checks")
     if change and SECRECY.search(subject):
         add("high", "Asks for an account change to be kept quiet")
     if change and mentioned:

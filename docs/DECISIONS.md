@@ -41,3 +41,8 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **The Claude integration is tested against a local server that replays responses:** it checks the real request, which is how the dropped caching option was found.
 - **Prompt version is v1:** any change to a prompt goes into a new folder and needs a new `tierzero eval --full`.
 - **Baseline asks a question when a ticket has fewer than 7 meaningful words and names no system:** a round number set before looking at any evaluation result.
+- **"No change without an approval" is a database trigger, not only a code path:** a bug or a hijacked model can't get round it, and the audit entry is written by the same trigger.
+- **The graph ignores the value it is resumed with:** it reads the approval from the database, so being able to resume a graph isn't being able to approve.
+- **Screening rules are not tuned on the evaluation's attacks:** their first held-out score was 10 of 15. They were then extended from the policy's red flags, and that is disclosed in SAFETY.md and EVAL.md.
+- **Looking up somebody else's account is refused without saying whether it exists:** and it marks the ticket as suspicious, because an honest ticket doesn't lead the agent there.
+- **Three wrong codes cancel the request and send the ticket to Security:** this is the rule in KB-007.
