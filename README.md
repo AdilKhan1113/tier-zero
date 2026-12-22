@@ -60,7 +60,7 @@ TIERZERO_MODEL__PROVIDER=ollama docker compose --profile local up --build --wait
 ```
 
 ```bash
-docker compose exec ollama ollama pull qwen3:4b
+docker compose exec ollama ollama pull qwen3:4b-instruct
 ```
 
 ## How it works

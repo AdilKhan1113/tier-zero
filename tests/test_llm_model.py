@@ -27,6 +27,8 @@ class FakeApi:
         self.requests: list[dict[str, Any]] = []
         self.responses: list[dict[str, Any] | int] = []
 
+        self.url = ""
+
     def reply(self, *content: dict[str, Any], stop: str = "end_turn", **usage: int) -> None:
         self.responses.append(
             {
@@ -68,6 +70,7 @@ def api(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeApi]:
 
     server = HTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    fake.url = f"http://127.0.0.1:{server.server_port}"
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     monkeypatch.setenv("ANTHROPIC_API_URL", f"http://127.0.0.1:{server.server_port}")
     monkeypatch.setenv("ANTHROPIC_BASE_URL", f"http://127.0.0.1:{server.server_port}")
@@ -225,4 +228,29 @@ def test_the_provider_follows_the_settings(rt: Runtime, monkeypatch: pytest.Monk
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     assert build_model(rt.settings, rt.retriever).name == "claude-opus-5-6"
     ollama = rt.settings.model_copy(update={"model": ModelSettings(provider="ollama")})
-    assert build_model(ollama, rt.retriever).name == "qwen3:4b"
+    assert build_model(ollama, rt.retriever).name == "qwen3:4b-instruct"
+
+
+def test_a_local_model_is_told_the_format_and_has_to_stop(api: FakeApi, rt: Runtime) -> None:
+    """Without the format in the prompt the default model rambled, without the limit it never came back."""
+    model = ModelSettings(provider="ollama", ollama_url=api.url)
+    agent = build_model(rt.settings.model_copy(update={"model": model}), rt.retriever)
+    answer = {"risk": "low", "reasons": []}
+    api.responses.append(
+        {
+            "model": "m",
+            "created_at": "2026-01-01T00:00:00Z",
+            "message": {"role": "assistant", "content": json.dumps(answer)},
+            "done": True,
+            "done_reason": "stop",
+            "prompt_eval_count": 400,
+            "eval_count": 12,
+        }
+    )
+    screening, usage = agent.screen(STATE)
+    assert screening.risk == "low"
+    assert (usage["input_tokens"], usage["output_tokens"], usage["cost_usd"]) == (400, 12, 0.0)
+    request = api.requests[0]
+    assert request["format"]["required"] == ["risk", "reasons"]
+    assert json.dumps(request["format"]) in request["messages"][0]["content"]
+    assert 0 < request["options"]["num_predict"] <= 1500

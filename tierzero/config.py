@@ -22,7 +22,7 @@ Provider = Literal["auto", "anthropic", "ollama", "baseline"]
 class ModelSettings(BaseModel):
     provider: Provider = "auto"
     anthropic_model: str = "claude-opus-5-6"
-    ollama_model: str = "qwen3:4b"
+    ollama_model: str = "qwen3:4b-instruct"
     ollama_url: str = "http://localhost:11434"
     effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     max_tokens: int = 8000

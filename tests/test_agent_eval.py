@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 from collections import Counter
 from collections.abc import Callable
+from io import StringIO
 from pathlib import Path
 from typing import Any, cast
 
@@ -354,9 +355,10 @@ def test_arms_follow_what_is_available(own: Settings, monkeypatch: pytest.Monkey
         ("baseline", True),
         ("claude-opus-5-6", True),
         ("claude-opus-5-6-unverified", False),
-        ("qwen3-4b", True),
+        ("qwen3-4b-instruct", True),
     ]
     assert not missing
+    assert found[3].settings.limits.max_seconds_per_ticket > own.limits.max_seconds_per_ticket
     assert found[1].judge and found[1].judge.name == own.judge.anthropic_model
 
 
@@ -392,3 +394,21 @@ def test_run_all_saves_every_part(
     assert [
         h for h in ("## The agent", "## Retrieval", "## Articles that stopped working") if h not in text
     ] == []
+
+
+def test_one_kind_of_agent_can_be_measured_alone(
+    own: Settings, cases: list[EvalCase], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(suite, "load_cases", lambda _: smoke_cases(cases))
+    monkeypatch.setattr(suite, "run_retrieval", lambda *_: pytest.fail("search was measured again"))
+    own = own.model_copy(update={"docs_dir": own.docs_dir / "alone"})
+    log = StringIO()
+    suite.run_all(own, Console(file=log, width=200), full=False, only="rules")
+    assert [p.name for p in (own.docs_dir / "results").iterdir()] == ["agent-baseline.json"]
+    assert log.getvalue().count("Rules only, no LLM E-") == 15
+
+    log = StringIO()
+    suite.run_all(own, Console(file=log, width=200), full=False, only="hosted")
+    assert "ANTHROPIC_API_KEY isn't set" in log.getvalue()
+    assert "Ollama" not in log.getvalue()

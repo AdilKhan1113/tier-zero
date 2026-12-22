@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Literal
 
 import httpx
 from rich.console import Console
@@ -26,6 +27,9 @@ __all__ = ["arms", "run_all", "smoke", "write_report"]
 HOSTED_WORKERS = 4
 RERANKER = "ms-marco-MiniLM-L-6-v2"  # measured in every run, even while the settings leave it off
 SMOKE_RIGHT = 10  # of 15
+LOCAL_SECONDS = 1800.0  # per ticket. A slow processor shouldn't count as a wrong decision
+Only = Literal["rules", "hosted", "local"]
+PROVIDERS: dict[Only, str] = {"rules": "baseline", "hosted": "anthropic", "local": "ollama"}
 
 
 def ollama_ready(model: ModelSettings) -> bool:
@@ -39,6 +43,10 @@ def ollama_ready(model: ModelSettings) -> bool:
 
 def _arm(settings: Settings, provider: str, *, verify: bool = True) -> Arm:
     s = settings.model_copy(update={"model": settings.model.model_copy(update={"provider": provider})})
+    if provider == "ollama":
+        s = s.model_copy(
+            update={"limits": s.limits.model_copy(update={"max_seconds_per_ticket": LOCAL_SECONDS})}
+        )
     name = "Rules only, no LLM" if provider == "baseline" else s.model.model_name()
     suffix = "" if verify else ", no verification"
     key = "baseline" if provider == "baseline" else slug(name)
@@ -70,6 +78,15 @@ def arms(settings: Settings, *, full: bool) -> tuple[list[Arm], list[str]]:
 
 
 def _with_progress(console: Console, arm: Arm, template: str, cases: Sequence[EvalCase]) -> Finished:
+    if not console.is_terminal:  # a log file: one line per ticket shows how far a long run has got
+        return run_agent(
+            arm,
+            template,
+            cases,
+            lambda c: console.print(
+                f"{arm.name} {c.id} {c.kind}: expected {c.expected_decision}, got {c.decision}, {c.seconds:.0f} s"
+            ),
+        )
     with Progress(console=console, transient=True) as bar:
         task = bar.add_task(arm.name, total=len(cases))
         return run_agent(arm, template, cases, lambda _: bar.advance(task))
@@ -84,16 +101,16 @@ def summary(run: AgentRun) -> str:
     )
 
 
-def run_all(settings: Settings, console: Console, *, full: bool) -> None:
+def run_all(settings: Settings, console: Console, *, full: bool, only: Only | None = None) -> None:
+    """`only` runs one kind of agent and leaves every other saved result as it is."""
     results = settings.docs_dir / "results"
     with indexed_database(settings) as url:
-        rt = Runtime.open(settings, url)
-        console.print("Comparing the kinds of search. The one with the reranker takes about two minutes.")
-        for a in run_retrieval(rt, get_reranker(RERANKER, settings.cache_dir)).arms:
-            console.print(f"{a.name}: recall@5 {a.test.recall_at_5:.1%}, MRR {a.test.mrr:.3f}")
-        rt.close()
-        run_learning(settings)
-        found, missing = arms(settings, full=full)
+        if only is None:
+            _search_and_learning(settings, console, url)
+        found, missing = arms(settings, full=full or only is not None)
+        if only:
+            found = [a for a in found if a.settings.model.provider == PROVIDERS[only]]
+            missing = [m for m in missing if m.lower().startswith(only)]
         for why in missing:
             console.print(f"[yellow]Skipped. {why}[/yellow]")
         cases = load_cases(settings.data_dir)
@@ -107,6 +124,15 @@ def run_all(settings: Settings, console: Console, *, full: bool) -> None:
             console.print(summary(done.run))
             if arm.verify and (sheet := write_worksheet(results, done.run, done.evidence)):
                 console.print(f"Spot-check worksheet: {sheet}")
+
+
+def _search_and_learning(settings: Settings, console: Console, url: str) -> None:
+    rt = Runtime.open(settings, url)
+    console.print("Comparing the kinds of search. The one with the reranker takes about two minutes.")
+    for a in run_retrieval(rt, get_reranker(RERANKER, settings.cache_dir)).arms:
+        console.print(f"{a.name}: recall@5 {a.test.recall_at_5:.1%}, MRR {a.test.mrr:.3f}")
+    rt.close()
+    run_learning(settings)
 
 
 def smoke(settings: Settings, console: Console) -> list[str]:

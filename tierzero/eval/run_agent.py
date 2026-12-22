@@ -112,6 +112,7 @@ def _run(
             "relevance threshold": s.retrieval.min_relevance,
             "effort": s.model.effort if s.model.resolved_provider() == "anthropic" else "-",
             "tickets at a time": arm.workers,
+            "seconds allowed per ticket": s.limits.max_seconds_per_ticket,
         },
         changes=changes,
         scores=scores(results),

@@ -6,6 +6,7 @@ Tests use scripted models. The graph can't tell them apart.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from typing import Any, NamedTuple, Protocol, TypeVar
 
@@ -35,6 +36,8 @@ from tierzero.safety.untrusted import fence
 
 T = TypeVar("T", bound=BaseModel)
 CACHE = {"type": "ephemeral"}
+FORMAT = "Answer with one JSON object that fits this JSON schema, and nothing else:"
+LOCAL_ANSWER_TOKENS = 1500  # a small model can lose the thread and never stop by itself
 
 
 class ModelError(Exception):
@@ -101,6 +104,9 @@ class LLMAgentModel:
 
     The prompt of each step is marked for caching, because it is the same for every ticket. The tool loop also
     caches the conversation so far, which would otherwise be paid for again on every turn.
+
+    `schema_in_prompt` also writes the expected JSON format into the prompt. Local models are held to the format
+    while they write, but aren't told about it. Without this, the default one rambled until the length limit.
     """
 
     def __init__(
@@ -110,10 +116,12 @@ class LLMAgentModel:
         *,
         prompt_version: str = "v1",
         cache: bool = False,
+        schema_in_prompt: bool = False,
         callbacks: list[Any] | None = None,
     ) -> None:
         self.chat, self.name, self.version = chat, name, prompt_version
         self.cache = cache
+        self.schema_in_prompt = schema_in_prompt
         self.callbacks = callbacks or []
 
     def _config(self, step: str) -> RunnableConfig:
@@ -121,8 +129,10 @@ class LLMAgentModel:
             callbacks=self.callbacks, run_name=f"tierzero.{step}", metadata={"prompts": self.version}
         )
 
-    def _system(self, step: str) -> SystemMessage:
+    def _system(self, step: str, schema: type[BaseModel] | None = None) -> SystemMessage:
         prompt = load_prompt(self.version, step)
+        if schema is not None and self.schema_in_prompt:
+            prompt += f"\n\n{FORMAT}\n{json.dumps(schema.model_json_schema())}"
         if not self.cache:
             return SystemMessage(prompt)
         return SystemMessage(content=[{"type": "text", "text": prompt, "cache_control": CACHE}])
@@ -130,7 +140,7 @@ class LLMAgentModel:
     def ask(self, step: str, schema: type[T], text: str) -> Answer[T]:
         """One structured call, repeated once if the answer doesn't fit the schema."""
         runnable = self.chat.with_structured_output(schema, method="json_schema", include_raw=True)
-        messages = [self._system(step), HumanMessage(text)]
+        messages = [self._system(step, schema), HumanMessage(text)]
         usage = Usage()
         problem = "no answer"
         for _ in range(2):
@@ -227,7 +237,9 @@ def build_chat(settings: ModelSettings) -> BaseChatModel:
         base_url=settings.ollama_url,
         temperature=0,
         num_ctx=16384,
+        num_predict=min(settings.max_tokens, LOCAL_ANSWER_TOKENS),
         reasoning=False,
+        client_kwargs={"timeout": 600},
     )
 
 
@@ -243,5 +255,6 @@ def build_model(settings: Settings, retriever: Retriever) -> AgentModel:
         settings.model.model_name(),
         prompt_version=settings.model.prompt_version,
         cache=settings.model.resolved_provider() == "anthropic",
+        schema_in_prompt=settings.model.resolved_provider() == "ollama",
         callbacks=callbacks_for(settings.tracing),
     )

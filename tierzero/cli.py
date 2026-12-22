@@ -161,6 +161,10 @@ def tune() -> None:
 def evaluate(
     full: bool = typer.Option(False, "--full", help="Also run every language model that is available."),
     smoke: bool = typer.Option(False, "--smoke", help="15 tickets with the configured model. Saves nothing."),
+    only: Annotated[
+        Literal["rules", "hosted", "local"] | None,
+        typer.Option(help="Run one kind of agent on the 120 tickets. The other results stay as they are."),
+    ] = None,
     report: bool = typer.Option(
         False, "--report", help="Only redraw RESULTS.md, for example after the spot-check."
     ),
@@ -178,7 +182,7 @@ def evaluate(
             console.print(f"[red]{problem}[/red]")
         raise typer.Exit(1 if problems else 0)
     if not report:
-        suite.run_all(settings, console, full=full)
+        suite.run_all(settings, console, full=full, only=only)
     console.print(f"Wrote {suite.write_report(settings.docs_dir)}")
 
 
