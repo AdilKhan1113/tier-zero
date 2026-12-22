@@ -144,7 +144,7 @@ class Worker:
         return f"newly flagged: {', '.join(new)}" if new else "no new flags"
 
     def _draft_article(self, payload: dict[str, Any]) -> None:
-        self.learning.write_draft(payload["ticket_id"], self.agent.model)
+        self.agent.write_with(lambda model: self.learning.write_draft(payload["ticket_id"], model))
 
     def _resume_agent(self, payload: dict[str, Any]) -> None:
         self.agent.resume(payload["ticket_id"])

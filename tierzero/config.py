@@ -69,6 +69,14 @@ class LimitSettings(BaseModel):
     max_seconds_per_ticket: float = 180.0
 
 
+class SharedKeySettings(BaseModel):
+    """One key for everybody who opens the page. When the model can't answer, the rules do."""
+
+    enabled: bool = False
+    tickets_per_day: int = Field(default=60, ge=0)
+    pause_minutes: int = Field(default=10, ge=0)
+
+
 class StalenessSettings(BaseModel):
     failure_rate_threshold: float = 0.3
     probability_threshold: float = 0.9
@@ -116,6 +124,7 @@ class Settings(BaseSettings):
     retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)
     chunking: ChunkingSettings = Field(default_factory=ChunkingSettings)
     limits: LimitSettings = Field(default_factory=LimitSettings)
+    shared_key: SharedKeySettings = Field(default_factory=SharedKeySettings)
     staleness: StalenessSettings = Field(default_factory=StalenessSettings)
     mail: MailSettings = Field(default_factory=MailSettings)
 

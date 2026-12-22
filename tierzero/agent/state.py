@@ -93,6 +93,7 @@ class AgentState(TypedDict, total=False):
     body: str
     earlier: list[dict[str, str]]  # previous messages on this ticket: {author, body}
     attachments: list[dict[str, str]]  # {name, content}
+    screened_before: dict[str, Any]  # what an abandoned run of the same text had found
     # working memory
     requester: Requester
     text: str  # cleaned and redacted: the only version a model sees
@@ -108,6 +109,7 @@ class AgentState(TypedDict, total=False):
     attempts: int
     problems: list[dict[str, Any]]  # what verification rejected in the latest draft
     failure: str  # why the agent had to stop early
+    unavailable: bool  # it stopped because the model can't be reached, not because of this ticket
     # outcome
     decision: Decision
     reason: str

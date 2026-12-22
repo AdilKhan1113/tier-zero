@@ -17,7 +17,7 @@ from langchain_core.messages import AIMessage, ToolMessage
 
 from tests.fakes import fact, say
 from tierzero.agent.context import evidence_text
-from tierzero.agent.model import LLMAgentModel, ModelError, build_chat, build_model
+from tierzero.agent.model import LLMAgentModel, ModelError, ModelUnavailable, build_chat, build_model
 from tierzero.agent.state import AgentState, Evidence
 from tierzero.config import ModelSettings
 from tierzero.runtime import Runtime
@@ -289,3 +289,35 @@ def test_gemini_through_a_free_key(api: FakeApi, rt: Runtime, monkeypatch: pytes
     assert "c2lnbmF0dXJl" in json.dumps(
         api.requests[2]
     )  # Gemini refuses a tool call that comes back without it
+
+
+@pytest.mark.parametrize(
+    ("status", "unavailable"), [(429, True), (503, True), (401, True), (403, True), (400, False)]
+)
+@pytest.mark.parametrize("company", ["anthropic", "google"])
+def test_which_errors_mean_that_nobody_gets_an_answer(
+    api: FakeApi, monkeypatch: pytest.MonkeyPatch, company: Any, status: int, unavailable: bool
+) -> None:
+    """A refused request (400) can be caused by the text of one ticket, so it must not stop the model for all."""
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
+    monkeypatch.setenv("GOOGLE_GEMINI_BASE_URL", api.url)
+    settings = ModelSettings(provider=company, google_requests_per_minute=6000)
+    model = LLMAgentModel(build_chat(settings, patient=False), settings.model_name())
+    api.responses += [status] * 4
+    for call in (model.screen, model.next_step):
+        with pytest.raises(ModelError) as e:
+            call(STATE)
+        assert isinstance(e.value, ModelUnavailable) == unavailable
+
+
+@pytest.mark.parametrize("company", ["anthropic", "google", "ollama"])
+def test_a_server_that_is_gone_counts_as_unavailable(
+    api: FakeApi, monkeypatch: pytest.MonkeyPatch, company: Any
+) -> None:
+    gone = "http://127.0.0.1:9"
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
+    for name in ("ANTHROPIC_API_URL", "ANTHROPIC_BASE_URL", "GOOGLE_GEMINI_BASE_URL"):
+        monkeypatch.setenv(name, gone)
+    settings = ModelSettings(provider=company, google_requests_per_minute=6000, ollama_url=gone)
+    with pytest.raises(ModelUnavailable):
+        LLMAgentModel(build_chat(settings, patient=False), settings.model_name()).screen(STATE)

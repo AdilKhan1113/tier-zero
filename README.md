@@ -54,6 +54,7 @@ Without any setup, a rule-based agent answers. It is free, makes no calls to the
 | Rules only | The default |
 | Hosted (Claude Opus 5.6) | Set `ANTHROPIC_API_KEY` before `docker compose up`. New tickets then cost money. This model needs 30-day data retention on the account. |
 | Hosted and free (Google Gemini) | Set `GOOGLE_API_KEY`. Google may use what a free key sends to improve its products, so only send invented tickets like the ones here. |
+| One key for several people | Also set `TIERZERO_SHARED_KEY__ENABLED=true`. When the daily allowance is used up, the rules answer. Read [this](docs/DEPLOYMENT.md#one-key-for-everybody) before you put it online. |
 | Local (Ollama) | See below. Free, and nothing leaves your machine. |
 
 ```bash

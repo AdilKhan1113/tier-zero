@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from tierzero.agent.nodes.common import Deps, Step
 from tierzero.agent.state import AgentState
-from tierzero.safety.screen import combine, screen_text
+from tierzero.safety.screen import Screening, combine, screen_text
 from tierzero.safety.untrusted import clean
 
 
@@ -15,7 +15,7 @@ def screen(state: AgentState, deps: Deps) -> Step:
     for a in state.get("attachments", []):
         content, hidden = clean(a["content"])
         findings += screen_text(content, source=f"attachment {a['name']}", hidden_characters=hidden)
-    result = combine(findings)
+    result = combine(findings).merge(Screening(**state.get("screened_before", {})))
     answer = deps.model.screen(state) if result.risk != "high" else None
     if answer:
         result = result.merge(answer.value)

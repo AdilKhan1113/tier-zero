@@ -15,6 +15,9 @@ x-app: &app
     # Optional. Without a key the rule-based baseline answers, and nothing leaves this machine.
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+    # For a demo that several people use. See docs/DEPLOYMENT.md.
+    TIERZERO_SHARED_KEY__ENABLED: ${TIERZERO_SHARED_KEY__ENABLED:-false}
+    TIERZERO_SHARED_KEY__TICKETS_PER_DAY: ${TIERZERO_SHARED_KEY__TICKETS_PER_DAY:-60}
 
 services:
   api: # serves the web page too

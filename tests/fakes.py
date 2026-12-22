@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from langchain_core.messages import AIMessage, AnyMessage
 
-from tierzero.agent.model import Answer, ArticleDraft, ModelError
+from tierzero.agent.model import Answer, ArticleDraft, ModelError, ModelUnavailable
 from tierzero.agent.state import AgentState, Block, BlockCheck, Classification, Draft, Evidence, Usage
 from tierzero.safety.screen import Screening
 
@@ -55,6 +55,7 @@ class ScriptedModel:
         drafts: list[Draft] | None = None,
         rejects: list[set[int]] | None = None,
         fail_at: str = "",
+        unavailable: bool = False,
         usage: Usage = USAGE,
     ) -> None:
         self.risk = risk or Screening()
@@ -65,6 +66,7 @@ class ScriptedModel:
         self.drafts = drafts or [draft()]
         self.rejects = rejects or [set()]
         self.fail_at = fail_at
+        self.unavailable = unavailable
         self.usage = usage
         self.calls: list[str] = []
         self.seen: list[AgentState] = []
@@ -72,7 +74,7 @@ class ScriptedModel:
     def _enter(self, step_name: str) -> None:
         self.calls.append(step_name)
         if step_name == self.fail_at:
-            raise ModelError("the provider is down")
+            raise (ModelUnavailable if self.unavailable else ModelError)("the provider is down")
 
     @staticmethod
     def _next(queue: list[Any]) -> Any:

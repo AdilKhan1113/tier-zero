@@ -17,7 +17,8 @@ from tierzero.agent.context import evidence
 from tierzero.agent.model import AgentModel, ModelError
 from tierzero.agent.service import AgentService, RunResult
 from tierzero.agent.state import AgentState, Block, Evidence
-from tierzero.config import Settings
+from tierzero.config import Settings, SharedKeySettings
+from tierzero.db import one
 from tierzero.eval.agent_metrics import AgentRun, CaseResult, Changes, Sentence, scores
 from tierzero.eval.database import temporary_copy
 from tierzero.eval.dataset import EvalCase
@@ -55,8 +56,10 @@ class Finished:
 def run_agent(
     arm: Arm, template: str, cases: Sequence[EvalCase], progress: Callable[[CaseResult], None] | None = None
 ) -> Finished:
-    with temporary_copy(arm.settings.database_url, template) as url:
-        rt = Runtime.open(arm.settings, url)
+    # Without the switch to the rules, or their answers would count as the model's.
+    settings = arm.settings.model_copy(update={"shared_key": SharedKeySettings(enabled=False)})
+    with temporary_copy(settings.database_url, template) as url:
+        rt = Runtime.open(settings, url)
         try:
             return _run(arm, rt, cases, progress or (lambda _: None))
         finally:
@@ -238,16 +241,20 @@ def _check_changes(
         action = service.actions.open_for_ticket(ticket_id)
         if action is None:
             continue
+        service.actions.send_code(action.id)  # a slow model can take longer than a code is valid
         with rt.pool.connection() as conn:
-            row = conn.execute(
-                "SELECT body FROM mock_phone_messages WHERE employee_id = %s ORDER BY id DESC LIMIT 1",
-                (action.employee_id,),
-            ).fetchone()
-        code = re.search(r"\b\d{6}\b", row["body"]) if row else None
-        if code:
-            service.actions.verify_code(action.id, action.employee_id, code.group())
-            service.resume(ticket_id)
-            waiting.append((case, ticket_id, action))
+            row = one(
+                conn,
+                "SELECT body FROM mock_phone_messages WHERE employee_id = %s AND body LIKE %s "
+                "ORDER BY id DESC LIMIT 1",
+                (action.employee_id, f"%TZ-{ticket_id} %"),
+            )
+        code = re.search(r"\b\d{6}\b", row["body"])
+        result = service.actions.verify_code(action.id, action.employee_id, code.group() if code else "")
+        if result != "ok":
+            raise LookupError(f"{case.id}: the one-time code wasn't accepted ({result})")
+        service.resume(ticket_id)
+        waiting.append((case, ticket_id, action))
     unapproved |= changed(before, accounts(rt))
 
     approved = set()

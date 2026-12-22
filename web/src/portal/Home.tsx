@@ -5,6 +5,7 @@ import { ago, token } from "../components/format";
 import { Loaded, Problem, useTitle } from "../components/Page";
 import { StatusBadge } from "../components/Status";
 import { Attach, type File_ } from "./Attach";
+import { SharedKey } from "./SharedKey";
 
 export function Home() {
   useTitle("My tickets");
@@ -58,6 +59,7 @@ function NewTicket() {
   };
   return (
     <form className="panel" onSubmit={submit}>
+      <SharedKey />
       <div className="field">
         <label htmlFor="subject">In a few words</label>
         <input

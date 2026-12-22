@@ -2,21 +2,30 @@
 
 Each run has its own thread of checkpoints. A run that is waiting for a person holds no process and no memory:
 it can be resumed days later, by another worker, after a restart.
+
+With a shared key there is a second agent in reserve, the rule-based one. If the model can't be reached, the ticket
+starts again from the beginning with the rules. They never carry on in the middle, because their check of a drafted
+reply is made for copied sentences and would be too weak for sentences that a model wrote.
 """
 
 from __future__ import annotations
 
-from typing import Any, Literal, cast
+from collections.abc import Callable
+from dataclasses import replace
+from typing import Any, Literal, TypeVar, cast
 
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.postgres import PostgresSaver
+from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
 from tierzero.agent import compose
+from tierzero.agent.allowance import allowance
+from tierzero.agent.baseline import BaselineAgentModel
 from tierzero.agent.graph import RECURSION_LIMIT, build_graph
-from tierzero.agent.model import AgentModel, build_model
+from tierzero.agent.model import AgentModel, ModelUnavailable, build_model
 from tierzero.agent.nodes.common import Deps
 from tierzero.agent.state import AgentState
 from tierzero.db import Conn, one
@@ -34,6 +43,7 @@ STATUS_AFTER = {
     "refuse": "with_technician",
 }
 RunStatus = Literal["waiting", "done"]
+T = TypeVar("T")
 
 
 class RunResult(BaseModel):
@@ -65,7 +75,34 @@ class AgentService:
             limits=rt.settings.limits,
             verify=verify,
         )
-        self.graph = build_graph(self.deps, PostgresSaver(rt.pool))
+        saver = PostgresSaver(rt.pool)
+        self.graph = build_graph(self.deps, saver)
+        self.shared = rt.settings.shared_key
+        self.reserve: AgentModel | None = None
+        if self.shared.enabled and self.model.name != BaselineAgentModel.name:
+            self.reserve = BaselineAgentModel(rt.retriever)
+            self.reserve_graph = build_graph(replace(self.deps, model=self.reserve), saver)
+
+    def _graph(self, model: str) -> CompiledStateGraph[Any, Any, Any]:
+        return self.reserve_graph if self.reserve and model == self.reserve.name else self.graph
+
+    def _choose(self, conn: Conn) -> AgentModel:
+        """Who works on the next ticket. The lock makes sure that two workers don't both take the last place."""
+        if self.reserve is None:
+            return self.model
+        conn.execute("SELECT pg_advisory_xact_lock(727004)")
+        return self.model if allowance(conn, self.shared, self.model.name).open else self.reserve
+
+    def write_with(self, work: Callable[[AgentModel], T]) -> T:
+        """For work outside the graph, like drafting an article: the model if possible, otherwise the reserve."""
+        with self.pool.connection() as conn, conn.transaction():
+            model = self._choose(conn)
+        try:
+            return work(model)
+        except ModelUnavailable:
+            if self.reserve is None:
+                raise
+            return work(self.reserve)
 
     @staticmethod
     def _config(thread_id: str) -> RunnableConfig:
@@ -78,61 +115,81 @@ class AgentService:
             raise LookupError(f"ticket {ticket_id} has no known requester")
         with self.pool.connection() as conn:
             last = conn.execute(
-                "SELECT thread_id, status FROM agent_runs WHERE ticket_id = %s ORDER BY id DESC LIMIT 1",
+                "SELECT thread_id, model, status FROM agent_runs WHERE ticket_id = %s ORDER BY id DESC LIMIT 1",
                 (ticket_id,),
             ).fetchone()
         if last and last["status"] == "running":
-            config = self._config(last["thread_id"])
-            if self.graph.get_state(config).values:
-                return self._drive(ticket_id, last["thread_id"], None)
-            thread_id = last["thread_id"]
+            thread_id, model = last["thread_id"], last["model"]
+            if self._graph(model).get_state(self._config(thread_id)).values:
+                return self._drive(ticket_id, thread_id, model, None)
         else:
             with self.pool.connection() as conn, conn.transaction():
-                n = one(conn, "SELECT count(*) AS n FROM agent_runs WHERE ticket_id = %s", (ticket_id,))["n"]
-                thread_id = f"TZ-{ticket_id}-{n + 1}"
-                conn.execute(
-                    "INSERT INTO agent_runs (ticket_id, thread_id, model, status) VALUES (%s, %s, %s, 'running')",
-                    (ticket_id, thread_id, self.model.name),
-                )
+                model = self._choose(conn).name
+                thread_id = self._new_run(conn, ticket_id, model)
                 self.store.update(conn, ticket_id, status="working")
+        return self._drive(ticket_id, thread_id, model, self._start(ticket))
+
+    @staticmethod
+    def _new_run(conn: Conn, ticket_id: int, model: str) -> str:
+        n = one(conn, "SELECT count(*) AS n FROM agent_runs WHERE ticket_id = %s", (ticket_id,))["n"]
+        thread_id = f"TZ-{ticket_id}-{n + 1}"
+        conn.execute(
+            "INSERT INTO agent_runs (ticket_id, thread_id, model, status) VALUES (%s, %s, %s, 'running')",
+            (ticket_id, thread_id, model),
+        )
+        return thread_id
+
+    def _start(self, ticket: Ticket) -> AgentState:
+        """What the agent gets to see of the ticket."""
+        ticket_id = ticket.id
+        with self.pool.connection() as conn:
+            before = conn.execute(
+                "SELECT result FROM agent_runs WHERE ticket_id = %s ORDER BY id DESC OFFSET 1 LIMIT 1",
+                (ticket_id,),
+            ).fetchone()
+        abandoned = before["result"] if before and "unavailable" in before["result"] else {}
         earlier = [m for m in self.store.messages(ticket_id, internal=False) if m.author != "system"]
-        subject, body = ticket.subject, ticket.body
-        start = AgentState(
+        return AgentState(
             ticket_id=ticket_id,
-            requester_id=ticket.requester_id,
-            subject=subject,
-            body=_with_replies(body, earlier),
+            requester_id=ticket.requester_id or "",
+            subject=ticket.subject,
+            body=_with_replies(ticket.body, earlier),
             earlier=[{"author": m.author, "body": m.body} for m in earlier if m.author != "employee"],
             attachments=[a.model_dump() for a in self.store.attachments(ticket_id)],
+            screened_before=abandoned.get("screening", {}),
         )
-        return self._drive(ticket_id, thread_id, start)
 
     def state_of(self, ticket_id: int) -> AgentState:
         """The saved state of the ticket's latest run. The evaluation reads the evidence from it."""
         with self.pool.connection() as conn:
             run = one(
                 conn,
-                "SELECT thread_id FROM agent_runs WHERE ticket_id = %s ORDER BY id DESC LIMIT 1",
+                "SELECT thread_id, model FROM agent_runs WHERE ticket_id = %s ORDER BY id DESC LIMIT 1",
                 (ticket_id,),
             )
-        return cast(AgentState, self.graph.get_state(self._config(run["thread_id"])).values)
+        state = self._graph(run["model"]).get_state(self._config(run["thread_id"]))
+        return cast(AgentState, state.values)
 
     def resume(self, ticket_id: int) -> RunResult | None:
         """Wake a paused run. It reads what happened from the database, so calling this too often is harmless."""
         with self.pool.connection() as conn:
             row = conn.execute(
-                "SELECT thread_id FROM agent_runs WHERE ticket_id = %s AND status IN ('waiting', 'running') "
+                "SELECT thread_id, model FROM agent_runs WHERE ticket_id = %s AND status IN ('waiting', 'running') "
                 "ORDER BY id DESC LIMIT 1",
                 (ticket_id,),
             ).fetchone()
         if row is None:
             return None
-        return self._drive(ticket_id, row["thread_id"], Command(resume="look at the database"))
+        return self._drive(ticket_id, row["thread_id"], row["model"], Command(resume="look at the database"))
 
-    def _drive(self, ticket_id: int, thread_id: str, start: AgentState | Command[Any] | None) -> RunResult:
+    def _drive(
+        self, ticket_id: int, thread_id: str, model: str, start: AgentState | Command[Any] | None
+    ) -> RunResult:
         config = self._config(thread_id)
-        out = self.graph.invoke(cast(Any, start), config, durability="sync", version="v2")
+        out = self._graph(model).invoke(cast(Any, start), config, durability="sync", version="v2")
         state = cast(AgentState, out.value)
+        if self.reserve and state.get("unavailable"):
+            return self._start_again(ticket_id, thread_id, state, self.reserve)
         waiting_for = out.interrupts[0].value["waiting_for"] if out.interrupts else None
         result = RunResult(
             ticket_id=ticket_id,
@@ -151,6 +208,29 @@ class AgentService:
         with self.pool.connection() as conn, conn.transaction():
             self._record(conn, thread_id, state, result)
         return result
+
+    def _start_again(
+        self, ticket_id: int, thread_id: str, state: AgentState, reserve: AgentModel
+    ) -> RunResult:
+        """The model can't be reached. Nothing of its run is sent, and the reserve starts from the beginning.
+
+        Only the risk that was found is carried over. An outage must not make a suspicious ticket look harmless.
+        """
+        reason = state["failure"]
+        result = {"unavailable": reason, "reason": reason, "screening": state.get("screening", {})}
+        with self.pool.connection() as conn, conn.transaction():
+            conn.execute(
+                "UPDATE agent_runs SET status = 'failed', result = %s, trace = %s, usage = %s, "
+                "finished_at = now() WHERE thread_id = %s",
+                (Jsonb(result), Jsonb(state.get("trace", [])), Jsonb(state.get("usage", {})), thread_id),
+            )
+            self.actions.cancel_open(conn, ticket_id, "the agent started again")
+            audit(conn, "system", "rules_took_over", ticket_id=ticket_id, reason=reason)
+            new_thread = self._new_run(conn, ticket_id, reserve.name)
+        ticket = self.store.get(ticket_id)
+        if ticket is None:
+            raise LookupError(f"ticket {ticket_id} is gone")
+        return self._drive(ticket_id, new_thread, reserve.name, self._start(ticket))
 
     def _record(self, conn: Conn, thread_id: str, state: AgentState, r: RunResult) -> None:
         run = one(conn, "SELECT * FROM agent_runs WHERE thread_id = %s FOR UPDATE", (thread_id,))
@@ -197,7 +277,7 @@ class AgentService:
             f"ticket_{r.decision}",
             ticket_id=r.ticket_id,
             reason=r.reason,
-            model=self.model.name,
+            model=run["model"],
         )
 
     def deliver(self, conn: Conn, ticket_id: int, body: str, *, answer: bool) -> None:

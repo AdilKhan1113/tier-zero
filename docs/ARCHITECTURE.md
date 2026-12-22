@@ -89,6 +89,14 @@ The model suggests, and code decides. Whether an answer goes out depends on rule
 
 When a graph wakes up, it ignores the value it was woken with and reads the request's status from the database. Waking it too early, twice, or with a forged value does nothing. Before the change, a database trigger checks again: an approved, unused request, for this person, for this kind of change, with the code confirmed first.
 
+### When the model can't be reached
+
+Normally the ticket goes to a person. With a [shared key](DEPLOYMENT.md#one-key-for-everybody), the rule-based agent takes over, always from the beginning. It can't continue halfway: its check of a reply is made for sentences copied from articles, and would let too much through if a model wrote them.
+
+Only errors that affect everybody count: a used-up limit, an outage, a rejected key. If the model declines a ticket, or refuses the request because of its text, a person looks at it. Otherwise, a ticket could be written so that only the weaker rules ever see it.
+
+How much of the allowance is left isn't stored anywhere. It is counted from the runs in the database, so the worker and the web page always agree.
+
 ## A ticket's way through the system
 
 1. The worker fetches an email every 3 seconds, or the portal sends a ticket. The ticket and the job for the agent are saved in one transaction, so there is never one without the other.

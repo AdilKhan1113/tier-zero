@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
 
+from tierzero.agent.allowance import allowance
 from tierzero.api.auth import COOKIE, Me, Rt, set_cookie
 from tierzero.kb.models import Audience
 from tierzero.mockdir.directory import Directory, Person
@@ -55,6 +56,36 @@ def demo_people(rt: Rt) -> list[DemoPerson]:
     directory = Directory(rt.pool)
     people = [(directory.get(i), note) for i, note in DEMO_PEOPLE.items()]
     return [DemoPerson(**PersonOut.of(p).model_dump(), note=note) for p, note in people if p]
+
+
+class SharedKey(BaseModel):
+    """What a visitor should know before writing a ticket: who reads it, and who will answer."""
+
+    model: str
+    company: Literal["Anthropic", "Google"] | None  # None: a local model, and nothing leaves the server
+    left: int
+    per_day: int
+    answering: Literal["model", "rules"]
+    paused: bool
+
+
+@router.get("/demo/shared-key")
+def shared_key(rt: Rt) -> SharedKey | None:
+    """Nothing if the mode is off, or if there is no model that could be shared."""
+    shared, model = rt.settings.shared_key, rt.settings.model
+    provider = model.resolved_provider()
+    if not shared.enabled or provider == "baseline":
+        return None
+    with rt.pool.connection() as conn:
+        a = allowance(conn, shared, model.model_name())
+    return SharedKey(
+        model=model.model_name(),
+        company={"anthropic": "Anthropic", "google": "Google"}.get(provider),
+        left=a.left,
+        per_day=a.per_day,
+        answering="model" if a.open else "rules",
+        paused=a.paused,
+    )
 
 
 @router.post("/login")

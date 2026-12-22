@@ -11,6 +11,7 @@ from collections.abc import Callable
 from functools import lru_cache
 from typing import Any, NamedTuple, Protocol, TypeVar
 
+from langchain_core import exceptions as errors
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
 from langchain_core.rate_limiters import InMemoryRateLimiter
@@ -44,6 +45,31 @@ LOCAL_ANSWER_TOKENS = 1500  # a small model can lose the thread and never stop b
 
 class ModelError(Exception):
     """The model couldn't give a usable answer. The ticket goes to a person."""
+
+
+class ModelUnavailable(ModelError):
+    """Nobody would get an answer now: a used-up limit, an outage, a bad key. It isn't about this ticket."""
+
+
+UNAVAILABLE = (
+    errors.ModelRateLimitError,
+    errors.ModelAPIError,
+    errors.ModelConnectionError,
+    errors.ModelTimeoutError,
+    errors.ModelAuthenticationError,
+    errors.ModelPermissionDeniedError,
+    errors.ModelNotFoundError,
+    ConnectionError,
+    TimeoutError,
+)
+
+
+def provider_error(e: Exception) -> ModelError:
+    """A request that was refused for its content must stay a plain error, or a ticket could switch the model off."""
+    # Google's library passes on network errors of its HTTP client, which has the same classes under two names.
+    network = any(c.__name__ == "TransportError" for c in type(e).__mro__)
+    kind = ModelUnavailable if network or isinstance(e, UNAVAILABLE) else ModelError
+    return kind(f"{type(e).__name__} from the model provider")
 
 
 class Answer[V](NamedTuple):
@@ -160,12 +186,12 @@ class LLMAgentModel:
         try:
             out = call()
         except Exception as e:  # any provider error: the client has already retried what can be retried
-            raise ModelError(f"{type(e).__name__} from the model provider") from e
+            raise provider_error(e) from e
         return out["raw"], out["parsed"], type(out["parsing_error"]).__name__
 
     def screen(self, state: AgentState) -> Answer[Screening]:
         answer, usage = self.ask("screen", _ScreenAnswer, ticket_text(state))
-        reasons = answer.reasons if answer.risk != "low" else []
+        reasons = [] if answer.risk == "low" else answer.reasons or ["The language model finds it suspicious"]
         return Answer(Screening(risk=answer.risk, reasons=reasons), usage)
 
     def classify(self, state: AgentState) -> Answer[Classification]:
@@ -186,7 +212,7 @@ class LLMAgentModel:
                 **({"cache_control": CACHE} if self.cache else {}),
             )
         except Exception as e:
-            raise ModelError(f"{type(e).__name__} from the model provider") from e
+            raise provider_error(e) from e
         if not isinstance(message, AIMessage) or message.response_metadata.get("stop_reason") == "refusal":
             raise ModelError("the model declined the act step")
         return Answer([*opening, message], usage_of(message, self.name))
@@ -225,8 +251,12 @@ def limiter(model: str, per_minute: float) -> InMemoryRateLimiter:
     return InMemoryRateLimiter(requests_per_second=per_minute / 60, max_bucket_size=1)
 
 
-def build_chat(settings: ModelSettings) -> BaseChatModel:
-    """The LangChain chat model for a `[model]` or `[judge]` section of the settings."""
+def build_chat(settings: ModelSettings, *, patient: bool = True) -> BaseChatModel:
+    """The LangChain chat model for a `[model]` or `[judge]` section of the settings.
+
+    `patient` is for when nothing else could answer. With a shared key the rules can, so nobody has to wait long.
+    """
+    timeout = 90 if patient else 30
     if settings.resolved_provider() == "anthropic":
         from langchain_anthropic import ChatAnthropic
 
@@ -235,8 +265,8 @@ def build_chat(settings: ModelSettings) -> BaseChatModel:
             max_tokens=settings.max_tokens,
             thinking={"type": "adaptive"},
             effort=settings.effort,
-            timeout=90,
-            max_retries=3,
+            timeout=timeout,
+            max_retries=3 if patient else 1,
         )
     if settings.resolved_provider() == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI
@@ -244,8 +274,8 @@ def build_chat(settings: ModelSettings) -> BaseChatModel:
         return ChatGoogleGenerativeAI(
             model=settings.google_model,
             max_output_tokens=settings.max_tokens,
-            timeout=90,
-            max_retries=6,  # the free models are often overloaded for a moment
+            timeout=timeout,
+            max_retries=6 if patient else 2,  # the free models are often overloaded for a moment
             rate_limiter=limiter(settings.google_model, settings.google_requests_per_minute),
         )
     from langchain_ollama import ChatOllama
@@ -269,7 +299,7 @@ def build_model(settings: Settings, retriever: Retriever) -> AgentModel:
     from tierzero.agent.tracing import callbacks_for
 
     return LLMAgentModel(
-        build_chat(settings.model),
+        build_chat(settings.model, patient=not settings.shared_key.enabled),
         settings.model.model_name(),
         prompt_version=settings.model.prompt_version,
         cache=settings.model.resolved_provider() == "anthropic",

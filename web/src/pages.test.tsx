@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { describe, expect, it } from "vitest";
@@ -8,6 +8,7 @@ import { DraftReview } from "./console/DraftReview";
 import { Bars, Metrics } from "./console/Metrics";
 import { Trace } from "./console/Trace";
 import { Attach } from "./portal/Attach";
+import { SharedKey } from "./portal/SharedKey";
 import { TicketPage } from "./portal/TicketPage";
 import { show } from "./testing";
 
@@ -272,5 +273,37 @@ describe("the metrics page", () => {
     expect(cells("Right decision")).toEqual(["not run", "not run", "not run", "85%"]);
     expect(cells("Sentences the source supports").at(-1)).toBe("no judge");
     expect(screen.getByRole("table", { name: "Which decisions get mixed up" })).toBeTruthy();
+  });
+});
+
+describe("a shared key", () => {
+  const key = {
+    model: "gemini-test",
+    company: "Google",
+    left: 12,
+    per_day: 60,
+    answering: "model",
+    paused: false,
+  };
+  const page = (more: object | null) => show(<SharedKey />, { "GET /demo/shared-key": more });
+
+  it("says where the text goes and how much is left", async () => {
+    page(key);
+    expect(await screen.findByText(/Please don't write anything personal/)).toBeTruthy();
+    expect(screen.getByText(/may read them and use them/)).toBeTruthy();
+    expect(screen.getByText(/12 are left/)).toBeTruthy();
+  });
+
+  it("says when the rules answer, and why", async () => {
+    page({ ...key, left: 0, answering: "rules" });
+    expect(await screen.findByText(/for today are used up/)).toBeTruthy();
+    cleanup();
+    page({ ...key, answering: "rules", paused: true });
+    expect(await screen.findByText(/can't be reached right now/)).toBeTruthy();
+  });
+
+  it("stays away when the mode is off", async () => {
+    page(null);
+    await waitFor(() => expect(document.body.textContent).toBe(""));
   });
 });

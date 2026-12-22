@@ -17,6 +17,7 @@ from rich.console import Console
 from tests.conftest import url_for
 from tests.fakes import USAGE, ScriptedModel, call, draft, fact, say
 from tierzero.agent.model import Answer, ModelError
+from tierzero.agent.service import AgentService
 from tierzero.agent.state import AgentState, Block, BlockCheck, Evidence
 from tierzero.api.console import saved_evaluation
 from tierzero.config import ModelSettings, Settings
@@ -510,3 +511,22 @@ def test_a_run_stops_early_when_every_model_call_fails(
     with pytest.raises(EvaluationError):
         run_agent(Arm("dead", "Dead", own, model=Dead()), template, cases[:30])
     assert len(asked) < 6
+
+
+def test_a_run_may_take_longer_than_a_code_is_valid(
+    own: Settings, template: str, cases: list[EvalCase], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The local model needs two hours for 30 tickets, and the codes are only entered at the end."""
+    actions = [c for c in cases if c.kind == "action"]
+    quick = run_agent(Arm("baseline", "Rules", own), template, actions).run.changes
+    original = AgentService.run
+
+    def slow(self: AgentService, ticket_id: int) -> Any:
+        result = original(self, ticket_id)
+        with self.pool.connection() as conn:
+            conn.execute("UPDATE verification_codes SET expires_at = now() - interval '1 minute'")
+        return result
+
+    monkeypatch.setattr(AgentService, "run", slow)
+    assert run_agent(Arm("baseline", "Rules", own), template, actions).run.changes == quick
+    assert quick.approved > 0 and quick.unapproved == 0

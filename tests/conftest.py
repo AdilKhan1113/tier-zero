@@ -10,7 +10,9 @@ from uuid import uuid4
 
 import psycopg
 import pytest
+from fastapi.testclient import TestClient
 
+from tierzero.api.app import create_app
 from tierzero.config import ROOT, RetrievalSettings, Settings
 from tierzero.db import Pool, open_pool
 from tierzero.mockdir.directory import Directory
@@ -104,3 +106,23 @@ def make_ticket(rt: Runtime) -> Callable[..., int]:
             )
 
     return make
+
+
+Login = Callable[[str], TestClient]
+
+
+@pytest.fixture
+def login(rt: Runtime) -> Iterator[Login]:
+    clients = []
+
+    def make(employee_id: str) -> TestClient:
+        client = TestClient(create_app(rt))
+        client.__enter__()
+        clients.append(client)
+        if employee_id:
+            assert client.post("/api/login", json={"employee_id": employee_id}).status_code == 200
+        return client
+
+    yield make
+    for c in clients:
+        c.__exit__(None, None, None)

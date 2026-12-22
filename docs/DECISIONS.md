@@ -94,3 +94,7 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **Evaluation in parts of 30 tickets:** 120 tickets need about 900 requests, which is more than a free key allows in a day. A part that is finished never has to be paid or waited for twice.
 - **Cost with a Google key is "not counted":** the answers don't say whether the key is free.
 - **A run stops as soon as more than 5% of its tickets have failed in a model call:** the rest would only fail too.
+- **Shared key with the rules in reserve, off by default:** in a real service desk a person should take over when the model fails. In a public demo there is nobody to do that.
+- **The allowance counts the last 24 hours instead of calendar days:** providers reset their limits at different times, and this stays below a daily limit with any of them.
+- **No limit per visitor:** the demo has no real sign-in, and storing IP addresses only for this isn't worth it.
+- **The evaluation always switches this mode off:** otherwise answers by the rules would count as the model's.

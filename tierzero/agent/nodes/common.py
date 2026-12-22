@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
-from tierzero.agent.model import AgentModel, ModelError
+from tierzero.agent.model import AgentModel, ModelError, ModelUnavailable
 from tierzero.agent.state import AgentState, Usage
 from tierzero.config import LimitSettings
 from tierzero.mockdir.directory import Directory
@@ -71,7 +71,11 @@ def node(name: str, deps: Deps, run: NodeFunction, *, uses_model: bool = True) -
             try:
                 step = run(state, deps)
             except ModelError as e:
-                step = Step({"failure": f"The model failed: {e}"}, f"Model failure: {e}")
+                failure = {
+                    "failure": f"The model failed: {e}",
+                    "unavailable": isinstance(e, ModelUnavailable),
+                }
+                step = Step(failure, f"Model failure: {e}")
         seconds = time.perf_counter() - started
         entry = {
             "node": name,

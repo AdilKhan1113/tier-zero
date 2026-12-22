@@ -45,6 +45,13 @@ max_tool_calls = 8
 max_tokens_per_ticket = 120000
 max_seconds_per_ticket = 180  # then a person takes over. Raise it for a local model without a graphics card
 
+[shared_key]
+# For a demo that several people use with one key. When the model can't be reached or the allowance is used up,
+# the rule-based agent takes over, and the pages say so. Off: a person takes over
+enabled = false
+tickets_per_day = 60     # in any 24 hours. A ticket needs about 6 requests, and a free key allows a few hundred
+pause_minutes = 10       # after a failure, new tickets go straight to the rules for this long
+
 [staleness]
 # Flag an article when P(failure rate > failure_rate_threshold) > probability_threshold
 failure_rate_threshold = 0.3

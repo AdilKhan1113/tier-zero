@@ -45,7 +45,8 @@ const PEOPLE = ["confirm_identity", "await_approval"];
 function tokens(u: Usage): string {
   if (!u.model_calls) return "";
   const cached = u.cached_tokens ? ` (${u.cached_tokens.toLocaleString("en")} cached)` : "";
-  return `${(u.input_tokens ?? 0).toLocaleString("en")} tokens in${cached}, ${(u.output_tokens ?? 0).toLocaleString("en")} out, ${dollars(u.cost_usd ?? 0)}`;
+  const cost = u.cost_usd ? `, ${dollars(u.cost_usd)}` : ""; // a free key and a local model have no known price
+  return `${(u.input_tokens ?? 0).toLocaleString("en")} tokens in${cached}, ${(u.output_tokens ?? 0).toLocaleString("en")} out${cost}`;
 }
 
 function SourceLink({ reference }: { reference: string }) {
@@ -161,6 +162,12 @@ export function Trace({ run }: { run: Schemas["Run"] }) {
             {has(e.detail) && <Details detail={e.detail} />}
           </li>
         ))}
+        {"unavailable" in run.result && (
+          <li className="stopped">
+            <strong>The rules took over</strong>
+            <div className="small">Nothing from this run was sent. The ticket started again.</div>
+          </li>
+        )}
         {run.status === "waiting" && (
           <li className="person">
             <strong>Waiting for a person</strong>

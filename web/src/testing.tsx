@@ -20,9 +20,12 @@ export function show(ui: ReactNode, answers: Answers = {}, path = "/"): Sent[] {
     if (init.method === "POST") sent.push({ path: route, body: JSON.parse(String(init.body)) });
     const answer = answers[route];
     const failed = typeof answer === "number";
-    return new Response(JSON.stringify(failed ? { detail: "Not today." } : (answer ?? {})), {
-      status: failed ? answer : 200,
-    });
+    return new Response(
+      JSON.stringify(failed ? { detail: "Not today." } : answer === undefined ? {} : answer),
+      {
+        status: failed ? answer : 200,
+      },
+    );
   });
   render(
     <QueryClientProvider client={new QueryClient()}>

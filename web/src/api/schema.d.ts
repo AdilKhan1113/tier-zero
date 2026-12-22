@@ -302,6 +302,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/demo/shared-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Shared Key
+         * @description Nothing if the mode is off, or if there is no model that could be shared.
+         */
+        get: operations["shared_key_api_demo_shared_key_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -1203,6 +1223,27 @@ export interface components {
             /** N */
             n: number;
         };
+        /**
+         * SharedKey
+         * @description What a visitor should know before writing a ticket: who reads it, and who will answer.
+         */
+        SharedKey: {
+            /**
+             * Answering
+             * @enum {string}
+             */
+            answering: "model" | "rules";
+            /** Company */
+            company: ("Anthropic" | "Google") | null;
+            /** Left */
+            left: number;
+            /** Model */
+            model: string;
+            /** Paused */
+            paused: boolean;
+            /** Per Day */
+            per_day: number;
+        };
         /** SlaNumbers */
         SlaNumbers: {
             /** Missed */
@@ -1905,6 +1946,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DemoPerson"][];
+                };
+            };
+        };
+    };
+    shared_key_api_demo_shared_key_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedKey"] | null;
                 };
             };
         };

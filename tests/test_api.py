@@ -2,14 +2,13 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.conftest import ALICE, MIRA, TECHNICIAN
+from tests.conftest import ALICE, MIRA, TECHNICIAN, Login
 from tests.fakes import ScriptedModel, draft
 from tests.test_graph import GOOD, locked_account_model, search, sms_code
 from tierzero.agent.service import AgentService
@@ -21,25 +20,6 @@ from tierzero.config import ROOT
 from tierzero.demo import EMAILS, seed_demo
 from tierzero.mockdir.directory import Directory
 from tierzero.runtime import Runtime
-
-Login = Callable[[str], TestClient]
-
-
-@pytest.fixture
-def login(rt: Runtime) -> Iterator[Login]:
-    clients = []
-
-    def make(employee_id: str) -> TestClient:
-        client = TestClient(create_app(rt))
-        client.__enter__()
-        clients.append(client)
-        if employee_id:
-            assert client.post("/api/login", json={"employee_id": employee_id}).status_code == 200
-        return client
-
-    yield make
-    for c in clients:
-        c.__exit__(None, None, None)
 
 
 def worker(rt: Runtime, model: ScriptedModel | None = None) -> Worker:

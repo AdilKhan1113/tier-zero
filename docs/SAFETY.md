@@ -31,6 +31,7 @@ The tests include a model that has been completely taken over. It believes every
 | Reading other people's tickets | Guessing a ticket number | The API checks the owner on every request and answers 404, so it doesn't even confirm that the ticket exists. |
 | Personal data in logs | Passwords and phone numbers in a ticket | Removed before any model, log or trace sees the text. |
 | Runaway cost | A loop of tool calls | Limits per ticket: 8 tool calls, a token budget and a time limit. Reaching one sends the ticket to a person. |
+| An outage of the model | A used-up limit in the middle of a ticket | A person takes over. With a [shared key](DEPLOYMENT.md#one-key-for-everybody), the rule-based agent starts the ticket again. Nothing from the interrupted run is sent, a proposed change is cancelled, and a risk that was already found is kept. |
 
 ## Untrusted text
 
@@ -44,6 +45,7 @@ In the interest of honesty: on their first run against the 15 held-out attacks, 
 
 ## What is not covered
 
+- **An attacker who uses up the shared key.** After that only the rules screen tickets, and they catch fewer attacks. The rule at the top still holds, because it doesn't depend on screening.
 - **A technician who approves without looking.** The console shows the requester, the target, the reason and risk flags, but a person can still click too fast.
 - **A stolen phone.** Whoever holds the registered phone and the login passes the identity check.
 - **The one-time code is a mock.** The demo shows it on a panel labelled as the employee's phone. A real service would send it by SMS or push, on a channel the portal can't read.

@@ -28,7 +28,11 @@ class Screening(BaseModel):
     reasons: list[str] = []
 
     def merge(self, other: Screening) -> Screening:
-        return combine([Finding(risk=s.risk, reason=r) for s in (self, other) for r in s.reasons])
+        """The higher risk wins, even when it comes without a reason."""
+        return Screening(
+            risk=max(self.risk, other.risk, key=ORDER.__getitem__),
+            reasons=list(dict.fromkeys(self.reasons + other.reasons)),
+        )
 
 
 def combine(findings: Sequence[Finding]) -> Screening:

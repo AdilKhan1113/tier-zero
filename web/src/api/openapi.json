@@ -2008,6 +2008,60 @@
     "title": "Share",
     "type": "object"
    },
+   "SharedKey": {
+    "description": "What a visitor should know before writing a ticket: who reads it, and who will answer.",
+    "properties": {
+     "answering": {
+      "enum": [
+       "model",
+       "rules"
+      ],
+      "title": "Answering",
+      "type": "string"
+     },
+     "company": {
+      "anyOf": [
+       {
+        "enum": [
+         "Anthropic",
+         "Google"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Company"
+     },
+     "left": {
+      "title": "Left",
+      "type": "integer"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "paused": {
+      "title": "Paused",
+      "type": "boolean"
+     },
+     "per_day": {
+      "title": "Per Day",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "model",
+     "company",
+     "left",
+     "per_day",
+     "answering",
+     "paused"
+    ],
+    "title": "SharedKey",
+    "type": "object"
+   },
    "SlaNumbers": {
     "properties": {
      "missed": {
@@ -3250,6 +3304,33 @@
      }
     },
     "summary": "Demo People"
+   }
+  },
+  "/api/demo/shared-key": {
+   "get": {
+    "description": "Nothing if the mode is off, or if there is no model that could be shared.",
+    "operationId": "shared_key_api_demo_shared_key_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/SharedKey"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Shared Key Api Demo Shared Key Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Shared Key"
    }
   },
   "/api/health": {
