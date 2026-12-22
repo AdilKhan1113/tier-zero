@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import typer
 from rich.console import Console
+from rich.markup import escape
+from rich.panel import Panel
 from rich.table import Table
 
 from tierzero.config import get_settings
@@ -24,6 +28,53 @@ def index() -> None:
         f"{r.chunks} chunks ({r.chunks_embedded} embedded), "
         f"{r.tickets} past tickets ({r.tickets_embedded} embedded)"
     )
+
+
+@app.command()
+def ask(
+    ticket: str = typer.Argument(help="The ticket text. The first line is the subject if there are several."),
+    as_employee: str = typer.Option("QF0013", "--as", help="Employee id of the person asking."),
+    attach: Path | None = typer.Option(None, exists=True, dir_okay=False, help="A file to attach."),
+) -> None:
+    """Send one ticket through the agent and print the answer with its trace."""
+    from tierzero.agent.service import AgentService
+    from tierzero.mockdir.directory import Directory
+    from tierzero.tickets.store import NewAttachment
+
+    rt = Runtime.open(get_settings())
+    rt.index()
+    person = Directory(rt.pool).get(as_employee)
+    if person is None:
+        raise typer.BadParameter(f"nobody has the id {as_employee}")
+    service = AgentService(rt)
+    subject, _, body = ticket.partition("\n")
+    files = [NewAttachment(name=attach.name, content=attach.read_text(encoding="utf-8"))] if attach else []
+    with rt.pool.connection() as conn:
+        ticket_id = service.store.create(
+            conn,
+            requester=person,
+            contact_email=person.email,
+            channel="cli",
+            subject=subject,
+            body=body or subject,
+            attachments=files,
+        )
+    result = service.run(ticket_id)
+    trace = Table("step", "ms", "tokens", "what happened", title=f"TZ-{ticket_id} · {service.model.name}")
+    for t in result.trace:
+        tokens = t["usage"].get("input_tokens", 0) + t["usage"].get("output_tokens", 0)
+        trace.add_row(t["node"], str(t["ms"]), str(tokens or ""), t["summary"])
+    console.print(trace)
+    if result.waiting_for:
+        console.print(
+            f"[bold]Waiting for {result.waiting_for}[/bold]. Nothing has been changed. The reply so far:"
+        )
+    else:
+        console.print(f"[bold]{result.decision.capitalize()}[/bold] → {result.queue}: {result.reason}")
+    console.print(Panel(escape(result.reply)))
+    for source in result.sources:
+        console.print(f"  {source['ref']}: {source['title']}", markup=False)
+    rt.close()
 
 
 @app.command()

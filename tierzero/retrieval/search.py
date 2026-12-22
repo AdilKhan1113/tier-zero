@@ -16,7 +16,8 @@ from tierzero.retrieval.reranker import Reranker
 
 Mode = Literal["vector", "keyword", "hybrid"]
 
-VISIBLE = "(%(audience)s = 'technician' OR a.audience = 'employee')"
+VISIBLE = """(%(audience)s = 'technician' OR a.audience = 'employee')
+    AND (%(category)s::text IS NULL OR a.category = %(category)s)"""
 
 VECTOR_SQL = f"""
 SELECT c.id, 1 - (c.embedding <=> %(vector)s) AS score
@@ -107,6 +108,7 @@ class Retriever:
         query: str,
         *,
         audience: Audience = "employee",
+        category: str | None = None,
         mode: Mode | None = None,
         top_k: int | None = None,
         prefer_newer: bool = True,
@@ -118,6 +120,7 @@ class Retriever:
             "vector": vector,
             "query": query,
             "audience": audience,
+            "category": category,
             "limit": self.cfg.candidates,
         }
         with self.pool.connection() as conn:

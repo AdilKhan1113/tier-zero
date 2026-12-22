@@ -26,6 +26,7 @@ class ModelSettings(BaseModel):
     ollama_url: str = "http://localhost:11434"
     effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     max_tokens: int = 8000
+    prompt_version: str = "v1"
 
     def resolved_provider(self) -> Literal["anthropic", "ollama", "baseline"]:
         if self.provider == "auto":

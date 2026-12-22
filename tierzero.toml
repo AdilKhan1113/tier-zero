@@ -14,6 +14,7 @@ ollama_model = "qwen3:4b"
 ollama_url = "http://localhost:11434"
 effort = "medium"
 max_tokens = 8000
+prompt_version = "v1"    # a folder in tierzero/agent/prompts. A new version needs a new evaluation run
 
 [judge]
 # The groundedness judge used by the evaluation. Keep it separate from the agent's model where you can.

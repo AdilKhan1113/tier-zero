@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 from uuid import uuid4
@@ -13,7 +13,9 @@ import pytest
 
 from tierzero.config import ROOT, RetrievalSettings, Settings
 from tierzero.db import Pool, open_pool
+from tierzero.mockdir.directory import Directory
 from tierzero.runtime import Runtime
+from tierzero.tickets.store import NewAttachment, TicketStore
 
 BASE_URL = os.environ.get("TIERZERO_DATABASE_URL", "postgresql://tierzero:tierzero@localhost:5432/tierzero")
 
@@ -69,3 +71,36 @@ def pool(database_url: str) -> Iterator[Pool]:
     p = open_pool(database_url, max_size=4)
     yield p
     p.close()
+
+
+ALICE = "QF0100"  # an ordinary employee with an active account
+MIRA = "QF0013"  # her account is locked
+TECHNICIAN = "QF0006"
+
+
+@pytest.fixture
+def make_ticket(rt: Runtime) -> Callable[..., int]:
+    store = TicketStore(rt.pool)
+
+    def make(
+        body: str = "VPN keeps saying authentication failed since this morning.",
+        *,
+        subject: str = "VPN",
+        who: str = ALICE,
+        attachments: dict[str, str] | None = None,
+    ) -> int:
+        person = Directory(rt.pool).get(who)
+        assert person is not None
+        files = [NewAttachment(name=n, content=c) for n, c in (attachments or {}).items()]
+        with rt.pool.connection() as conn:
+            return store.create(
+                conn,
+                requester=person,
+                contact_email=person.email,
+                channel="portal",
+                subject=subject,
+                body=body,
+                attachments=files,
+            )
+
+    return make

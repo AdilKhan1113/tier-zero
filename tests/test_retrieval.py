@@ -62,7 +62,7 @@ def test_bm25_in_sql_matches_a_direct_calculation(rt: Runtime) -> None:
         ).fetchall()
         got = conn.execute(
             KEYWORD_SQL,  # type: ignore[arg-type]
-            {"query": query, "audience": "technician", "limit": 20},
+            {"query": query, "audience": "technician", "category": None, "limit": 20},
         ).fetchall()
     n = len(rows)
     average = sum(r["length"] for r in rows) / n

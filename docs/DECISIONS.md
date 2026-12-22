@@ -10,7 +10,7 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 |---|---|---|
 | langgraph | 1.3.5 | A node restarts from its first line when an interrupt resumes, so side effects go in a separate node after it. `interrupt(response_schema=...)` validates the resume value. |
 | langgraph-checkpoint-postgres | 3.3.0 | Needs `autocommit=True` and `row_factory=dict_row` on the connections it is given. |
-| langchain-anthropic | 1.9.2 | Doesn't know `claude-opus-5-6` yet. The default structured-output method forces a tool call, which current Claude models reject with a 400, so every call uses `method="json_schema"`, adaptive thinking and an explicit `max_tokens`. |
+| langchain-anthropic | 1.9.2 | Doesn't know `claude-opus-5-6` yet. The default structured-output method forces a tool call, which current Claude models reject with a 400, so every call uses `method="json_schema"`, adaptive thinking and an explicit `max_tokens`. Options passed to `invoke` are dropped on structured calls, so prompt caching is set on the system prompt itself. |
 | Mailpit | 1.35.1 | SMTP, POP3 and REST only. No IMAP. |
 | tokenizers | 1.0.0 | Tokenizers are compiled before use, and padding and truncation are passed per call. There is no overflow option any more, so long texts are windowed in our own code. |
 | all-MiniLM-L6-v2 (ONNX) | – | The bundled tokenizer truncates at 128 tokens unless told otherwise. |
@@ -30,3 +30,14 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **Relevance threshold 0.43:** best balanced accuracy on past tickets, between letting answerable tickets through and stopping unanswerable ones.
 - **Tests use a word-hashing embedder:** they run offline in seconds and give the same result everywhere. The real model is used by the CLI, the demo and the evaluation.
 - **Each database test gets its own copy of a template database:** no clean-up code, and tests can run in parallel.
+- **The model sits behind a small interface with three implementations:** any LangChain chat model, a no-LLM baseline, and a scripted one for tests. The graph can't tell them apart, so every route is tested without a key.
+- **A reply is a list of blocks (`say`, `fact`, `step`), not a text:** each sentence carries its own citations, so each one can be checked, dropped or numbered by code.
+- **Two checks on every sentence:** code first (the citation exists, every number, address and bold name is in the source), then the model. The code check is free, and it can't be talked round.
+- **The model never says that an account was changed:** code writes that sentence from the database record, and the checker rejects drafts that claim it.
+- **The model suggests an outcome, rules decide:** a weak match, a reply without sources, or a security incident overrules a "resolve".
+- **A security incident gets first-aid steps and a person:** waiting for a technician before saying "disconnect from the network" would be worse than either alone.
+- **`create_followup` takes no ticket id, and account tools only accept the requester's own id:** identity comes from our code, never from the model.
+- **No fallback to another model when one declines a request:** the ticket goes to a person. A silent switch would also make it unclear which model produced the numbers.
+- **The Claude integration is tested against a local server that replays responses:** it checks the real request, which is how the dropped caching option was found.
+- **Prompt version is v1:** any change to a prompt goes into a new folder and needs a new `tierzero eval --full`.
+- **Baseline asks a question when a ticket has fewer than 7 meaningful words and names no system:** a round number set before looking at any evaluation result.

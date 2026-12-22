@@ -4,10 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from langgraph.checkpoint.postgres import PostgresSaver
+
 from tierzero.config import Settings
 from tierzero.db import Pool, ensure_database, migrate, open_pool
 from tierzero.kb.indexer import IndexReport, index_articles, index_history
 from tierzero.kb.loader import load_articles
+from tierzero.mockdir.directory import seed_directory
 from tierzero.retrieval.embeddings import Embedder, get_embedder
 from tierzero.retrieval.reranker import get_reranker
 from tierzero.retrieval.search import Retriever
@@ -26,6 +29,9 @@ class Runtime:
         ensure_database(url)
         migrate(url)
         pool = open_pool(url)
+        PostgresSaver(pool).setup()
+        with pool.connection() as conn:
+            seed_directory(conn, settings.data_dir / "directory.json")
         embedder = get_embedder(settings.retrieval.embedding_model, settings.cache_dir)
         reranker = get_reranker(settings.retrieval.reranker, settings.cache_dir)
         return cls(settings, pool, embedder, Retriever(pool, embedder, settings.retrieval, reranker))
