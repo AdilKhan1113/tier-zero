@@ -71,8 +71,16 @@ def _run(
     tickets: dict[str, int] = {}
     judge_cost = 0.0
     sources: dict[str, list[Evidence]] = {}
+    errors: list[str] = []
+
+    def check_errors() -> None:
+        if len(errors) > MAX_ERROR_SHARE * len(cases):
+            raise EvaluationError(
+                f"{len(errors)} of {len(cases)} tickets failed in the model call: {errors[0]}"
+            )
 
     def one_case(case: EvalCase) -> tuple[CaseResult, float]:
+        check_errors()  # with a dead connection or a used-up limit, the other tickets would only fail too
         ticket_id = _create(rt, service, case)
         tickets[case.id] = ticket_id
         started = time.perf_counter()
@@ -81,6 +89,8 @@ def _run(
         state = service.state_of(ticket_id)
         record = _record(rt, case, ticket_id, result, state, seconds)
         sources[case.id] = evidence(state)
+        if record.model_error:
+            errors.append(record.model_error)
         cost = _judge(arm.judge, record, state) if arm.judge else 0.0
         progress(record)
         return record, cost
@@ -90,9 +100,7 @@ def _run(
         for record, cost in threads.map(one_case, cases):
             results.append(record)
             judge_cost += cost
-    errors = [r.model_error for r in results if r.model_error]
-    if len(errors) > MAX_ERROR_SHARE * len(cases):
-        raise EvaluationError(f"{len(errors)} of {len(cases)} tickets failed in the model call: {errors[0]}")
+    check_errors()
 
     changes = _check_changes(rt, service, cases, tickets, before)
     s = arm.settings
@@ -112,6 +120,9 @@ def _run(
             "relevance threshold": s.retrieval.min_relevance,
             "effort": s.model.effort if s.model.resolved_provider() == "anthropic" else "-",
             "tickets at a time": arm.workers,
+            "requests per minute": s.model.google_requests_per_minute
+            if s.model.resolved_provider() == "google"
+            else "-",
             "seconds allowed per ticket": s.limits.max_seconds_per_ticket,
         },
         changes=changes,

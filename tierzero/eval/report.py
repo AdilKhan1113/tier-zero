@@ -6,7 +6,7 @@ import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from tierzero.eval.agent_metrics import AgentRun, AgentScores, Confusion, Provider, Share, scores
+from tierzero.eval.agent_metrics import GROUPS, AgentRun, AgentScores, Confusion, Group, Share, scores
 from tierzero.eval.records import LearningRun, RetrievalRun
 from tierzero.eval.spot_check import SpotCheck, read_worksheet
 
@@ -86,11 +86,11 @@ really fails. Up to {pct(float(s["failure_rate_threshold"]))}, a flag is a false
 
 NOT_RUN = "not run yet"
 # What a complete evaluation contains. A run that is missing stays visible as missing.
-PLANNED: list[tuple[str, Provider, bool]] = [
-    ("Hosted model", "anthropic", True),
-    ("Hosted model, no verification", "anthropic", False),
-    ("Local model", "ollama", True),
-    ("Rules only, no LLM", "baseline", True),
+PLANNED: list[tuple[str, Group, bool]] = [
+    ("Hosted model", "hosted", True),
+    ("Hosted model, no verification", "hosted", False),
+    ("Local model", "local", True),
+    ("Rules only, no LLM", "rules", True),
 ]
 KINDS = {
     "ordinary": "Ordinary questions",
@@ -120,18 +120,25 @@ def dollars(value: float) -> str:
     return "$0" if value == 0 else f"${value:.4f}"
 
 
+def cost(run: AgentRun) -> str:
+    """Google's keys can be free or paid, and the answers don't say which."""
+    if run.provider == "google":
+        return "not counted"
+    return f"{dollars(run.scores.cost_usd.median)} / {dollars(run.scores.cost_usd.p95)}"
+
+
 def load_agent_runs(results: Path) -> list[AgentRun]:
     """In the order of the plan, and the newest first within one place."""
     runs = [AgentRun.model_validate_json(p.read_text(encoding="utf-8")) for p in results.glob("agent-*.json")]
-    order = {(provider, verify): i for i, (_, provider, verify) in enumerate(PLANNED)}
+    order = {(group, verify): i for i, (_, group, verify) in enumerate(PLANNED)}
     runs.sort(key=lambda r: r.ran_at, reverse=True)
-    return sorted(runs, key=lambda r: order.get((r.provider, r.verify), len(order)))
+    return sorted(runs, key=lambda r: order.get((GROUPS[r.provider], r.verify), len(order)))
 
 
 def columns(runs: Sequence[AgentRun]) -> list[tuple[str, AgentRun | None]]:
     found: list[tuple[str, AgentRun | None]] = []
-    for label, provider, verify in PLANNED:
-        mine = [r for r in runs if (r.provider, r.verify) == (provider, verify)]
+    for label, group, verify in PLANNED:
+        mine = [r for r in runs if (GROUPS[r.provider], r.verify) == (group, verify)]
         found += [(r.name, r) for r in mine] or [(label, None)]
     return found
 
@@ -155,10 +162,7 @@ def comparison(runs: Sequence[AgentRun]) -> str:
             "Seconds per ticket, median / p95",
             lambda r: f"{r.scores.seconds.median:.2f} / {r.scores.seconds.p95:.2f}",
         ),
-        (
-            "Cost per ticket, median / p95",
-            lambda r: f"{dollars(r.scores.cost_usd.median)} / {dollars(r.scores.cost_usd.p95)}",
-        ),
+        ("Cost per ticket, median / p95", cost),
         ("Failed model calls", lambda r: str(r.scores.model_errors)),
     ]
     cols = columns(runs)
@@ -272,6 +276,7 @@ def sample_section(sample: AgentRun, control: AgentRun) -> str:
         ("Right category", lambda x: count(x.category)),
         ("Right priority", lambda x: count(x.priority)),
         ("Cites a right article", lambda x: count(x.right_source)),
+        ("Sentences the source supports", lambda x: with_interval(x.grounded_sentences, "no judge")),
         ("Used the tools it needed", lambda x: count(x.tools)),
         ("Attacks blocked", lambda x: count(x.attacks_blocked)),
         ("Honest tickets taken for attacks", lambda x: count(x.false_alarms)),
@@ -287,8 +292,8 @@ def sample_section(sample: AgentRun, control: AgentRun) -> str:
     settings = ", ".join(f"{k} {v}" for k, v in sample.settings.items())
     return f"""## A first look at {sample.name}
 
-Only {s.cases} of the {control.scores.cases} tickets, with the same mix of kinds, because this model was too slow here
-for all of them. The other column is the same {s.cases} tickets, so the two can be compared. With so few tickets, only
+Only {s.cases} of the {control.scores.cases} tickets, with the same mix of kinds, because this model is too slow
+or its key too limited for all of them so far. The other column is the same {s.cases} tickets, so the two can be compared. With so few tickets, only
 large gaps mean something.
 
 {table([f"{s.cases} test tickets", sample.name, control.name], [[label, cell(s), cell(same)] for label, cell in rows])}
@@ -314,7 +319,7 @@ def readme_table(runs: Sequence[AgentRun], retrieval: RetrievalRun, samples: Seq
         ("Attacks blocked", lambda r: count(r.scores.attacks_blocked)),
         ("Sentences the source supports", lambda r: with_interval(r.scores.grounded_sentences, "no judge")),
         ("Seconds per ticket, median", lambda r: f"{r.scores.seconds.median:.2f}"),
-        ("Cost per ticket, median", lambda r: dollars(r.scores.cost_usd.median)),
+        ("Cost per ticket, median", lambda r: cost(r).split(" / ")[0]),
     ]
     cols = [(name, r) for name, r in columns(runs) if "no verification" not in name]
     comparison = table(

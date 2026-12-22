@@ -166,7 +166,7 @@ def evaluate(
         typer.Option(help="Run one kind of agent on the 120 tickets. The other results stay as they are."),
     ] = None,
     sample: bool = typer.Option(
-        False, "--sample", help="With --only: 30 tickets with the same mix, for a slow model."
+        False, "--sample", help="With --only: stop after the first 30 tickets, which have the same mix."
     ),
     report: bool = typer.Option(
         False, "--report", help="Only redraw RESULTS.md, for example after the spot-check."
@@ -174,7 +174,8 @@ def evaluate(
 ) -> None:
     """Measure retrieval, the learning rule and the agent, and rewrite docs/RESULTS.md.
 
-    Without options it runs what is free. --full with an API key costs money.
+    Without options it runs what is free. --full with a paid API key costs money.
+    A run that was interrupted, for example by the daily limit of a free key, goes on with the same command.
     """
     from tierzero.eval import suite
 

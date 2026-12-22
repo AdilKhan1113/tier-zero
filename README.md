@@ -53,6 +53,7 @@ Without any setup, a rule-based agent answers. It is free, makes no calls to the
 |---|---|
 | Rules only | The default |
 | Hosted (Claude Opus 5.6) | Set `ANTHROPIC_API_KEY` before `docker compose up`. New tickets then cost money. This model needs 30-day data retention on the account. |
+| Hosted and free (Google Gemini) | Set `GOOGLE_API_KEY`. Google may use what a free key sends to improve its products, so only send invented tickets like the ones here. |
 | Local (Ollama) | See below. Free, and nothing leaves your machine. |
 
 ```bash
@@ -108,7 +109,15 @@ That is the free part, in about three minutes: search, the learning rule and the
 uv run tierzero eval --full
 ```
 
-On Claude Opus 5.6 I expect the full run to cost $20 to $30. Try `uv run tierzero eval --smoke` first, which sends only 15 tickets. With `--only hosted` or `--only local`, only that kind of model runs and the other results stay. A local model without a graphics card needs about four minutes per ticket, and `--sample` limits it to 30 of them. The hosted runs can also be started on GitHub under Actions, "Evaluation", with a repository secret named `ANTHROPIC_API_KEY`.
+**It works without paying.** Google gives out [free Gemini keys](https://aistudio.google.com/apikey) with a daily limit. The 120 tickets don't fit into one day, so the run goes in parts of 30. When the limit is reached, it stops, and the same command goes on the next day:
+
+```bash
+uv run tierzero eval --only hosted
+```
+
+With a paid key for Claude Opus 5.6, I expect `--full` to cost $20 to $30. Try `uv run tierzero eval --smoke` first, which sends only 15 tickets.
+
+`--only local` runs just the local model. Without a graphics card it needs about four minutes per ticket, and `--sample` stops after the first 30. The hosted runs can also be started on GitHub under Actions, "Evaluation", with a repository secret named `GOOGLE_API_KEY` or `ANTHROPIC_API_KEY`.
 
 ## Development
 

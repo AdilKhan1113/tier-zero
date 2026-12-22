@@ -1,5 +1,5 @@
-# Runs the agent with a real language model, which costs money. It needs a repository secret named ANTHROPIC_API_KEY.
-# Without that secret every step is skipped.
+# Runs the agent with a real language model. It needs a repository secret: GOOGLE_API_KEY, which can be a free key,
+# or ANTHROPIC_API_KEY, which costs money. Without one, every step is skipped.
 name: Evaluation
 
 on:
@@ -26,13 +26,14 @@ jobs:
     timeout-minutes: 120
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
     steps:
       - id: key
         run: |
-          if [ -n "$ANTHROPIC_API_KEY" ]; then
+          if [ -n "$ANTHROPIC_API_KEY$GOOGLE_API_KEY" ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
-            echo "No ANTHROPIC_API_KEY secret, so there is nothing to run." >> "$GITHUB_STEP_SUMMARY"
+            echo "No API key among the secrets, so there is nothing to run." >> "$GITHUB_STEP_SUMMARY"
           fi
       - if: steps.key.outputs.present
         uses: actions/checkout@v5

@@ -14,6 +14,7 @@ x-app: &app
     TIERZERO_MODEL__OLLAMA_URL: http://ollama:11434
     # Optional. Without a key the rule-based baseline answers, and nothing leaves this machine.
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
 
 services:
   api: # serves the web page too

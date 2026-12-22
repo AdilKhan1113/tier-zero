@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from functools import lru_cache
 from typing import Any, NamedTuple, Protocol, TypeVar
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
+from langchain_core.rate_limiters import InMemoryRateLimiter
 from langchain_core.runnables import RunnableConfig
 from pydantic import BaseModel
 
@@ -217,6 +219,12 @@ def describe_conflict(conflict: dict[str, str]) -> str:
     )
 
 
+@lru_cache
+def limiter(model: str, per_minute: float) -> InMemoryRateLimiter:
+    """One for each model, because that is how the limits of a free key are counted."""
+    return InMemoryRateLimiter(requests_per_second=per_minute / 60, max_bucket_size=1)
+
+
 def build_chat(settings: ModelSettings) -> BaseChatModel:
     """The LangChain chat model for a `[model]` or `[judge]` section of the settings."""
     if settings.resolved_provider() == "anthropic":
@@ -229,6 +237,16 @@ def build_chat(settings: ModelSettings) -> BaseChatModel:
             effort=settings.effort,
             timeout=90,
             max_retries=3,
+        )
+    if settings.resolved_provider() == "google":
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        return ChatGoogleGenerativeAI(
+            model=settings.google_model,
+            max_output_tokens=settings.max_tokens,
+            timeout=90,
+            max_retries=3,
+            rate_limiter=limiter(settings.google_model, settings.google_requests_per_minute),
         )
     from langchain_ollama import ChatOllama
 

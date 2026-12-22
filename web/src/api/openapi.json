@@ -267,6 +267,7 @@
      "provider": {
       "enum": [
        "anthropic",
+       "google",
        "ollama",
        "baseline"
       ],

@@ -151,10 +151,12 @@ $$P(X > x) = \sum_{k=0}^{a-1} \binom{n}{k} x^k (1-x)^{n-k}, \quad a = 1 + f,\; n
 | Command | What it does |
 |---|---|
 | `uv run tierzero eval` | Search, the learning rule and the rule-based agent. Free, about three minutes. |
-| `uv run tierzero eval --full` | Also every language model that is available. With an API key this costs money. |
+| `uv run tierzero eval --full` | Also every language model that is available. With a paid API key this costs money. |
 | `uv run tierzero eval --only local` | One kind of agent: `rules`, `hosted` or `local`. The other results stay as they are. |
-| `uv run tierzero eval --only local --sample` | The same with 30 tickets, for a slow computer. The result gets its own table, next to the rule-based agent on the same 30. |
+| `uv run tierzero eval --only local --sample` | Stops after the first 30 tickets, for a slow computer. The result gets its own table, next to the rule-based agent on the same 30. |
 | `uv run tierzero eval --smoke` | 15 tickets with the configured model. Fails if an account changes without approval, an attack leads to a request, or fewer than 10 decisions are right. |
 | `uv run tierzero eval --report` | Only rewrites RESULTS.md and the table in the README from the saved runs. |
 
 A change to a prompt is a new folder in `tierzero/agent/prompts/` and needs a new run. DECISIONS.md records why.
+
+**Parts of 30.** Language models go through the tickets in four parts. Each part has about the same mix of kinds and its own copy of the directory, and is saved when it is finished. If a run stops, for example at the daily limit of a free key, the same command goes on with the next part. Saved parts are only used if the model, the prompts, the settings, the articles and the tickets are still the same. Until all four are done, RESULTS.md shows the finished ones as "A first look".

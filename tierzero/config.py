@@ -16,26 +16,32 @@ from pydantic_settings import (
 )
 
 ROOT = Path(os.environ.get("TIERZERO_ROOT", Path(__file__).resolve().parents[1]))
-Provider = Literal["auto", "anthropic", "ollama", "baseline"]
+Resolved = Literal["anthropic", "google", "ollama", "baseline"]
+Provider = Literal["auto"] | Resolved
 
 
 class ModelSettings(BaseModel):
     provider: Provider = "auto"
     anthropic_model: str = "claude-opus-5-6"
+    google_model: str = "gemini-3.5-flash-lite"
+    google_requests_per_minute: float = Field(default=10, gt=0)
     ollama_model: str = "qwen3:4b-instruct"
     ollama_url: str = "http://localhost:11434"
     effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     max_tokens: int = 8000
     prompt_version: str = "v1"
 
-    def resolved_provider(self) -> Literal["anthropic", "ollama", "baseline"]:
-        if self.provider == "auto":
-            return "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "baseline"
-        return self.provider
+    def resolved_provider(self) -> Resolved:
+        if self.provider != "auto":
+            return self.provider
+        if os.environ.get("ANTHROPIC_API_KEY"):
+            return "anthropic"
+        return "google" if os.environ.get("GOOGLE_API_KEY") else "baseline"
 
     def model_name(self) -> str:
         return {
             "anthropic": self.anthropic_model,
+            "google": self.google_model,
             "ollama": self.ollama_model,
             "baseline": "rule-based baseline (no LLM)",
         }[self.resolved_provider()]

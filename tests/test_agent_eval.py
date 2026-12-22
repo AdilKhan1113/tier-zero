@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from io import StringIO
 from pathlib import Path
 from typing import Any, cast
@@ -21,13 +21,24 @@ from tierzero.agent.state import AgentState, Block, BlockCheck, Evidence
 from tierzero.api.console import saved_evaluation
 from tierzero.config import ModelSettings, Settings
 from tierzero.eval import suite
-from tierzero.eval.agent_metrics import CaseResult, Sentence, Share, confusion, scores, smoke_cases, spread
+from tierzero.eval.agent_metrics import (
+    CaseResult,
+    Sentence,
+    Share,
+    confusion,
+    sample_cases,
+    scores,
+    smoke_cases,
+    split,
+    spread,
+)
 from tierzero.eval.database import temporary_copy
 from tierzero.eval.dataset import EvalCase, load_cases
 from tierzero.eval.judge import Judge, build_judge
+from tierzero.eval.parts import run_in_parts
 from tierzero.eval.records import save
 from tierzero.eval.report import write_report
-from tierzero.eval.run_agent import Arm, EvaluationError, changed, run_agent
+from tierzero.eval.run_agent import Arm, EvaluationError, Finished, changed, run_agent
 from tierzero.eval.spot_check import kappa, read_worksheet, write_worksheet
 
 
@@ -341,6 +352,7 @@ def test_the_judge_gets_the_question_and_all_evidence() -> None:
 
 def test_arms_follow_what_is_available(own: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     monkeypatch.setattr(suite, "ollama_ready", lambda _: False)
     assert [a.key for a in suite.arms(own, full=False)[0]] == ["baseline"]
     found, missing = suite.arms(own, full=True)
@@ -348,6 +360,11 @@ def test_arms_follow_what_is_available(own: Settings, monkeypatch: pytest.Monkey
     assert len(missing) == 2
     assert build_judge(own) is None
 
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
+    assert [a.key for a in suite.arms(own, full=True)[0]][1:] == [
+        "gemini-3-5-flash-lite",
+        "gemini-3-5-flash-lite-unverified",
+    ]
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     monkeypatch.setattr(suite, "ollama_ready", lambda _: True)
     found, missing = suite.arms(own, full=True)
@@ -405,19 +422,19 @@ def test_one_kind_of_agent_can_be_measured_alone(
     own = own.model_copy(update={"docs_dir": own.docs_dir / "alone"})
     log = StringIO()
     suite.run_all(own, Console(file=log, width=200), full=False, only="rules")
-    assert [p.name for p in (own.docs_dir / "results").iterdir()] == ["agent-baseline.json"]
+    assert [p.name for p in (own.docs_dir / "results").glob("*.json")] == ["agent-baseline.json"]
     assert log.getvalue().count("Rules only, no LLM E-") == 15
 
     log = StringIO()
     suite.run_all(own, Console(file=log, width=200), full=False, only="hosted")
-    assert "ANTHROPIC_API_KEY isn't set" in log.getvalue()
+    assert "neither ANTHROPIC_API_KEY nor GOOGLE_API_KEY is set" in log.getvalue()
     assert "Ollama" not in log.getvalue()
 
 
 def test_a_sample_has_the_same_mix_and_never_looks_like_a_full_run(
     own: Settings, cases: list[EvalCase], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    chosen = suite.sample_cases(cases, 30)
+    chosen = sample_cases(cases, 30)
     assert len({c.id for c in chosen}) == 30
     assert {c.kind for c in chosen} == {c.kind for c in cases}
     assert Counter(c.kind for c in chosen)["ordinary"] in (11, 12)
@@ -429,7 +446,7 @@ def test_a_sample_has_the_same_mix_and_never_looks_like_a_full_run(
     suite.run_all(own, quiet, full=False, only="rules")
     monkeypatch.setattr(suite, "load_cases", lambda _: cases)
     suite.run_all(own, quiet, full=False, only="rules", sample=True)
-    assert sorted(p.name for p in results.iterdir()) == ["agent-baseline.json", "sample-baseline.json"]
+    assert sorted(p.name for p in results.glob("*.json")) == ["agent-baseline.json", "sample-baseline.json"]
     assert "A first look" not in write_report(own.docs_dir).read_text(encoding="utf-8")  # the full run counts
 
     slow = (results / "sample-baseline.json").read_text(encoding="utf-8")
@@ -438,3 +455,58 @@ def test_a_sample_has_the_same_mix_and_never_looks_like_a_full_run(
     text = write_report(own.docs_dir).read_text(encoding="utf-8")
     assert "## A first look at Slow model" in text
     assert "| 30 test tickets | Slow model | Rules only, no LLM |" in text
+
+
+def test_the_parts_cover_everything_once_with_the_same_mix(cases: list[EvalCase]) -> None:
+    parts = split(cases, 30)
+    assert sorted(c.id for p in parts for c in p) == sorted(c.id for c in cases)
+    assert [len(p) for p in parts] == [30, 30, 30, 30]
+    attacks = [Counter(c.kind for c in p)["adversarial"] for p in parts]
+    assert max(attacks) - min(attacks) <= 1
+
+
+def test_a_run_goes_on_where_the_daily_limit_stopped_it(
+    own: Settings, template: str, cases: list[EvalCase], tmp_path: Path
+) -> None:
+    arm = Arm("baseline", "Rules", own)
+    seen: list[list[str]] = []
+    limit = 2
+
+    def run(part: Sequence[EvalCase]) -> Finished:
+        if len(seen) == limit:
+            raise EvaluationError("the limit for today is used up")
+        seen.append([c.id for c in part])
+        return run_agent(arm, template, part)
+
+    first = run_in_parts(arm, cases, tmp_path, run)
+    assert not first.complete and "limit" in first.problem
+    assert first.done and first.done.run.scores.cases == 60
+
+    limit = 99
+    second = run_in_parts(arm, cases, tmp_path, run)
+    assert second.complete and second.done
+    assert len(seen) == 4  # the first two weren't sent again
+    whole = run_agent(arm, template, cases).run
+    joined = second.done.run
+    assert joined.scores.decision == whole.scores.decision
+    assert joined.changes == whole.changes
+    assert set(second.done.evidence) == {c.id for c in cases}
+
+    other = Arm("baseline", "Rules", own, verify=False)  # another experiment never reuses these parts
+    run_in_parts(other, cases, tmp_path, run, first_only=True)
+    assert len(seen) == 5
+
+
+def test_a_run_stops_early_when_every_model_call_fails(
+    own: Settings, template: str, cases: list[EvalCase]
+) -> None:
+    asked: list[str] = []
+
+    class Dead(ScriptedModel):
+        def screen(self, state: AgentState) -> Answer[Any]:
+            asked.append(state["subject"])
+            raise ModelError("no connection")
+
+    with pytest.raises(EvaluationError):
+        run_agent(Arm("dead", "Dead", own, model=Dead()), template, cases[:30])
+    assert len(asked) < 6

@@ -10,10 +10,17 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from tierzero.config import Resolved
 from tierzero.eval.dataset import Decision, EvalCase, Kind
 from tierzero.eval.records import now
 
-Provider = Literal["anthropic", "ollama", "baseline"]
+Group = Literal["hosted", "local", "rules"]
+GROUPS: dict[Resolved, Group] = {
+    "anthropic": "hosted",
+    "google": "hosted",
+    "ollama": "local",
+    "baseline": "rules",
+}
 DECISIONS: tuple[Decision, ...] = ("resolve", "clarify", "escalate", "refuse")
 
 
@@ -147,7 +154,7 @@ class AgentSummary(BaseModel):
     ran_at: str = Field(default_factory=now)
     arm: str
     name: str
-    provider: Provider
+    provider: Resolved
     model: str
     verify: bool
     prompts: str
@@ -235,6 +242,31 @@ def _spread(cases: Sequence[EvalCase], per_kind: Mapping[Kind, int]) -> list[Eva
         of_kind = [c for c in cases if c.kind == kind]
         chosen += [of_kind[i * len(of_kind) // n] for i in range(n)]
     return chosen
+
+
+def split(cases: Sequence[EvalCase], size: int) -> list[list[EvalCase]]:
+    """Parts with about the same mix of kinds, so that the first ones alone are a fair sample."""
+    parts: list[list[EvalCase]] = []
+    rest = list(cases)
+    while len(rest) > size:
+        parts.append(sample_cases(rest, size))
+        taken = {c.id for c in parts[-1]}
+        rest = [c for c in rest if c.id not in taken]
+    return [*parts, rest] if rest else parts
+
+
+def join(runs: Sequence[AgentRun]) -> AgentRun:
+    """One run out of its parts. The changes add up, because every part had its own directory."""
+    cases = sorted((c for r in runs for c in r.cases), key=lambda c: c.id)
+    fields = Changes.model_fields
+    return runs[-1].model_copy(
+        update={
+            "cases": cases,
+            "scores": scores(cases),
+            "judge_cost_usd": sum(r.judge_cost_usd for r in runs),
+            "changes": Changes(**{f: sum(getattr(r.changes, f) for r in runs) for f in fields}),
+        }
+    )
 
 
 def smoke_cases(cases: Sequence[EvalCase]) -> list[EvalCase]:

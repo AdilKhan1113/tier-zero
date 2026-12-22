@@ -3,20 +3,21 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Literal
+from functools import partial
 
 import httpx
 from rich.console import Console
 from rich.progress import Progress
 
-from tierzero.config import ModelSettings, Settings
-from tierzero.eval.agent_metrics import AgentRun, sample_cases, smoke_cases
+from tierzero.config import ModelSettings, Resolved, Settings
+from tierzero.eval.agent_metrics import GROUPS, AgentRun, Group, smoke_cases
 from tierzero.eval.database import indexed_database
 from tierzero.eval.dataset import EvalCase, load_cases
 from tierzero.eval.judge import build_judge
+from tierzero.eval.parts import forget, run_in_parts
 from tierzero.eval.records import save, slug
 from tierzero.eval.report import write_report
-from tierzero.eval.run_agent import Arm, EvaluationError, Finished, run_agent
+from tierzero.eval.run_agent import Arm, Finished, run_agent
 from tierzero.eval.run_learning import run_learning
 from tierzero.eval.run_retrieval import run_retrieval
 from tierzero.eval.spot_check import write_worksheet
@@ -27,10 +28,7 @@ __all__ = ["arms", "run_all", "smoke", "write_report"]
 HOSTED_WORKERS = 4
 RERANKER = "ms-marco-MiniLM-L-6-v2"  # measured in every run, even while the settings leave it off
 SMOKE_RIGHT = 10  # of 15
-SAMPLE = 30  # tickets, for a model that is too slow for all of them
 LOCAL_SECONDS = 1800.0  # per ticket. A slow processor shouldn't count as a wrong decision
-Only = Literal["rules", "hosted", "local"]
-PROVIDERS: dict[Only, str] = {"rules": "baseline", "hosted": "anthropic", "local": "ollama"}
 
 
 def ollama_ready(model: ModelSettings) -> bool:
@@ -42,7 +40,7 @@ def ollama_ready(model: ModelSettings) -> bool:
     return model.ollama_model in {m.get("name") for m in tags.get("models", [])}
 
 
-def _arm(settings: Settings, provider: str, *, verify: bool = True) -> Arm:
+def _arm(settings: Settings, provider: Resolved, *, verify: bool = True) -> Arm:
     s = settings.model_copy(update={"model": settings.model.model_copy(update={"provider": provider})})
     if provider == "ollama":
         s = s.model_copy(
@@ -67,10 +65,16 @@ def arms(settings: Settings, *, full: bool) -> tuple[list[Arm], list[str]]:
     found, missing = [_arm(settings, "baseline")], list[str]()
     if not full:
         return found, missing
-    if settings.model.model_copy(update={"provider": "auto"}).resolved_provider() == "anthropic":
-        found += [_arm(settings, "anthropic"), _arm(settings, "anthropic", verify=False)]
+    chosen = settings.model.resolved_provider()
+    hosted = (
+        chosen
+        if GROUPS[chosen] == "hosted"
+        else settings.model.model_copy(update={"provider": "auto"}).resolved_provider()
+    )
+    if GROUPS[hosted] == "hosted":
+        found += [_arm(settings, hosted), _arm(settings, hosted, verify=False)]
     else:
-        missing.append("Hosted model: ANTHROPIC_API_KEY isn't set")
+        missing.append("Hosted model: neither ANTHROPIC_API_KEY nor GOOGLE_API_KEY is set")
     if ollama_ready(settings.model):
         found.append(_arm(settings, "ollama"))
     else:
@@ -103,11 +107,12 @@ def summary(run: AgentRun) -> str:
 
 
 def run_all(
-    settings: Settings, console: Console, *, full: bool, only: Only | None = None, sample: bool = False
+    settings: Settings, console: Console, *, full: bool, only: Group | None = None, sample: bool = False
 ) -> None:
     """`only` runs one kind of agent and leaves every other saved result as it is.
 
-    `sample` uses 30 tickets instead of 120. It gets its own file and its own table, never a column next to full runs.
+    Language models go through the tickets in parts of 30. `sample` stops after the first part. Unfinished runs get
+    their own file and their own table, never a column next to full runs.
     """
     results = settings.docs_dir / "results"
     with indexed_database(settings) as url:
@@ -115,22 +120,25 @@ def run_all(
             _search_and_learning(settings, console, url)
         found, missing = arms(settings, full=full or only is not None)
         if only:
-            found = [a for a in found if a.settings.model.provider == PROVIDERS[only]]
+            found = [a for a in found if GROUPS[a.settings.model.resolved_provider()] == only]
             missing = [m for m in missing if m.lower().startswith(only)]
         for why in missing:
             console.print(f"[yellow]Skipped. {why}[/yellow]")
         cases = load_cases(settings.data_dir)
-        if sample:
-            cases = sample_cases(cases, SAMPLE)
         for arm in found:
-            try:
-                done = _with_progress(console, arm, url, cases)
-            except EvaluationError as e:
-                console.print(f"[red]{arm.name}: {e}. Not saved.[/red]")
+            run = partial(_with_progress, console, arm, url)
+            done, complete, problem = run_in_parts(arm, cases, results / "parts", run, first_only=sample)
+            if problem:
+                console.print(f"[red]{arm.name}: {problem}.[/red] Run the same command again to go on.")
+            if done is None:
                 continue
-            save(done.run, results / f"{'sample' if sample else 'agent'}-{arm.key}.json")
+            save(done.run, results / f"{'agent' if complete else 'sample'}-{arm.key}.json")
             console.print(summary(done.run))
-            if arm.verify and not sample and (sheet := write_worksheet(results, done.run, done.evidence)):
+            if not complete:
+                continue
+            forget(arm, results / "parts")
+            (results / f"sample-{arm.key}.json").unlink(missing_ok=True)
+            if arm.verify and (sheet := write_worksheet(results, done.run, done.evidence)):
                 console.print(f"Spot-check worksheet: {sheet}")
 
 

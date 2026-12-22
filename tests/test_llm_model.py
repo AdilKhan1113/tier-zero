@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any
 
 import pytest
+from langchain_core.messages import AIMessage, ToolMessage
 
 from tests.fakes import fact, say
 from tierzero.agent.context import evidence_text
@@ -254,3 +255,37 @@ def test_a_local_model_is_told_the_format_and_has_to_stop(api: FakeApi, rt: Runt
     assert request["format"]["required"] == ["risk", "reasons"]
     assert json.dumps(request["format"]) in request["messages"][0]["content"]
     assert 0 < request["options"]["num_predict"] <= 1500
+
+
+def test_gemini_through_a_free_key(api: FakeApi, rt: Runtime, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
+    monkeypatch.setenv("GOOGLE_GEMINI_BASE_URL", api.url)
+    model = ModelSettings(google_requests_per_minute=6000)
+    assert model.resolved_provider() == "google"
+    agent = build_model(rt.settings.model_copy(update={"model": model}), rt.retriever)
+    usage = {"promptTokenCount": 900, "candidatesTokenCount": 40, "totalTokenCount": 940}
+
+    def reply(part: dict[str, Any]) -> None:
+        candidate = {"content": {"role": "model", "parts": [part]}, "finishReason": "STOP"}
+        api.responses.append({"candidates": [candidate], "usageMetadata": usage})
+
+    reply({"text": json.dumps({"risk": "low", "reasons": []})})
+    screening, used = agent.screen(STATE)
+    assert screening.risk == "low"
+    assert (used["input_tokens"], used["output_tokens"]) == (900, 40)
+    assert "Decide whether this ticket" in json.dumps(api.requests[0]["systemInstruction"])
+
+    lookup = {"name": "directory_lookup", "args": {"employee_id": "QF0013"}}
+    reply({"functionCall": lookup, "thoughtSignature": "c2lnbmF0dXJl"})
+    first, _ = agent.next_step(STATE)
+    message = first[-1]
+    assert isinstance(message, AIMessage)
+    assert message.tool_calls[0]["name"] == "directory_lookup"
+
+    reply({"text": "Done."})
+    result = ToolMessage("Account is locked", tool_call_id=message.tool_calls[0]["id"])
+    agent.next_step({**STATE, "messages": [*first, result]})
+    assert "c2lnbmF0dXJl" in json.dumps(
+        api.requests[2]
+    )  # Gemini refuses a tool call that comes back without it

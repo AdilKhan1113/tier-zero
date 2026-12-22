@@ -586,7 +586,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "anthropic" | "ollama" | "baseline";
+            provider: "anthropic" | "google" | "ollama" | "baseline";
             /** Ran At */
             ran_at?: string;
             scores: components["schemas"]["AgentScores"];

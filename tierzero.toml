@@ -5,11 +5,14 @@ database_url = "postgresql://tierzero:tierzero@localhost:5432/tierzero"
 
 [model]
 # anthropic: hosted, needs ANTHROPIC_API_KEY
+# google:    hosted, needs GOOGLE_API_KEY. Google gives out free keys with a daily limit
 # ollama:    local and free, needs a running Ollama server
 # baseline:  no LLM at all, just rules and retrieval. Free, instant, and the control arm in the evaluation
-# auto:      anthropic if ANTHROPIC_API_KEY is set, otherwise baseline
+# auto:      whichever of the two keys is set, otherwise baseline
 provider = "auto"
 anthropic_model = "claude-opus-5-6"
+google_model = "gemini-3.5-flash-lite"
+google_requests_per_minute = 10    # what a free key allows. Raise it for a paid one
 ollama_model = "qwen3:4b-instruct"
 ollama_url = "http://localhost:11434"
 effort = "medium"

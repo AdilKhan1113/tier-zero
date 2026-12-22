@@ -24,6 +24,7 @@ dependencies = [
     "pyyaml>=6.0.5",
     "typer>=0.29.5",
     "rich>=13.9",
+    "langchain-google-genai>=4.6.1",
 ]
 
 [project.optional-dependencies]

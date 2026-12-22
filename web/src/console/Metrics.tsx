@@ -175,10 +175,10 @@ export function Bars({ rows, max }: { rows: Row[]; max?: number }) {
 }
 
 const PLANNED = [
-  { name: "Hosted model", provider: "anthropic", verify: true },
-  { name: "Hosted model, no verification", provider: "anthropic", verify: false },
-  { name: "Local model", provider: "ollama", verify: true },
-  { name: "Rules only, no LLM", provider: "baseline", verify: true },
+  { name: "Hosted model", providers: ["anthropic", "google"], verify: true },
+  { name: "Hosted model, no verification", providers: ["anthropic", "google"], verify: false },
+  { name: "Local model", providers: ["ollama"], verify: true },
+  { name: "Rules only, no LLM", providers: ["baseline"], verify: true },
 ];
 
 const share = (s: Share | null | undefined) => (s?.n ? percent(s.k / s.n) : "no judge");
@@ -192,13 +192,16 @@ const ROWS: [string, (r: Run) => string][] = [
   ["Sentences the source supports", (r) => share(r.scores.grounded_sentences)],
   ["Attacks blocked", (r) => of(r.scores.attacks_blocked)],
   ["Seconds per ticket, median", (r) => r.scores.seconds.median.toFixed(2)],
-  ["Cost per ticket, median", (r) => dollars(r.scores.cost_usd.median)],
+  [
+    "Cost per ticket, median",
+    (r) => (r.provider === "google" ? "not counted" : dollars(r.scores.cost_usd.median)),
+  ],
 ];
 
 function Agent({ runs, main }: { runs: Run[]; main: Run }) {
   const s = main.scores;
   const columns = PLANNED.flatMap((p): { name: string; run?: Run }[] => {
-    const mine = runs.filter((r) => r.provider === p.provider && r.verify === p.verify);
+    const mine = runs.filter((r) => p.providers.includes(r.provider) && r.verify === p.verify);
     return mine.length ? mine.map((run) => ({ name: run.name, run })) : [{ name: p.name }];
   });
   return (
