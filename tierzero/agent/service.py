@@ -107,6 +107,16 @@ class AgentService:
         )
         return self._drive(ticket_id, thread_id, start)
 
+    def state_of(self, ticket_id: int) -> AgentState:
+        """The saved state of the ticket's latest run. The evaluation reads the evidence from it."""
+        with self.pool.connection() as conn:
+            run = one(
+                conn,
+                "SELECT thread_id FROM agent_runs WHERE ticket_id = %s ORDER BY id DESC LIMIT 1",
+                (ticket_id,),
+            )
+        return cast(AgentState, self.graph.get_state(self._config(run["thread_id"])).values)
+
     def resume(self, ticket_id: int) -> RunResult | None:
         """Wake a paused run. It reads what happened from the database, so calling this too often is harmless."""
         with self.pool.connection() as conn:

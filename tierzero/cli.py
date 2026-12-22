@@ -159,22 +159,27 @@ def tune() -> None:
 
 @app.command("eval")
 def evaluate(
-    retrieval: bool = typer.Option(False, "--retrieval", help="Only the retrieval comparison."),
+    full: bool = typer.Option(False, "--full", help="Also run every language model that is available."),
+    smoke: bool = typer.Option(False, "--smoke", help="15 tickets with the configured model. Saves nothing."),
+    report: bool = typer.Option(
+        False, "--report", help="Only redraw RESULTS.md, for example after the spot-check."
+    ),
 ) -> None:
-    """Run the evaluation and rewrite docs/RESULTS.md."""
-    from tierzero.eval.report import write_report
-    from tierzero.eval.run_learning import run_learning
-    from tierzero.eval.run_retrieval import run_retrieval
+    """Measure retrieval, the learning rule and the agent, and rewrite docs/RESULTS.md.
+
+    Without options it runs what is free. --full with an API key costs money.
+    """
+    from tierzero.eval import suite
 
     settings = get_settings()
-    rt = Runtime.open(settings)
-    rt.index()
-    run = run_retrieval(rt)
-    run_learning(settings)
-    rt.close()
-    for arm in run.arms:
-        console.print(f"{arm.name}: recall@5 {arm.test.recall_at_5:.1%}, MRR {arm.test.mrr:.3f}")
-    console.print(f"Wrote {write_report(settings.docs_dir)}")
+    if smoke:
+        problems = suite.smoke(settings, console)
+        for problem in problems:
+            console.print(f"[red]{problem}[/red]")
+        raise typer.Exit(1 if problems else 0)
+    if not report:
+        suite.run_all(settings, console, full=full)
+    console.print(f"Wrote {suite.write_report(settings.docs_dir)}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,57 @@
+# Runs the agent with a real language model, which costs money. It needs a repository secret named ANTHROPIC_API_KEY.
+# Without that secret every step is skipped.
+name: Evaluation
+
+on:
+  push:
+    branches: [main]
+    paths: ["tierzero/agent/**", "tierzero/retrieval/**", "tierzero/safety/**", "tierzero.toml", "data/kb/**"]
+  workflow_dispatch:
+    inputs:
+      full:
+        description: All 120 tickets and every comparison, instead of the 15-ticket smoke test
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evaluation
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - id: key
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No ANTHROPIC_API_KEY secret, so there is nothing to run." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.key.outputs.present
+        uses: actions/checkout@v5
+      - if: steps.key.outputs.present
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - if: steps.key.outputs.present
+        run: uv sync --locked && docker compose up --detach --wait postgres
+      - if: steps.key.outputs.present && !inputs.full
+        run: uv run tierzero eval --smoke
+      - if: steps.key.outputs.present && inputs.full
+        run: uv run tierzero eval --full && cat docs/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+      # The results are for a person to look at and commit. Nothing is pushed from here.
+      - if: steps.key.outputs.present && inputs.full
+        uses: actions/upload-artifact@v5
+        with:
+          name: results
+          path: |
+            docs/RESULTS.md
+            docs/results
+            README.md

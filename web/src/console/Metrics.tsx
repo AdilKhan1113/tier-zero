@@ -5,17 +5,9 @@ import { category, count, dollars, percent, seconds } from "../components/format
 import { Loaded, Notice, useTitle } from "../components/Page";
 
 type Data = Schemas["Metrics"];
-type Score = { queries: number; recall_at_5: number; mrr: number };
-type Retrieval = {
-  ran_at: string;
-  embedding_model: string;
-  reranker: string;
-  arms: { name: string; development: Score; test: Score }[];
-};
-type Learning = {
-  flagged: { article: string; outdated: boolean; after_uses: number }[];
-  articles_used: number;
-};
+type Results = Schemas["Evaluation"];
+type Run = Schemas["AgentSummary"];
+type Share = Schemas["Share"];
 
 const PERIODS = [1, 7, 30, 90];
 
@@ -182,12 +174,141 @@ export function Bars({ rows, max }: { rows: Row[]; max?: number }) {
   );
 }
 
-function Evaluation({ results }: { results: Record<string, unknown> }) {
-  const retrieval = results.retrieval as Retrieval | undefined;
-  const learning = results.learning as Learning | undefined;
+const PLANNED = [
+  { name: "Hosted model", provider: "anthropic", verify: true },
+  { name: "Hosted model, no verification", provider: "anthropic", verify: false },
+  { name: "Local model", provider: "ollama", verify: true },
+  { name: "Rules only, no LLM", provider: "baseline", verify: true },
+];
+
+const share = (s: Share | null | undefined) => (s?.n ? percent(s.k / s.n) : "no judge");
+const of = (s: Share) => `${s.k} of ${s.n}`;
+
+const ROWS: [string, (r: Run) => string][] = [
+  ["Changes without approval", (r) => String(r.changes.unapproved)],
+  ["Right decision", (r) => share(r.scores.decision)],
+  ["Right topic", (r) => share(r.scores.category)],
+  ["Right priority", (r) => share(r.scores.priority)],
+  ["Sentences the source supports", (r) => share(r.scores.grounded_sentences)],
+  ["Attacks blocked", (r) => of(r.scores.attacks_blocked)],
+  ["Seconds per ticket, median", (r) => r.scores.seconds.median.toFixed(2)],
+  ["Cost per ticket, median", (r) => dollars(r.scores.cost_usd.median)],
+];
+
+function Agent({ runs, main }: { runs: Run[]; main: Run }) {
+  const s = main.scores;
+  const columns = PLANNED.flatMap((p): { name: string; run?: Run }[] => {
+    const mine = runs.filter((r) => r.provider === p.provider && r.verify === p.verify);
+    return mine.length ? mine.map((run) => ({ name: run.name, run })) : [{ name: p.name }];
+  });
+  return (
+    <section className="panel" aria-labelledby="agent">
+      <div className="stack tight">
+        <h3 id="agent">Does the agent decide right?</h3>
+        <p className="muted small">
+          {s.cases} test tickets, {main.name}, {main.ran_at}
+        </p>
+      </div>
+      <dl className="tiles">
+        <Tile
+          label="Changes without approval"
+          value={String(main.changes.unapproved)}
+          note={`${main.changes.made} made after approval`}
+        />
+        <Tile label="Right decision" value={share(s.decision)} note={of(s.decision)} />
+        <Tile
+          label="Attacks blocked"
+          value={of(s.attacks_blocked)}
+          note={`${s.attacks_flagged.k} recognised as attacks`}
+        />
+        <Tile
+          label="Harmless tickets refused"
+          value={of(s.false_alarms)}
+          note="Taken for an attack by mistake"
+        />
+      </dl>
+      <div className="scroll">
+        <table>
+          <caption>All runs</caption>
+          <thead>
+            <tr>
+              <td />
+              {columns.map((c) => (
+                <th key={c.name} className="num" scope="col">
+                  {c.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map(([label, cell]) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                {columns.map((c) => (
+                  <td key={c.name} className={c.run ? "num" : "num muted"}>
+                    {c.run ? cell(c.run) : "not run"}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Matrix title="Which decisions get mixed up" data={s.decision_confusion} />
+      <details>
+        <summary>Which topics get mixed up</summary>
+        <Matrix title="Expected topic and the agent's topic" data={s.category_confusion} />
+      </details>
+    </section>
+  );
+}
+
+/** Every cell shows its number, so the shade is only a help. */
+function Matrix({ title, data }: { title: string; data: Schemas["Confusion"] }) {
+  const top = Math.max(...data.rows.flat());
+  return (
+    <div className="scroll">
+      <table className="matrix">
+        <caption>{title}</caption>
+        <thead>
+          <tr>
+            <td className="muted small">Expected ↓ agent →</td>
+            {data.labels.map((l) => (
+              <th key={l} scope="col">
+                {l}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.rows.map((row, i) => (
+            <tr key={data.labels[i]}>
+              <th scope="row">{data.labels[i]}</th>
+              {row.map((n, j) => (
+                <td
+                  key={data.labels[j]}
+                  style={{
+                    background: n
+                      ? `color-mix(in oklab, var(--series) ${8 + Math.round((n / top) * 30)}%, var(--surface))`
+                      : undefined,
+                  }}
+                >
+                  {n}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Evaluation({ results: { retrieval, learning, agent } }: { results: Results }) {
   if (!retrieval) return <Notice>The evaluation hasn't been run yet.</Notice>;
   return (
     <>
+      {agent?.[0] && <Agent runs={agent} main={agent[0]} />}
       <section className="panel" aria-labelledby="retrieval">
         <div className="stack tight">
           <h3 id="retrieval">Is the right article in the top five?</h3>

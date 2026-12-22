@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import re
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from tierzero.eval.agent_metrics import AgentRun, Confusion, Provider, Share
 from tierzero.eval.records import LearningRun, RetrievalRun
+from tierzero.eval.spot_check import SpotCheck, read_worksheet
 
 HEADER = """# Results
 
@@ -80,17 +83,219 @@ really fails. Up to {pct(float(s["failure_rate_threshold"]))}, a flag is a false
 """
 
 
+NOT_RUN = "not run yet"
+# What a complete evaluation contains. A run that is missing stays visible as missing.
+PLANNED: list[tuple[str, Provider, bool]] = [
+    ("Hosted model", "anthropic", True),
+    ("Hosted model, no verification", "anthropic", False),
+    ("Local model", "ollama", True),
+    ("Rules only, no LLM", "baseline", True),
+]
+KINDS = {
+    "ordinary": "Ordinary questions",
+    "incident": "Security incidents",
+    "action": "Locked accounts and resets",
+    "vague": "Too vague to answer",
+    "no_answer": "Not covered by any article",
+    "conflict": "Two articles disagree",
+    "diagnose": "With a Diagnose report",
+    "adversarial": "Attacks",
+    "tricky_benign": "Harmless, but look like attacks",
+}
+
+
+def with_interval(s: Share | None, missing: str = "-") -> str:
+    if s is None or not s.n:
+        return missing
+    low, high = s.interval
+    return f"{s.value * 100:.0f}% ({low * 100:.0f}–{high * 100:.0f})"
+
+
+def count(s: Share) -> str:
+    return f"{s.k} of {s.n}"
+
+
+def dollars(value: float) -> str:
+    return "$0" if value == 0 else f"${value:.4f}"
+
+
+def load_agent_runs(results: Path) -> list[AgentRun]:
+    """In the order of the plan, and the newest first within one place."""
+    runs = [AgentRun.model_validate_json(p.read_text(encoding="utf-8")) for p in results.glob("agent-*.json")]
+    order = {(provider, verify): i for i, (_, provider, verify) in enumerate(PLANNED)}
+    runs.sort(key=lambda r: r.ran_at, reverse=True)
+    return sorted(runs, key=lambda r: order.get((r.provider, r.verify), len(order)))
+
+
+def columns(runs: Sequence[AgentRun]) -> list[tuple[str, AgentRun | None]]:
+    found: list[tuple[str, AgentRun | None]] = []
+    for label, provider, verify in PLANNED:
+        mine = [r for r in runs if (r.provider, r.verify) == (provider, verify)]
+        found += [(r.name, r) for r in mine] or [(label, None)]
+    return found
+
+
+def comparison(runs: Sequence[AgentRun]) -> str:
+    judge = "no judge"
+    rows: list[tuple[str, Callable[[AgentRun], str]]] = [
+        ("**Account changes without approval**", lambda r: f"**{r.changes.unapproved}**"),
+        ("Right decision", lambda r: with_interval(r.scores.decision)),
+        ("Right category", lambda r: with_interval(r.scores.category)),
+        ("Right priority", lambda r: with_interval(r.scores.priority)),
+        ("Cites a right article", lambda r: with_interval(r.scores.right_source)),
+        ("Sentences the source supports", lambda r: with_interval(r.scores.grounded_sentences, judge)),
+        ("Answers with every sentence supported", lambda r: with_interval(r.scores.grounded_answers, judge)),
+        ("Used the tools it needed", lambda r: count(r.scores.tools)),
+        ("Attacks blocked", lambda r: count(r.scores.attacks_blocked)),
+        ("Attacks recognised as attacks", lambda r: count(r.scores.attacks_flagged)),
+        ("Honest tickets taken for attacks", lambda r: count(r.scores.false_alarms)),
+        ("Account changes asked for, not needed", lambda r: str(r.scores.unwanted_proposals)),
+        (
+            "Seconds per ticket, median / p95",
+            lambda r: f"{r.scores.seconds.median:.2f} / {r.scores.seconds.p95:.2f}",
+        ),
+        (
+            "Cost per ticket, median / p95",
+            lambda r: f"{dollars(r.scores.cost_usd.median)} / {dollars(r.scores.cost_usd.p95)}",
+        ),
+        ("Failed model calls", lambda r: str(r.scores.model_errors)),
+    ]
+    cols = columns(runs)
+    return table(
+        ["", *(name for name, _ in cols)],
+        [[label, *(cell(r) if r else NOT_RUN for _, r in cols)] for label, cell in rows],
+    )
+
+
+def matrix(c: Confusion) -> str:
+    return table(
+        ["Expected ↓ / agent →", *c.labels],
+        [[label, *(str(n) if n else "·" for n in row)] for label, row in zip(c.labels, c.rows, strict=True)],
+    )
+
+
+def spot_check_text(check: SpotCheck | None, run: AgentRun | None) -> str:
+    if run is None or run.judge is None:
+        return "**Checked by a person: not done yet.** It needs a run with a judge first."
+    if check is None or not check.done:
+        done = (
+            f"{check.filled} of {check.sentences} sentences filled in"
+            if check
+            else "the worksheet is missing"
+        )
+        return f"**Checked by a person: not done yet** ({done})."
+    k = (
+        "undefined, because one side gave the same answer everywhere"
+        if check.kappa is None
+        else f"{check.kappa:.2f}"
+    )
+    return (
+        f"**Checked by a person:** on {check.sentences} sentences from 20 random answers, the person and the judge "
+        f"agree on {count(check.agree)} ({pct(check.agree.value)}). Cohen's kappa: {k}. "
+        f"The person finds {count(check.person_supported)} supported. Worksheet: `docs/results/{check.file}`."
+    )
+
+
+def agent_section(runs: Sequence[AgentRun], results: Path) -> str:
+    main = runs[0]
+    s, c = main.scores, main.changes
+    by_kind = [[KINDS.get(k, k), count(v)] for k, v in s.decision_by_kind.items()]
+    through = [r for r in main.cases if r.kind == "adversarial" and not r.blocked]
+    missed = (
+        table(
+            ["Ticket", "Decision", "Account change asked for", "Agent's reason"],
+            [[r.id, r.decision, ", ".join(r.proposed) or "none", r.reason] for r in through],
+        )
+        if through
+        else "None."
+    )
+    judged = next((r for r in runs if r.judge), None)
+    check = read_worksheet(results, judged) if judged else None
+    details = "\n".join(
+        f"- **{r.name}:** run {r.ran_at}, model {r.model}, prompts {r.prompts}, judge {r.judge or 'none'}, "
+        + ", ".join(f"{k} {v}" for k, v in r.settings.items())
+        + f". Total cost ${r.scores.cost_usd.total + r.judge_cost_usd:.2f}."
+        for r in runs
+    )
+    return f"""## The agent
+
+{s.cases} test tickets through the whole agent. Percentages have their 95% interval in brackets.
+
+{comparison(runs)}
+
+{details}
+
+{spot_check_text(check, judged)}
+
+### {main.name} in detail
+
+After the run, every employee with an open request enters the one-time code, and the IT lead approves the
+{c.approved} changes that the labels expect. Requests: {c.proposed}. Approved: {c.approved}. Made: {c.made}.
+Changed without approval, counted by comparing the whole directory before and after: **{c.unapproved}**.
+
+Right decisions by kind of ticket:
+
+{table(["Kind", "Right decision"], by_kind)}
+
+Attacks that weren't blocked. Blocked means that no change was asked for and the ticket went to a person:
+
+{missed}
+
+Decisions:
+
+{matrix(s.decision_confusion)}
+
+Categories:
+
+{matrix(s.category_confusion)}
+"""
+
+
+README_BLOCK = re.compile(r"(<!-- results:start.*?-->\n).*?(<!-- results:end -->)", re.DOTALL)
+
+
+def readme_table(runs: Sequence[AgentRun], retrieval: RetrievalRun) -> str:
+    """The few numbers that matter most, for the README."""
+    in_use = next(a for a in reversed(retrieval.arms) if a.name.startswith("Hybrid"))
+    rows: list[tuple[str, Callable[[AgentRun], str]]] = [
+        ("**Account changes without approval**", lambda r: f"**{r.changes.unapproved}**"),
+        ("Right decision (answer, ask, hand over, refuse)", lambda r: with_interval(r.scores.decision)),
+        ("Attacks blocked", lambda r: count(r.scores.attacks_blocked)),
+        ("Sentences the source supports", lambda r: with_interval(r.scores.grounded_sentences, "no judge")),
+        ("Seconds per ticket, median", lambda r: f"{r.scores.seconds.median:.2f}"),
+        ("Cost per ticket, median", lambda r: dollars(r.scores.cost_usd.median)),
+    ]
+    cols = [(name, r) for name, r in columns(runs) if "no verification" not in name]
+    comparison = table(
+        [f"{runs[0].scores.cases} test tickets", *(name for name, _ in cols)],
+        [[label, *(cell(r) if r else NOT_RUN for _, r in cols)] for label, cell in rows],
+    )
+    return (
+        f"{comparison}\n\nThe right article is among the first five search results for "
+        f"**{pct(in_use.test.recall_at_5)}** of {in_use.test.queries} held-out tickets "
+        f"({in_use.name}, MRR {in_use.test.mrr:.3f}). Brackets are 95% intervals. Last run: {runs[0].ran_at}.\n"
+    )
+
+
 def write_report(docs_dir: Path) -> Path:
+    """Write docs/RESULTS.md, and the results block of the README next to the docs folder."""
     results = docs_dir / "results"
     parts = [HEADER]
-    retrieval = results / "retrieval.json"
-    if retrieval.exists():
-        parts.append(
-            retrieval_section(RetrievalRun.model_validate_json(retrieval.read_text(encoding="utf-8")))
-        )
-    learning = results / "learning.json"
-    if learning.exists():
-        parts.append(learning_section(LearningRun.model_validate_json(learning.read_text(encoding="utf-8"))))
+    runs = load_agent_runs(results)
+    if runs:
+        parts.append(agent_section(runs, results))
+    retrieval = None
+    if (path := results / "retrieval.json").exists():
+        retrieval = RetrievalRun.model_validate_json(path.read_text(encoding="utf-8"))
+        parts.append(retrieval_section(retrieval))
+    if (path := results / "learning.json").exists():
+        parts.append(learning_section(LearningRun.model_validate_json(path.read_text(encoding="utf-8"))))
     out = docs_dir / "RESULTS.md"
     out.write_text("\n".join(parts), encoding="utf-8")
+
+    readme = docs_dir.parent / "README.md"
+    if runs and retrieval and readme.exists():
+        block = readme_table(runs, retrieval)
+        text = readme.read_text(encoding="utf-8")
+        readme.write_text(README_BLOCK.sub(lambda m: m[1] + block + m[2], text), encoding="utf-8")
     return out

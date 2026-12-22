@@ -863,9 +863,20 @@ tbody tr:last-child > * {
   padding: 0.35rem 0.5rem;
   border: 2px solid var(--surface);
 }
+.matrix {
+  width: auto;
+}
 .matrix th {
   border: 0;
-  padding: 0.35rem 0.5rem;
+  padding: 0.35rem 0.75rem;
+}
+.matrix thead th {
+  text-align: center;
+}
+caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.5rem;
 }
 
 @media (max-width: 68rem) {

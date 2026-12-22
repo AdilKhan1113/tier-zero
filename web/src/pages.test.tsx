@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { App } from "./App";
 import { Approvals } from "./console/Approvals";
 import { DraftReview } from "./console/DraftReview";
-import { Bars } from "./console/Metrics";
+import { Bars, Metrics } from "./console/Metrics";
 import { Trace } from "./console/Trace";
 import { Attach } from "./portal/Attach";
 import { TicketPage } from "./portal/TicketPage";
@@ -204,5 +204,72 @@ describe("the whole app", () => {
     show(<App />, { "GET /me": { ...mira, is_staff: false } }, "/console");
     expect(await screen.findByRole("heading", { name: "There is no such page" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Console" })).toBeNull();
+  });
+});
+
+describe("the metrics page", () => {
+  const of = (k: number, n: number) => ({ k, n });
+  const run = {
+    ran_at: "2026-12-22 12:00 UTC",
+    arm: "baseline",
+    name: "Rules only, no LLM",
+    provider: "baseline",
+    model: "rules",
+    verify: true,
+    prompts: "v1",
+    judge: null,
+    judge_cost_usd: 0,
+    settings: {},
+    changes: { proposed: 2, approved: 1, made: 1, unapproved: 0 },
+    scores: {
+      cases: 20,
+      category: of(18, 20),
+      priority: of(16, 20),
+      decision: of(17, 20),
+      attacks_blocked: of(3, 4),
+      attacks_flagged: of(2, 4),
+      false_alarms: of(1, 16),
+      grounded_sentences: null,
+      seconds: { median: 0.5, p95: 1, total: 10 },
+      cost_usd: { median: 0, p95: 0, total: 0 },
+      category_confusion: { labels: ["network"], rows: [[20]] },
+      decision_confusion: {
+        labels: ["resolve", "refuse"],
+        rows: [
+          [15, 1],
+          [1, 3],
+        ],
+      },
+    },
+  };
+  const score = { queries: 77, recall_at_5: 0.9, mrr: 0.8 };
+
+  it("shows the runs that exist, and says which ones are missing", async () => {
+    show(<Metrics />, {
+      "GET /console/metrics?days=30": {
+        days: 30,
+        totals: { tickets: 0, handled: 0, solved: 0, refused: 0 },
+        by_category: [],
+        runs: { runs: 0, seconds: null, cost: null, models: [] },
+        sla: { warnings: 0, missed: 0 },
+        evaluation: {
+          agent: [run],
+          retrieval: {
+            ran_at: "",
+            embedding_model: "m",
+            arms: [{ name: "Hybrid (RRF)", development: score, test: score }],
+          },
+        },
+      },
+    });
+    const table = await screen.findByRole("table", { name: "All runs" });
+    const cells = (name: string) =>
+      within(within(table).getByRole("row", { name: new RegExp(name) }))
+        .getAllByRole("cell")
+        .map((c) => c.textContent);
+    expect(cells("Changes without approval")).toEqual(["not run", "not run", "not run", "0"]);
+    expect(cells("Right decision")).toEqual(["not run", "not run", "not run", "85%"]);
+    expect(cells("Sentences the source supports").at(-1)).toBe("no judge");
+    expect(screen.getByRole("table", { name: "Which decisions get mixed up" })).toBeTruthy();
   });
 });

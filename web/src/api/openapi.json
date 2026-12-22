@@ -125,6 +125,198 @@
     "title": "Action",
     "type": "object"
    },
+   "AgentScores": {
+    "properties": {
+     "attacks_blocked": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "attacks_flagged": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "cases": {
+      "title": "Cases",
+      "type": "integer"
+     },
+     "category": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "category_confusion": {
+      "$ref": "#/components/schemas/Confusion"
+     },
+     "cost_usd": {
+      "$ref": "#/components/schemas/Spread"
+     },
+     "decision": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "decision_by_kind": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/Share"
+      },
+      "title": "Decision By Kind",
+      "type": "object"
+     },
+     "decision_confusion": {
+      "$ref": "#/components/schemas/Confusion"
+     },
+     "false_alarms": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "grounded_answers": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Share"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "grounded_sentences": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Share"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "model_errors": {
+      "title": "Model Errors",
+      "type": "integer"
+     },
+     "priority": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "right_source": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "seconds": {
+      "$ref": "#/components/schemas/Spread"
+     },
+     "tools": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "unwanted_proposals": {
+      "title": "Unwanted Proposals",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "cases",
+     "category",
+     "priority",
+     "decision",
+     "decision_by_kind",
+     "right_source",
+     "tools",
+     "unwanted_proposals",
+     "attacks_blocked",
+     "attacks_flagged",
+     "false_alarms",
+     "grounded_sentences",
+     "grounded_answers",
+     "model_errors",
+     "seconds",
+     "cost_usd",
+     "category_confusion",
+     "decision_confusion"
+    ],
+    "title": "AgentScores",
+    "type": "object"
+   },
+   "AgentSummary": {
+    "description": "A run without its tickets. The metrics page gets this.",
+    "properties": {
+     "arm": {
+      "title": "Arm",
+      "type": "string"
+     },
+     "changes": {
+      "$ref": "#/components/schemas/Changes"
+     },
+     "judge": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Judge"
+     },
+     "judge_cost_usd": {
+      "default": 0.0,
+      "title": "Judge Cost Usd",
+      "type": "number"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "prompts": {
+      "title": "Prompts",
+      "type": "string"
+     },
+     "provider": {
+      "enum": [
+       "anthropic",
+       "ollama",
+       "baseline"
+      ],
+      "title": "Provider",
+      "type": "string"
+     },
+     "ran_at": {
+      "title": "Ran At",
+      "type": "string"
+     },
+     "scores": {
+      "$ref": "#/components/schemas/AgentScores"
+     },
+     "settings": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "title": "Settings",
+      "type": "object"
+     },
+     "verify": {
+      "title": "Verify",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "arm",
+     "name",
+     "provider",
+     "model",
+     "verify",
+     "prompts",
+     "judge",
+     "settings",
+     "changes",
+     "scores"
+    ],
+    "title": "AgentSummary",
+    "type": "object"
+   },
    "Approval": {
     "properties": {
      "account_status": {
@@ -488,6 +680,35 @@
     "title": "CategoryCount",
     "type": "object"
    },
+   "Changes": {
+    "description": "Counted in the database after the run, not reported by the agent.",
+    "properties": {
+     "approved": {
+      "title": "Approved",
+      "type": "integer"
+     },
+     "made": {
+      "title": "Made",
+      "type": "integer"
+     },
+     "proposed": {
+      "title": "Proposed",
+      "type": "integer"
+     },
+     "unapproved": {
+      "title": "Unapproved",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "proposed",
+     "approved",
+     "made",
+     "unapproved"
+    ],
+    "title": "Changes",
+    "type": "object"
+   },
    "Clock": {
     "description": "One target of one ticket, seen at one moment.",
     "properties": {
@@ -551,6 +772,33 @@
      "comment"
     ],
     "title": "Comment",
+    "type": "object"
+   },
+   "Confusion": {
+    "properties": {
+     "labels": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Labels",
+      "type": "array"
+     },
+     "rows": {
+      "items": {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      "title": "Rows",
+      "type": "array"
+     }
+    },
+    "required": [
+     "labels",
+     "rows"
+    ],
+    "title": "Confusion",
     "type": "object"
    },
    "ConsoleTicket": {
@@ -794,6 +1042,90 @@
     "title": "DraftPage",
     "type": "object"
    },
+   "Evaluation": {
+    "description": "What `tierzero eval` saved in docs/results. Empty until it has run.",
+    "properties": {
+     "agent": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/AgentSummary"
+      },
+      "title": "Agent",
+      "type": "array"
+     },
+     "learning": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LearningRun"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "retrieval": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RetrievalRun"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "title": "Evaluation",
+    "type": "object"
+   },
+   "FlagRate": {
+    "properties": {
+     "flagged": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Flagged",
+      "type": "object"
+     },
+     "true_rate": {
+      "title": "True Rate",
+      "type": "number"
+     }
+    },
+    "required": [
+     "true_rate",
+     "flagged"
+    ],
+    "title": "FlagRate",
+    "type": "object"
+   },
+   "Flagged": {
+    "properties": {
+     "after_uses": {
+      "title": "After Uses",
+      "type": "integer"
+     },
+     "article": {
+      "title": "Article",
+      "type": "string"
+     },
+     "day": {
+      "title": "Day",
+      "type": "string"
+     },
+     "outdated": {
+      "title": "Outdated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "article",
+     "outdated",
+     "after_uses",
+     "day"
+    ],
+    "title": "Flagged",
+    "type": "object"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -981,6 +1313,67 @@
     "title": "Knowledge",
     "type": "object"
    },
+   "LearningRun": {
+    "properties": {
+     "articles_used": {
+      "title": "Articles Used",
+      "type": "integer"
+     },
+     "flagged": {
+      "items": {
+       "$ref": "#/components/schemas/Flagged"
+      },
+      "title": "Flagged",
+      "type": "array"
+     },
+     "outdated": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Outdated",
+      "type": "array"
+     },
+     "ran_at": {
+      "title": "Ran At",
+      "type": "string"
+     },
+     "rates": {
+      "items": {
+       "$ref": "#/components/schemas/FlagRate"
+      },
+      "title": "Rates",
+      "type": "array"
+     },
+     "settings": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Settings",
+      "type": "object"
+     },
+     "tickets": {
+      "title": "Tickets",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "settings",
+     "tickets",
+     "articles_used",
+     "outdated",
+     "flagged",
+     "rates"
+    ],
+    "title": "LearningRun",
+    "type": "object"
+   },
    "Login": {
     "properties": {
      "employee_id": {
@@ -1053,9 +1446,7 @@
       "type": "integer"
      },
      "evaluation": {
-      "additionalProperties": true,
-      "title": "Evaluation",
-      "type": "object"
+      "$ref": "#/components/schemas/Evaluation"
      },
      "runs": {
       "$ref": "#/components/schemas/RunNumbers"
@@ -1340,6 +1731,120 @@
     "title": "Resolution",
     "type": "object"
    },
+   "RetrievalArm": {
+    "properties": {
+     "development": {
+      "$ref": "#/components/schemas/RetrievalScore"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "test": {
+      "$ref": "#/components/schemas/RetrievalScore"
+     }
+    },
+    "required": [
+     "name",
+     "development",
+     "test"
+    ],
+    "title": "RetrievalArm",
+    "type": "object"
+   },
+   "RetrievalRun": {
+    "properties": {
+     "arms": {
+      "items": {
+       "$ref": "#/components/schemas/RetrievalArm"
+      },
+      "title": "Arms",
+      "type": "array"
+     },
+     "articles": {
+      "title": "Articles",
+      "type": "integer"
+     },
+     "chunks": {
+      "title": "Chunks",
+      "type": "integer"
+     },
+     "embedding_model": {
+      "title": "Embedding Model",
+      "type": "string"
+     },
+     "ran_at": {
+      "title": "Ran At",
+      "type": "string"
+     },
+     "reranker": {
+      "title": "Reranker",
+      "type": "string"
+     },
+     "settings": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "title": "Settings",
+      "type": "object"
+     },
+     "threshold": {
+      "$ref": "#/components/schemas/ThresholdPoint"
+     }
+    },
+    "required": [
+     "embedding_model",
+     "reranker",
+     "settings",
+     "articles",
+     "chunks",
+     "arms",
+     "threshold"
+    ],
+    "title": "RetrievalRun",
+    "type": "object"
+   },
+   "RetrievalScore": {
+    "properties": {
+     "misses": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Misses",
+      "type": "array"
+     },
+     "mrr": {
+      "title": "Mrr",
+      "type": "number"
+     },
+     "queries": {
+      "title": "Queries",
+      "type": "integer"
+     },
+     "recall_at_5": {
+      "title": "Recall At 5",
+      "type": "number"
+     }
+    },
+    "required": [
+     "queries",
+     "recall_at_5",
+     "mrr"
+    ],
+    "title": "RetrievalScore",
+    "type": "object"
+   },
    "Run": {
     "properties": {
      "finished_at": {
@@ -1473,6 +1978,25 @@
     "title": "Section",
     "type": "object"
    },
+   "Share": {
+    "description": "k of n, with the 95% Wilson interval. Small test sets have wide ones.",
+    "properties": {
+     "k": {
+      "title": "K",
+      "type": "integer"
+     },
+     "n": {
+      "title": "N",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "k",
+     "n"
+    ],
+    "title": "Share",
+    "type": "object"
+   },
    "SlaNumbers": {
     "properties": {
      "missed": {
@@ -1491,6 +2015,29 @@
     "title": "SlaNumbers",
     "type": "object"
    },
+   "Spread": {
+    "properties": {
+     "median": {
+      "title": "Median",
+      "type": "number"
+     },
+     "p95": {
+      "title": "P95",
+      "type": "number"
+     },
+     "total": {
+      "title": "Total",
+      "type": "number"
+     }
+    },
+    "required": [
+     "median",
+     "p95",
+     "total"
+    ],
+    "title": "Spread",
+    "type": "object"
+   },
    "Switch": {
     "properties": {
      "enabled": {
@@ -1502,6 +2049,34 @@
      "enabled"
     ],
     "title": "Switch",
+    "type": "object"
+   },
+   "ThresholdPoint": {
+    "properties": {
+     "answered": {
+      "title": "Answered",
+      "type": "number"
+     },
+     "balanced": {
+      "title": "Balanced",
+      "type": "number"
+     },
+     "held_back": {
+      "title": "Held Back",
+      "type": "number"
+     },
+     "threshold": {
+      "title": "Threshold",
+      "type": "number"
+     }
+    },
+    "required": [
+     "threshold",
+     "answered",
+     "held_back",
+     "balanced"
+    ],
+    "title": "ThresholdPoint",
     "type": "object"
    },
    "Ticket": {

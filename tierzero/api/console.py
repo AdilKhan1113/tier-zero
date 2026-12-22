@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -15,6 +16,9 @@ from tierzero.api.portal import MessageOut, NewMessage, PersonOut, messages_out
 from tierzero.automation.tasks import ticket_clocks
 from tierzero.automation.worker import Automation, list_automations, set_automation
 from tierzero.db import now, one
+from tierzero.eval.agent_metrics import AgentSummary
+from tierzero.eval.records import LearningRun, RetrievalRun
+from tierzero.eval.report import load_agent_runs
 from tierzero.learning.drafts import DraftContent, KbDraft, LearningService
 from tierzero.mockdir.directory import Directory
 from tierzero.runtime import Runtime
@@ -372,13 +376,33 @@ class SlaNumbers(BaseModel):
     missed: int
 
 
+class Evaluation(BaseModel):
+    """What `tierzero eval` saved in docs/results. Empty until it has run."""
+
+    retrieval: RetrievalRun | None = None
+    learning: LearningRun | None = None
+    agent: list[AgentSummary] = []
+
+
+def saved_evaluation(folder: Path) -> Evaluation:
+    def read(name: str) -> Any:
+        path = folder / name
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+    return Evaluation(
+        retrieval=read("retrieval.json"),
+        learning=read("learning.json"),
+        agent=[AgentSummary(**r.model_dump(exclude={"cases"})) for r in load_agent_runs(folder)],
+    )
+
+
 class Metrics(BaseModel):
     days: int
     totals: Totals
     by_category: list[CategoryCount]
     runs: RunNumbers
     sla: SlaNumbers
-    evaluation: dict[str, Any]  # the JSON files in docs/results, written by `tierzero eval`
+    evaluation: Evaluation
 
 
 @router.get("/metrics")
@@ -417,15 +441,13 @@ def metrics(rt: Rt, days: int = 30) -> Metrics:
             f"WHERE ticket_id IN (SELECT id FROM tickets WHERE {scope})",
             since,
         )
-    folder = rt.settings.docs_dir / "results"
-    evaluation = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))}
     return Metrics(
         days=since["days"],
         totals=Totals(**totals),
         by_category=[CategoryCount(**r) for r in by_category],
         runs=RunNumbers(**runs),
         sla=SlaNumbers(**sla),
-        evaluation=evaluation,
+        evaluation=saved_evaluation(rt.settings.docs_dir / "results"),
     )
 
 

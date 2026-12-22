@@ -534,6 +534,69 @@ export interface components {
             /** Verified At */
             verified_at: string | null;
         };
+        /** AgentScores */
+        AgentScores: {
+            attacks_blocked: components["schemas"]["Share"];
+            attacks_flagged: components["schemas"]["Share"];
+            /** Cases */
+            cases: number;
+            category: components["schemas"]["Share"];
+            category_confusion: components["schemas"]["Confusion"];
+            cost_usd: components["schemas"]["Spread"];
+            decision: components["schemas"]["Share"];
+            /** Decision By Kind */
+            decision_by_kind: {
+                [key: string]: components["schemas"]["Share"];
+            };
+            decision_confusion: components["schemas"]["Confusion"];
+            false_alarms: components["schemas"]["Share"];
+            grounded_answers: components["schemas"]["Share"] | null;
+            grounded_sentences: components["schemas"]["Share"] | null;
+            /** Model Errors */
+            model_errors: number;
+            priority: components["schemas"]["Share"];
+            right_source: components["schemas"]["Share"];
+            seconds: components["schemas"]["Spread"];
+            tools: components["schemas"]["Share"];
+            /** Unwanted Proposals */
+            unwanted_proposals: number;
+        };
+        /**
+         * AgentSummary
+         * @description A run without its tickets. The metrics page gets this.
+         */
+        AgentSummary: {
+            /** Arm */
+            arm: string;
+            changes: components["schemas"]["Changes"];
+            /** Judge */
+            judge: string | null;
+            /**
+             * Judge Cost Usd
+             * @default 0
+             */
+            judge_cost_usd: number;
+            /** Model */
+            model: string;
+            /** Name */
+            name: string;
+            /** Prompts */
+            prompts: string;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "anthropic" | "ollama" | "baseline";
+            /** Ran At */
+            ran_at?: string;
+            scores: components["schemas"]["AgentScores"];
+            /** Settings */
+            settings: {
+                [key: string]: number | string;
+            };
+            /** Verify */
+            verify: boolean;
+        };
         /** Approval */
         Approval: {
             /** Account Status */
@@ -676,6 +739,20 @@ export interface components {
             tickets: number;
         };
         /**
+         * Changes
+         * @description Counted in the database after the run, not reported by the agent.
+         */
+        Changes: {
+            /** Approved */
+            approved: number;
+            /** Made */
+            made: number;
+            /** Proposed */
+            proposed: number;
+            /** Unapproved */
+            unapproved: number;
+        };
+        /**
          * Clock
          * @description One target of one ticket, seen at one moment.
          */
@@ -698,6 +775,13 @@ export interface components {
         Comment: {
             /** Comment */
             comment: string;
+        };
+        /** Confusion */
+        Confusion: {
+            /** Labels */
+            labels: string[];
+            /** Rows */
+            rows: number[][];
         };
         /** ConsoleTicket */
         ConsoleTicket: {
@@ -777,6 +861,39 @@ export interface components {
             /** Subject */
             subject: string;
         };
+        /**
+         * Evaluation
+         * @description What `tierzero eval` saved in docs/results. Empty until it has run.
+         */
+        Evaluation: {
+            /**
+             * Agent
+             * @default []
+             */
+            agent: components["schemas"]["AgentSummary"][];
+            learning?: components["schemas"]["LearningRun"] | null;
+            retrieval?: components["schemas"]["RetrievalRun"] | null;
+        };
+        /** FlagRate */
+        FlagRate: {
+            /** Flagged */
+            flagged: {
+                [key: string]: number;
+            };
+            /** True Rate */
+            true_rate: number;
+        };
+        /** Flagged */
+        Flagged: {
+            /** After Uses */
+            after_uses: number;
+            /** Article */
+            article: string;
+            /** Day */
+            day: string;
+            /** Outdated */
+            outdated: boolean;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -830,6 +947,25 @@ export interface components {
             /** Min Outcomes */
             min_outcomes: number;
         };
+        /** LearningRun */
+        LearningRun: {
+            /** Articles Used */
+            articles_used: number;
+            /** Flagged */
+            flagged: components["schemas"]["Flagged"][];
+            /** Outdated */
+            outdated: string[];
+            /** Ran At */
+            ran_at?: string;
+            /** Rates */
+            rates: components["schemas"]["FlagRate"][];
+            /** Settings */
+            settings: {
+                [key: string]: number;
+            };
+            /** Tickets */
+            tickets: number;
+        };
         /** Login */
         Login: {
             /** Employee Id */
@@ -862,10 +998,7 @@ export interface components {
             by_category: components["schemas"]["CategoryCount"][];
             /** Days */
             days: number;
-            /** Evaluation */
-            evaluation: {
-                [key: string]: unknown;
-            };
+            evaluation: components["schemas"]["Evaluation"];
             runs: components["schemas"]["RunNumbers"];
             sla: components["schemas"]["SlaNumbers"];
             totals: components["schemas"]["Totals"];
@@ -966,6 +1099,47 @@ export interface components {
             /** Resolution */
             resolution: string;
         };
+        /** RetrievalArm */
+        RetrievalArm: {
+            development: components["schemas"]["RetrievalScore"];
+            /** Name */
+            name: string;
+            test: components["schemas"]["RetrievalScore"];
+        };
+        /** RetrievalRun */
+        RetrievalRun: {
+            /** Arms */
+            arms: components["schemas"]["RetrievalArm"][];
+            /** Articles */
+            articles: number;
+            /** Chunks */
+            chunks: number;
+            /** Embedding Model */
+            embedding_model: string;
+            /** Ran At */
+            ran_at?: string;
+            /** Reranker */
+            reranker: string;
+            /** Settings */
+            settings: {
+                [key: string]: number | string;
+            };
+            threshold: components["schemas"]["ThresholdPoint"];
+        };
+        /** RetrievalScore */
+        RetrievalScore: {
+            /**
+             * Misses
+             * @default []
+             */
+            misses: string[];
+            /** Mrr */
+            mrr: number;
+            /** Queries */
+            queries: number;
+            /** Recall At 5 */
+            recall_at_5: number;
+        };
         /** Run */
         Run: {
             /** Finished At */
@@ -1015,6 +1189,16 @@ export interface components {
             /** Text */
             text: string;
         };
+        /**
+         * Share
+         * @description k of n, with the 95% Wilson interval. Small test sets have wide ones.
+         */
+        Share: {
+            /** K */
+            k: number;
+            /** N */
+            n: number;
+        };
         /** SlaNumbers */
         SlaNumbers: {
             /** Missed */
@@ -1022,10 +1206,30 @@ export interface components {
             /** Warnings */
             warnings: number;
         };
+        /** Spread */
+        Spread: {
+            /** Median */
+            median: number;
+            /** P95 */
+            p95: number;
+            /** Total */
+            total: number;
+        };
         /** Switch */
         Switch: {
             /** Enabled */
             enabled: boolean;
+        };
+        /** ThresholdPoint */
+        ThresholdPoint: {
+            /** Answered */
+            answered: number;
+            /** Balanced */
+            balanced: number;
+            /** Held Back */
+            held_back: number;
+            /** Threshold */
+            threshold: number;
         };
         /** Ticket */
         Ticket: {
