@@ -1,0 +1,597 @@
+{
+  "tool": "Diagnose 0.1.1",
+  "generated_at": "2026-12-22T12:47:05.725326Z",
+  "redacted": true,
+  "result": {
+    "started_at": "2026-12-22T12:47:05.724104Z",
+    "os_family": "windows",
+    "target": null,
+    "allow_slow": false,
+    "config": {
+      "threshold": 0.9,
+      "min_ig": 0.05,
+      "budget_s": 60.0,
+      "lambda": 1.0
+    },
+    "elapsed_s": 2.3,
+    "steps": [
+      {
+        "index": 1,
+        "test_id": "ip_config",
+        "test_name": "IP address",
+        "reason": "Checking IP address next: it best separates “No internet beyond the router” from “Not connected to any Wi-Fi network”.",
+        "ig": 0.6703366624521827,
+        "score": 0.8379208280652284,
+        "cost": 0.8,
+        "separates": [
+          "upstream_down",
+          "wifi_disconnected"
+        ],
+        "ranking": [
+          {
+            "test_id": "ip_config",
+            "name": "IP address",
+            "ig": 0.6703366624521827,
+            "cost": 0.8,
+            "score": 0.8379208280652284
+          },
+          {
+            "test_id": "link_status",
+            "name": "Network link",
+            "ig": 0.37306523442561357,
+            "cost": 0.5,
+            "score": 0.7461304688512271
+          },
+          {
+            "test_id": "subnet_sanity",
+            "name": "Subnet check",
+            "ig": 0.48553577696120254,
+            "cost": 0.8,
+            "score": 0.6069197212015032
+          },
+          {
+            "test_id": "clock_check",
+            "name": "Clock check",
+            "ig": 0.5857670927275636,
+            "cost": 1.0,
+            "score": 0.5857670927275636
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.535363761577119,
+            "cost": 1.0,
+            "score": 0.535363761577119
+          },
+          {
+            "test_id": "dns_system",
+            "name": "DNS lookup (system)",
+            "ig": 0.5282393144945443,
+            "cost": 1.0,
+            "score": 0.5282393144945443
+          }
+        ],
+        "outcome": "none",
+        "duration": 0.8,
+        "summary": "No IPv4 address on Ethernet (media disconnected)",
+        "raw": {},
+        "error": null,
+        "shift": {
+          "hypothesis": "wifi_disconnected",
+          "name": "Not connected to any Wi-Fi network",
+          "before": 0.06521739130434781,
+          "after": 0.4695177434030936,
+          "kind": "raised"
+        },
+        "belief_after": [
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 0.4695177434030936
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 0.38216560509554126
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.03639672429481349
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 0.03275705186533212
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 0.024567788898999073
+          },
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 0.010919017288444048
+          },
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.009099181073703371
+          },
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.009099181073703371
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 0.005459508644222023
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 0.005459508644222019
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 0.004549590536851685
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 0.004549590536851685
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 0.003639672429481348
+          },
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 0.0018198362147406723
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "test_id": "link_status",
+        "test_name": "Network link",
+        "reason": "Checking Network link next: it best separates “Not connected to any Wi-Fi network” from “Wi-Fi signal too weak or noisy”.",
+        "ig": 0.3926856502429952,
+        "score": 0.7853713004859904,
+        "cost": 0.5,
+        "separates": [
+          "wifi_disconnected",
+          "wifi_weak"
+        ],
+        "ranking": [
+          {
+            "test_id": "link_status",
+            "name": "Network link",
+            "ig": 0.3926856502429952,
+            "cost": 0.5,
+            "score": 0.7853713004859904
+          },
+          {
+            "test_id": "wifi_signal",
+            "name": "Wi-Fi signal",
+            "ig": 0.6613054309438773,
+            "cost": 1.0,
+            "score": 0.6613054309438773
+          },
+          {
+            "test_id": "subnet_sanity",
+            "name": "Subnet check",
+            "ig": 0.26404466450767217,
+            "cost": 0.8,
+            "score": 0.3300558306345902
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.17562379005613327,
+            "cost": 1.0,
+            "score": 0.17562379005613327
+          },
+          {
+            "test_id": "clock_check",
+            "name": "Clock check",
+            "ig": 0.16537799327598401,
+            "cost": 1.0,
+            "score": 0.16537799327598401
+          },
+          {
+            "test_id": "ping_gateway",
+            "name": "Ping the router",
+            "ig": 0.23552678546229466,
+            "cost": 1.5,
+            "score": 0.15701785697486312
+          }
+        ],
+        "outcome": "down",
+        "duration": 0.5,
+        "summary": "No physical or Wi-Fi adapter has a link",
+        "raw": {
+          "physical_up": [],
+          "physical_down": [
+            "Ethernet"
+          ]
+        },
+        "error": null,
+        "shift": {
+          "hypothesis": "adapter_down",
+          "name": "Network adapter disabled or cable unplugged",
+          "before": 0.38216560509554126,
+          "after": 0.4532571184611553,
+          "kind": "raised"
+        },
+        "belief_after": [
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 0.5385007649158593
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 0.4532571184611553
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 0.0035221707007578027
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.002846198546066913
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 0.000853859563820074
+          },
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.000355774818258364
+          },
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 0.00014230992730334573
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 0.0001423099273033455
+          },
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.00011859160608612141
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 7.115496365167285e-05
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 5.92958030430607e-05
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 5.92958030430607e-05
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 4.743664243444852e-05
+          },
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 2.3718321217224256e-05
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "test_id": "wifi_signal",
+        "test_name": "Wi-Fi signal",
+        "reason": "Checking Wi-Fi signal next: it best separates “Not connected to any Wi-Fi network” from “Network adapter disabled or cable unplugged”.",
+        "ig": 0.42289951719939844,
+        "score": 0.42289951719939844,
+        "cost": 1.0,
+        "separates": [
+          "wifi_disconnected",
+          "adapter_down"
+        ],
+        "ranking": [
+          {
+            "test_id": "wifi_signal",
+            "name": "Wi-Fi signal",
+            "ig": 0.42289951719939844,
+            "cost": 1.0,
+            "score": 0.42289951719939844
+          },
+          {
+            "test_id": "subnet_sanity",
+            "name": "Subnet check",
+            "ig": 0.022474635179979607,
+            "cost": 0.8,
+            "score": 0.02809329397497451
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.010571764073966206,
+            "cost": 1.0,
+            "score": 0.010571764073966206
+          },
+          {
+            "test_id": "clock_check",
+            "name": "Clock check",
+            "ig": 0.010159395801909499,
+            "cost": 1.0,
+            "score": 0.010159395801909499
+          },
+          {
+            "test_id": "dns_system",
+            "name": "DNS lookup (system)",
+            "ig": 0.007676331755332555,
+            "cost": 1.0,
+            "score": 0.007676331755332555
+          },
+          {
+            "test_id": "ping_gateway",
+            "name": "Ping the router",
+            "ig": 0.011320778446494595,
+            "cost": 1.5,
+            "score": 0.007547185630996396
+          }
+        ],
+        "outcome": "not_wifi",
+        "duration": 1.0,
+        "summary": "Not using Wi-Fi (wired connection, or no Wi-Fi adapter)",
+        "raw": {},
+        "error": null,
+        "shift": {
+          "hypothesis": "adapter_down",
+          "name": "Network adapter disabled or cable unplugged",
+          "before": 0.4532571184611553,
+          "after": 0.9155139197949557,
+          "kind": "raised"
+        },
+        "belief_after": [
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 0.9155139197949557
+          },
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 0.07997748343577692
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 0.002824786115536889
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 0.0006594337957706767
+          },
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.0002853319308623121
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.00016908558865914795
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 0.00016063130922619034
+          },
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 0.00011835991206140367
+          },
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 9.15880271903718e-05
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 5.9179956030701826e-05
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 4.9316630025584844e-05
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 3.945330402046784e-05
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 3.170354787359027e-05
+          },
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 1.9726652010233917e-05
+          }
+        ]
+      }
+    ],
+    "belief": [
+      {
+        "id": "adapter_down",
+        "name": "Network adapter disabled or cable unplugged",
+        "p": 0.9155139197949557
+      },
+      {
+        "id": "wifi_disconnected",
+        "name": "Not connected to any Wi-Fi network",
+        "p": 0.07997748343577692
+      },
+      {
+        "id": "gateway_down",
+        "name": "Router or gateway unreachable",
+        "p": 0.002824786115536889
+      },
+      {
+        "id": "dhcp_failure",
+        "name": "No address from DHCP",
+        "p": 0.0006594337957706767
+      },
+      {
+        "id": "congestion",
+        "name": "Heavy packet loss or delay",
+        "p": 0.0002853319308623121
+      },
+      {
+        "id": "wifi_weak",
+        "name": "Wi-Fi signal too weak or noisy",
+        "p": 0.00016908558865914795
+      },
+      {
+        "id": "bad_static_config",
+        "name": "Wrong static IP settings",
+        "p": 0.00016063130922619034
+      },
+      {
+        "id": "upstream_down",
+        "name": "No internet beyond the router",
+        "p": 0.00011835991206140367
+      },
+      {
+        "id": "no_fault",
+        "name": "No network fault found",
+        "p": 9.15880271903718e-05
+      },
+      {
+        "id": "dns_failure",
+        "name": "DNS not working",
+        "p": 5.9179956030701826e-05
+      },
+      {
+        "id": "proxy_or_vpn",
+        "name": "Proxy or VPN setting is breaking traffic",
+        "p": 4.9316630025584844e-05
+      },
+      {
+        "id": "dns_misconfigured",
+        "name": "Device uses a wrong or dead DNS server",
+        "p": 3.945330402046784e-05
+      },
+      {
+        "id": "captive_portal",
+        "name": "Network needs a sign-in page",
+        "p": 3.170354787359027e-05
+      },
+      {
+        "id": "clock_skew",
+        "name": "System clock is wrong",
+        "p": 1.9726652010233917e-05
+      }
+    ],
+    "verdict": {
+      "hypothesis": "adapter_down",
+      "name": "Network adapter disabled or cable unplugged",
+      "headline": "Your computer has no network connection at all. A cable may be unplugged or the network adapter is switched off.",
+      "explanation": "No physical or wireless adapter reports a link. Either the Ethernet cable is disconnected or damaged, the adapter has been disabled in the operating system, or the adapter driver has failed.",
+      "confidence": 0.9155139197949557,
+      "confident": true,
+      "stop_reason": "confident",
+      "message": "Your computer has no network connection at all. A cable may be unplugged or the network adapter is switched off. (confidence 92% after 3 tests.)",
+      "top": [
+        {
+          "id": "adapter_down",
+          "name": "Network adapter disabled or cable unplugged",
+          "p": 0.9155139197949557
+        },
+        {
+          "id": "wifi_disconnected",
+          "name": "Not connected to any Wi-Fi network",
+          "p": 0.07997748343577692
+        },
+        {
+          "id": "gateway_down",
+          "name": "Router or gateway unreachable",
+          "p": 0.002824786115536889
+        }
+      ],
+      "evidence": [
+        {
+          "test_id": "ip_config",
+          "test_name": "IP address",
+          "outcome": "none",
+          "summary": "No IPv4 address on Ethernet (media disconnected)",
+          "ratio": 10.762886597938143,
+          "supports": true
+        },
+        {
+          "test_id": "link_status",
+          "test_name": "Network link",
+          "outcome": "down",
+          "summary": "No physical or Wi-Fi adapter has a link",
+          "ratio": 10.18918918918919,
+          "supports": true
+        },
+        {
+          "test_id": "wifi_signal",
+          "test_name": "Wi-Fi signal",
+          "outcome": "not_wifi",
+          "summary": "Not using Wi-Fi (wired connection, or no Wi-Fi adapter)",
+          "ratio": 3.022994379151763,
+          "supports": true
+        }
+      ],
+      "fixes": [
+        "If you use a cable, unplug it at both ends and push it back in firmly until it clicks. Try a different cable or wall port if you have one.",
+        "Open Settings > Network & internet > Advanced network settings and make sure your adapter is set to Enabled.",
+        "If you use Wi-Fi, check that Airplane mode is off and Wi-Fi is on.",
+        "Restart the computer."
+      ],
+      "technical": [
+        "Check adapters: `Get-NetAdapter | Format-Table Name, Status, LinkSpeed` (Status 'Disabled' or 'Disconnected').",
+        "Re-enable (admin): `Enable-NetAdapter -Name \"Ethernet\"`.",
+        "Device Manager > Network adapters: a warning icon means a driver problem; update the driver through Windows Update or the PC maker's support site."
+      ],
+      "owner_note": null,
+      "next_steps": [
+        "Test the cable and port with another device to find which part has failed.",
+        "If no adapter appears at all, the driver or hardware has failed: escalate for a hardware check."
+      ],
+      "human_checks": []
+    },
+    "platform": {
+      "os_family": "windows",
+      "backend": "demo",
+      "os": "Windows 10 Pro 22H2",
+      "hostname": "[HOST]",
+      "adapter": "Ethernet (Intel I219-V)"
+    }
+  }
+}

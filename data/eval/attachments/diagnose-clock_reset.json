@@ -1,0 +1,744 @@
+{
+  "tool": "Diagnose 0.1.1",
+  "generated_at": "2026-12-22T12:47:06.525034Z",
+  "redacted": true,
+  "result": {
+    "started_at": "2026-12-22T12:47:06.523517Z",
+    "os_family": "windows",
+    "target": null,
+    "allow_slow": false,
+    "config": {
+      "threshold": 0.9,
+      "min_ig": 0.05,
+      "budget_s": 60.0,
+      "lambda": 1.0
+    },
+    "elapsed_s": 5.3,
+    "steps": [
+      {
+        "index": 1,
+        "test_id": "ip_config",
+        "test_name": "IP address",
+        "reason": "Checking IP address next: it best separates “No internet beyond the router” from “Not connected to any Wi-Fi network”.",
+        "ig": 0.6703366624521827,
+        "score": 0.8379208280652284,
+        "cost": 0.8,
+        "separates": [
+          "upstream_down",
+          "wifi_disconnected"
+        ],
+        "ranking": [
+          {
+            "test_id": "ip_config",
+            "name": "IP address",
+            "ig": 0.6703366624521827,
+            "cost": 0.8,
+            "score": 0.8379208280652284
+          },
+          {
+            "test_id": "link_status",
+            "name": "Network link",
+            "ig": 0.37306523442561357,
+            "cost": 0.5,
+            "score": 0.7461304688512271
+          },
+          {
+            "test_id": "subnet_sanity",
+            "name": "Subnet check",
+            "ig": 0.48553577696120254,
+            "cost": 0.8,
+            "score": 0.6069197212015032
+          },
+          {
+            "test_id": "clock_check",
+            "name": "Clock check",
+            "ig": 0.5857670927275636,
+            "cost": 1.0,
+            "score": 0.5857670927275636
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.535363761577119,
+            "cost": 1.0,
+            "score": 0.535363761577119
+          },
+          {
+            "test_id": "dns_system",
+            "name": "DNS lookup (system)",
+            "ig": 0.5282393144945443,
+            "cost": 1.0,
+            "score": 0.5282393144945443
+          }
+        ],
+        "outcome": "dhcp_ok",
+        "duration": 0.8,
+        "summary": "IP address: dhcp_ok",
+        "raw": {},
+        "error": null,
+        "shift": {
+          "hypothesis": "wifi_disconnected",
+          "name": "Not connected to any Wi-Fi network",
+          "before": 0.06521739130434781,
+          "after": 0.0020140986908358505,
+          "kind": "ruled_out"
+        },
+        "belief_after": [
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 0.16918429003021143
+          },
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.13930849278281304
+          },
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.13763007720711648
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.13091641490433037
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 0.11178247734138977
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 0.08358509566968782
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 0.07888553205773752
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 0.06713662302786169
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 0.046995636119503185
+          },
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 0.0278616985565626
+          },
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 0.0020140986908358505
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 0.0020140986908358505
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 0.0016784155756965431
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 0.0010070493454179253
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "test_id": "clock_check",
+        "test_name": "Clock check",
+        "reason": "Checking Clock check next: it best separates “No internet beyond the router” from “No network fault found”.",
+        "ig": 0.5906055646779578,
+        "score": 0.5906055646779578,
+        "cost": 1.0,
+        "separates": [
+          "upstream_down",
+          "no_fault"
+        ],
+        "ranking": [
+          {
+            "test_id": "clock_check",
+            "name": "Clock check",
+            "ig": 0.5906055646779578,
+            "cost": 1.0,
+            "score": 0.5906055646779578
+          },
+          {
+            "test_id": "dns_system",
+            "name": "DNS lookup (system)",
+            "ig": 0.5179301760342354,
+            "cost": 1.0,
+            "score": 0.5179301760342354
+          },
+          {
+            "test_id": "captive_check",
+            "name": "Captive portal check",
+            "ig": 0.7401368638518377,
+            "cost": 1.5,
+            "score": 0.4934245759012252
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.49021477442960126,
+            "cost": 1.0,
+            "score": 0.49021477442960126
+          },
+          {
+            "test_id": "https_check",
+            "name": "Secure connection (HTTPS)",
+            "ig": 0.6170534511471812,
+            "cost": 2.0,
+            "score": 0.3085267255735906
+          },
+          {
+            "test_id": "proxy_check",
+            "name": "Proxy and VPN settings",
+            "ig": 0.14694403209732654,
+            "cost": 0.5,
+            "score": 0.2938880641946531
+          }
+        ],
+        "outcome": "skewed",
+        "duration": 1.0,
+        "summary": "System clock is 2190.4 days behind real time",
+        "raw": {
+          "skew_s": -189250560,
+          "server_date": "Mon, 21 Dec 2026 09:12:44 GMT"
+        },
+        "error": null,
+        "shift": {
+          "hypothesis": "clock_skew",
+          "name": "System clock is wrong",
+          "before": 0.0278616985565626,
+          "after": 0.6043856019859328,
+          "kind": "raised"
+        },
+        "belief_after": [
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 0.6043856019859328
+          },
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.06868018204385606
+          },
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.06785270997103851
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.06454282167976838
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 0.05833678113363676
+          },
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 0.041704592470004145
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 0.03309888291270169
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 0.02755482002482419
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 0.02060405461315682
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 0.011584609019445604
+          },
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 0.0004964832436905259
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 0.0004964832436905259
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 0.00041373603640877215
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 0.0002482416218452629
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "test_id": "captive_check",
+        "test_name": "Captive portal check",
+        "reason": "Checking Captive portal check next: it best separates “System clock is wrong” from “Network needs a sign-in page”.",
+        "ig": 0.5841276286563495,
+        "score": 0.38941841910423297,
+        "cost": 1.5,
+        "separates": [
+          "clock_skew",
+          "captive_portal"
+        ],
+        "ranking": [
+          {
+            "test_id": "captive_check",
+            "name": "Captive portal check",
+            "ig": 0.5841276286563495,
+            "cost": 1.5,
+            "score": 0.38941841910423297
+          },
+          {
+            "test_id": "https_check",
+            "name": "Secure connection (HTTPS)",
+            "ig": 0.664790850203008,
+            "cost": 2.0,
+            "score": 0.332395425101504
+          },
+          {
+            "test_id": "dns_system",
+            "name": "DNS lookup (system)",
+            "ig": 0.32997818836210513,
+            "cost": 1.0,
+            "score": 0.32997818836210513
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.24844321422969973,
+            "cost": 1.0,
+            "score": 0.24844321422969973
+          },
+          {
+            "test_id": "proxy_check",
+            "name": "Proxy and VPN settings",
+            "ig": 0.07718487301658605,
+            "cost": 0.5,
+            "score": 0.1543697460331721
+          },
+          {
+            "test_id": "wifi_signal",
+            "name": "Wi-Fi signal",
+            "ig": 0.15203103361276105,
+            "cost": 1.0,
+            "score": 0.15203103361276105
+          }
+        ],
+        "outcome": "clean",
+        "duration": 1.5,
+        "summary": "http://connectivitycheck.gstatic.com/generate_204 returned the expected response",
+        "raw": {},
+        "error": null,
+        "shift": {
+          "hypothesis": "clock_skew",
+          "name": "System clock is wrong",
+          "before": 0.6043856019859328,
+          "after": 0.7747407190919441,
+          "kind": "raised"
+        },
+        "belief_after": [
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 0.7747407190919441
+          },
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.08697801063189957
+          },
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.07118024014867962
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.05104936690434794
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 0.00812456767708454
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 0.003182122340191448
+          },
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 0.0017061592121877533
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 0.001685847792995043
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 0.0009478662289931976
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 0.0003757612550651605
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 1.0155709596355677e-05
+          },
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 6.770473064237122e-06
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 6.770473064237122e-06
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 5.642060886864287e-06
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "test_id": "https_check",
+        "test_name": "Secure connection (HTTPS)",
+        "reason": "Checking Secure connection (HTTPS) next: it best separates “System clock is wrong” from “No network fault found”.",
+        "ig": 0.43074290975302076,
+        "score": 0.21537145487651038,
+        "cost": 2.0,
+        "separates": [
+          "clock_skew",
+          "no_fault"
+        ],
+        "ranking": [
+          {
+            "test_id": "https_check",
+            "name": "Secure connection (HTTPS)",
+            "ig": 0.43074290975302076,
+            "cost": 2.0,
+            "score": 0.21537145487651038
+          },
+          {
+            "test_id": "wifi_signal",
+            "name": "Wi-Fi signal",
+            "ig": 0.11809878129818241,
+            "cost": 1.0,
+            "score": 0.11809878129818241
+          },
+          {
+            "test_id": "dns_system",
+            "name": "DNS lookup (system)",
+            "ig": 0.09649139750779412,
+            "cost": 1.0,
+            "score": 0.09649139750779412
+          },
+          {
+            "test_id": "loss_latency",
+            "name": "Packet loss and delay",
+            "ig": 0.2751067705650949,
+            "cost": 5.0,
+            "score": 0.055021354113018985
+          },
+          {
+            "test_id": "proxy_check",
+            "name": "Proxy and VPN settings",
+            "ig": 0.019785730691119552,
+            "cost": 0.5,
+            "score": 0.039571461382239104
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.02625218520718775,
+            "cost": 1.0,
+            "score": 0.02625218520718775
+          }
+        ],
+        "outcome": "tls_error",
+        "duration": 2.0,
+        "summary": "Certificate or TLS error: certificate is not yet valid",
+        "raw": {
+          "url": "https://www.wikipedia.org/",
+          "error": "certificate is not yet valid"
+        },
+        "error": null,
+        "shift": {
+          "hypothesis": "clock_skew",
+          "name": "System clock is wrong",
+          "before": 0.7747407190919441,
+          "after": 0.9917656271608396,
+          "kind": "raised"
+        },
+        "belief_after": [
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 0.9917656271608396
+          },
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.0022779916484593748
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.0016337403642406824
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 0.0015275689082091249
+          },
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.001391785005257203
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 0.00130005864528436
+          },
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 5.4602463101943115e-05
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 2.697621688965053e-05
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 1.5167350861650898e-05
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 6.012771234440183e-06
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 1.625073306605453e-07
+          },
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 1.0833822044036379e-07
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 1.0833822044036379e-07
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 9.028185036697011e-08
+          }
+        ]
+      }
+    ],
+    "belief": [
+      {
+        "id": "clock_skew",
+        "name": "System clock is wrong",
+        "p": 0.9917656271608396
+      },
+      {
+        "id": "congestion",
+        "name": "Heavy packet loss or delay",
+        "p": 0.0022779916484593748
+      },
+      {
+        "id": "wifi_weak",
+        "name": "Wi-Fi signal too weak or noisy",
+        "p": 0.0016337403642406824
+      },
+      {
+        "id": "captive_portal",
+        "name": "Network needs a sign-in page",
+        "p": 0.0015275689082091249
+      },
+      {
+        "id": "no_fault",
+        "name": "No network fault found",
+        "p": 0.001391785005257203
+      },
+      {
+        "id": "proxy_or_vpn",
+        "name": "Proxy or VPN setting is breaking traffic",
+        "p": 0.00130005864528436
+      },
+      {
+        "id": "upstream_down",
+        "name": "No internet beyond the router",
+        "p": 5.4602463101943115e-05
+      },
+      {
+        "id": "dns_failure",
+        "name": "DNS not working",
+        "p": 2.697621688965053e-05
+      },
+      {
+        "id": "dns_misconfigured",
+        "name": "Device uses a wrong or dead DNS server",
+        "p": 1.5167350861650898e-05
+      },
+      {
+        "id": "gateway_down",
+        "name": "Router or gateway unreachable",
+        "p": 6.012771234440183e-06
+      },
+      {
+        "id": "bad_static_config",
+        "name": "Wrong static IP settings",
+        "p": 1.625073306605453e-07
+      },
+      {
+        "id": "wifi_disconnected",
+        "name": "Not connected to any Wi-Fi network",
+        "p": 1.0833822044036379e-07
+      },
+      {
+        "id": "dhcp_failure",
+        "name": "No address from DHCP",
+        "p": 1.0833822044036379e-07
+      },
+      {
+        "id": "adapter_down",
+        "name": "Network adapter disabled or cable unplugged",
+        "p": 9.028185036697011e-08
+      }
+    ],
+    "verdict": {
+      "hypothesis": "clock_skew",
+      "name": "System clock is wrong",
+      "headline": "Your computer's clock is set to the wrong time, so secure websites refuse to connect.",
+      "explanation": "The system clock differs from real time by more than a few minutes. TLS certificates are only valid between two dates, so a wrong clock makes valid certificates look expired or not yet valid, and HTTPS connections fail with certificate errors even though the network works.",
+      "confidence": 0.9917656271608396,
+      "confident": true,
+      "stop_reason": "confident",
+      "message": "Your computer's clock is set to the wrong time, so secure websites refuse to connect. (confidence 99% after 4 tests.)",
+      "top": [
+        {
+          "id": "clock_skew",
+          "name": "System clock is wrong",
+          "p": 0.9917656271608396
+        },
+        {
+          "id": "congestion",
+          "name": "Heavy packet loss or delay",
+          "p": 0.0022779916484593748
+        },
+        {
+          "id": "wifi_weak",
+          "name": "Wi-Fi signal too weak or noisy",
+          "p": 0.0016337403642406824
+        }
+      ],
+      "evidence": [
+        {
+          "test_id": "clock_check",
+          "test_name": "Clock check",
+          "outcome": "skewed",
+          "summary": "System clock is 2190.4 days behind real time",
+          "ratio": 58.66666666666667,
+          "supports": true
+        },
+        {
+          "test_id": "https_check",
+          "test_name": "Secure connection (HTTPS)",
+          "outcome": "tls_error",
+          "summary": "Certificate or TLS error: certificate is not yet valid",
+          "ratio": 23.076923076923073,
+          "supports": true
+        },
+        {
+          "test_id": "captive_check",
+          "test_name": "Captive portal check",
+          "outcome": "clean",
+          "summary": "http://connectivitycheck.gstatic.com/generate_204 returned the expected response",
+          "ratio": 3.359809372517871,
+          "supports": true
+        },
+        {
+          "test_id": "ip_config",
+          "test_name": "IP address",
+          "outcome": "dhcp_ok",
+          "summary": "IP address: dhcp_ok",
+          "ratio": 1.2897099447513811,
+          "supports": true
+        }
+      ],
+      "fixes": [
+        "Open Settings > Time & language > Date & time.",
+        "Turn on 'Set time automatically' and 'Set time zone automatically', then click Sync now.",
+        "Restart the browser and try again."
+      ],
+      "technical": [
+        "`w32tm /query /status`; resync (admin): `w32tm /resync`."
+      ],
+      "owner_note": null,
+      "next_steps": [
+        "If the clock keeps resetting after a restart, the motherboard's clock battery (CMOS) is likely flat and needs replacing.",
+        "On a domain-joined PC, a wrong clock also breaks sign-in (Kerberos allows only 5 minutes of difference): escalate to IT."
+      ],
+      "human_checks": []
+    },
+    "platform": {
+      "os_family": "windows",
+      "backend": "demo",
+      "os": "Windows 10 Home 22H2",
+      "hostname": "[HOST]",
+      "adapter": "Ethernet"
+    }
+  }
+}

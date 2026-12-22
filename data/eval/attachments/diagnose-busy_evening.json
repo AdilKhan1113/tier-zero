@@ -1,0 +1,1027 @@
+{
+  "tool": "Diagnose 0.1.1",
+  "generated_at": "2026-12-22T12:47:05.340101Z",
+  "redacted": true,
+  "result": {
+    "started_at": "2026-12-22T12:47:05.338156Z",
+    "os_family": "linux",
+    "target": null,
+    "allow_slow": false,
+    "config": {
+      "threshold": 0.9,
+      "min_ig": 0.05,
+      "budget_s": 60.0,
+      "lambda": 1.0
+    },
+    "elapsed_s": 10.9,
+    "steps": [
+      {
+        "index": 1,
+        "test_id": "link_status",
+        "test_name": "Network link",
+        "reason": "Checking Network link next: it best separates “No internet beyond the router” from “Not connected to any Wi-Fi network”.",
+        "ig": 0.37306523442561357,
+        "score": 0.7461304688512271,
+        "cost": 0.5,
+        "separates": [
+          "upstream_down",
+          "wifi_disconnected"
+        ],
+        "ranking": [
+          {
+            "test_id": "link_status",
+            "name": "Network link",
+            "ig": 0.37306523442561357,
+            "cost": 0.5,
+            "score": 0.7461304688512271
+          },
+          {
+            "test_id": "ip_config",
+            "name": "IP address",
+            "ig": 0.5572120655308752,
+            "cost": 0.8,
+            "score": 0.696515081913594
+          },
+          {
+            "test_id": "clock_check",
+            "name": "Clock check",
+            "ig": 0.5857670927275636,
+            "cost": 1.0,
+            "score": 0.5857670927275636
+          },
+          {
+            "test_id": "subnet_sanity",
+            "name": "Subnet check",
+            "ig": 0.45701983485927755,
+            "cost": 0.8,
+            "score": 0.5712747935740969
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.535363761577119,
+            "cost": 1.0,
+            "score": 0.535363761577119
+          },
+          {
+            "test_id": "dns_system",
+            "name": "DNS lookup (system)",
+            "ig": 0.5282393144945443,
+            "cost": 1.0,
+            "score": 0.5282393144945443
+          }
+        ],
+        "outcome": "up",
+        "duration": 0.5,
+        "summary": "Network link: up",
+        "raw": {},
+        "error": null,
+        "shift": {
+          "hypothesis": "wifi_disconnected",
+          "name": "Not connected to any Wi-Fi network",
+          "before": 0.06521739130434781,
+          "after": 0.005486610058785108,
+          "kind": "ruled_out"
+        },
+        "belief_after": [
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 0.1504898758981058
+          },
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.12540822991508818
+          },
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.12279555845852386
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.11757021554539519
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 0.10111038536903987
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 0.07524493794905289
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 0.0744611365120836
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 0.06270411495754409
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 0.06270411495754409
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 0.05016329196603528
+          },
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 0.025081645983017636
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 0.024820378837361202
+          },
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 0.005486610058785108
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 0.001959503592423253
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "test_id": "clock_check",
+        "test_name": "Clock check",
+        "reason": "Checking Clock check next: it best separates “No internet beyond the router” from “No network fault found”.",
+        "ig": 0.5957883201211898,
+        "score": 0.5957883201211898,
+        "cost": 1.0,
+        "separates": [
+          "upstream_down",
+          "no_fault"
+        ],
+        "ranking": [
+          {
+            "test_id": "clock_check",
+            "name": "Clock check",
+            "ig": 0.5957883201211898,
+            "cost": 1.0,
+            "score": 0.5957883201211898
+          },
+          {
+            "test_id": "dns_system",
+            "name": "DNS lookup (system)",
+            "ig": 0.5297128150835677,
+            "cost": 1.0,
+            "score": 0.5297128150835677
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.5209336132143001,
+            "cost": 1.0,
+            "score": 0.5209336132143001
+          },
+          {
+            "test_id": "ip_config",
+            "name": "IP address",
+            "ig": 0.3912564090207291,
+            "cost": 0.8,
+            "score": 0.4890705112759114
+          },
+          {
+            "test_id": "captive_check",
+            "name": "Captive portal check",
+            "ig": 0.7137656232715921,
+            "cost": 1.5,
+            "score": 0.47584374884772807
+          },
+          {
+            "test_id": "subnet_sanity",
+            "name": "Subnet check",
+            "ig": 0.2952511932680859,
+            "cost": 0.8,
+            "score": 0.3690639915851074
+          }
+        ],
+        "outcome": "ok",
+        "duration": 1.0,
+        "summary": "Clock check: ok",
+        "raw": {},
+        "error": null,
+        "shift": {
+          "hypothesis": "no_fault",
+          "name": "No network fault found",
+          "before": 0.12540822991508818,
+          "after": 0.3199863835581464,
+          "kind": "raised"
+        },
+        "belief_after": [
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.3199863835581464
+          },
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.259988936640994
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.2106293349219182
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 0.11914386621845877
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 0.037445215097229895
+          },
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 0.01633973022424578
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 0.012254797668184323
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 0.008169865112122887
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 0.005489128122207565
+          },
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 0.004084932556061444
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 0.004042381175269134
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 0.0020211905876345664
+          },
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 0.00029785966554614726
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 0.00010637845198076678
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "test_id": "captive_check",
+        "test_name": "Captive portal check",
+        "reason": "Checking Captive portal check next: it best separates “No network fault found” from “Network needs a sign-in page”.",
+        "ig": 0.5750082406461114,
+        "score": 0.38333882709740763,
+        "cost": 1.5,
+        "separates": [
+          "no_fault",
+          "captive_portal"
+        ],
+        "ranking": [
+          {
+            "test_id": "captive_check",
+            "name": "Captive portal check",
+            "ig": 0.5750082406461114,
+            "cost": 1.5,
+            "score": 0.38333882709740763
+          },
+          {
+            "test_id": "wifi_signal",
+            "name": "Wi-Fi signal",
+            "ig": 0.3538528509094152,
+            "cost": 1.0,
+            "score": 0.3538528509094152
+          },
+          {
+            "test_id": "dns_system",
+            "name": "DNS lookup (system)",
+            "ig": 0.23950808142045021,
+            "cost": 1.0,
+            "score": 0.23950808142045021
+          },
+          {
+            "test_id": "https_check",
+            "name": "Secure connection (HTTPS)",
+            "ig": 0.41735081331951274,
+            "cost": 2.0,
+            "score": 0.20867540665975637
+          },
+          {
+            "test_id": "proxy_check",
+            "name": "Proxy and VPN settings",
+            "ig": 0.08680358914123909,
+            "cost": 0.5,
+            "score": 0.17360717828247818
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.15467792151206128,
+            "cost": 1.0,
+            "score": 0.15467792151206128
+          }
+        ],
+        "outcome": "clean",
+        "duration": 1.5,
+        "summary": "Captive portal check: clean",
+        "raw": {},
+        "error": null,
+        "shift": {
+          "hypothesis": "no_fault",
+          "name": "No network fault found",
+          "before": 0.3199863835581464,
+          "after": 0.4716268618078851,
+          "kind": "raised"
+        },
+        "belief_after": [
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.4716268618078851
+          },
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.30981870975145653
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.19155170895349116
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 0.010568370149158138
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 0.007472584953950196
+          },
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 0.006020768448611299
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 0.001152913107180887
+          },
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 0.0007686087381205918
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 0.0007686087381205918
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 9.507529963731269e-05
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 8.606816598746206e-05
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 6.338353309154183e-05
+          },
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 4.670365596218877e-06
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 1.6679877129353116e-06
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "test_id": "wifi_signal",
+        "test_name": "Wi-Fi signal",
+        "reason": "Checking Wi-Fi signal next: it best separates “No network fault found” from “Wi-Fi signal too weak or noisy”.",
+        "ig": 0.3403569380621638,
+        "score": 0.3403569380621638,
+        "cost": 1.0,
+        "separates": [
+          "no_fault",
+          "wifi_weak"
+        ],
+        "ranking": [
+          {
+            "test_id": "wifi_signal",
+            "name": "Wi-Fi signal",
+            "ig": 0.3403569380621638,
+            "cost": 1.0,
+            "score": 0.3403569380621638
+          },
+          {
+            "test_id": "dns_system",
+            "name": "DNS lookup (system)",
+            "ig": 0.16879267480229898,
+            "cost": 1.0,
+            "score": 0.16879267480229898
+          },
+          {
+            "test_id": "loss_latency",
+            "name": "Packet loss and delay",
+            "ig": 0.5728385292355367,
+            "cost": 5.0,
+            "score": 0.11456770584710733
+          },
+          {
+            "test_id": "https_check",
+            "name": "Secure connection (HTTPS)",
+            "ig": 0.16640281348579888,
+            "cost": 2.0,
+            "score": 0.08320140674289944
+          },
+          {
+            "test_id": "proxy_check",
+            "name": "Proxy and VPN settings",
+            "ig": 0.025618765128025744,
+            "cost": 0.5,
+            "score": 0.05123753025605149
+          },
+          {
+            "test_id": "ping_gateway",
+            "name": "Ping the router",
+            "ig": 0.06219308033902249,
+            "cost": 1.5,
+            "score": 0.04146205355934832
+          }
+        ],
+        "outcome": "not_wifi",
+        "duration": 1.0,
+        "summary": "Not using Wi-Fi (wired connection)",
+        "raw": {},
+        "error": null,
+        "shift": {
+          "hypothesis": "wifi_weak",
+          "name": "Wi-Fi signal too weak or noisy",
+          "before": 0.19155170895349116,
+          "after": 0.017660594922145292,
+          "kind": "lowered"
+        },
+        "belief_after": [
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.565276828287561
+          },
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.3856210278078708
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.017660594922145292
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 0.013641287112277741
+          },
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 0.007771399930630951
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 0.006200585051035337
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 0.00148814041224848
+          },
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 0.0009920936081656538
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 0.0009920936081656538
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 0.00016654845263569607
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 0.00010712617922994087
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 7.596946962330013e-05
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 5.22866794978178e-06
+          },
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 1.0764904602491908e-06
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "test_id": "dns_system",
+        "test_name": "DNS lookup (system)",
+        "reason": "Checking DNS lookup (system) next: it best separates “No network fault found” from “Heavy packet loss or delay”.",
+        "ig": 0.1581407107062225,
+        "score": 0.1581407107062225,
+        "cost": 1.0,
+        "separates": [
+          "no_fault",
+          "congestion"
+        ],
+        "ranking": [
+          {
+            "test_id": "dns_system",
+            "name": "DNS lookup (system)",
+            "ig": 0.1581407107062225,
+            "cost": 1.0,
+            "score": 0.1581407107062225
+          },
+          {
+            "test_id": "loss_latency",
+            "name": "Packet loss and delay",
+            "ig": 0.5925673595372,
+            "cost": 5.0,
+            "score": 0.11851347190744
+          },
+          {
+            "test_id": "https_check",
+            "name": "Secure connection (HTTPS)",
+            "ig": 0.15188580726849965,
+            "cost": 2.0,
+            "score": 0.07594290363424983
+          },
+          {
+            "test_id": "proxy_check",
+            "name": "Proxy and VPN settings",
+            "ig": 0.032848348039413056,
+            "cost": 0.5,
+            "score": 0.06569669607882611
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.020290403119425093,
+            "cost": 1.0,
+            "score": 0.020290403119425093
+          },
+          {
+            "test_id": "ping_public_ip",
+            "name": "Ping the internet",
+            "ig": 0.022728196933957445,
+            "cost": 2.0,
+            "score": 0.011364098466978723
+          }
+        ],
+        "outcome": "slow",
+        "duration": 1.9,
+        "summary": "www.wikipedia.org resolved slowly (1.9 s)",
+        "raw": {},
+        "error": null,
+        "shift": {
+          "hypothesis": "congestion",
+          "name": "Heavy packet loss or delay",
+          "before": 0.3856210278078708,
+          "after": 0.7995887711021986,
+          "kind": "raised"
+        },
+        "belief_after": [
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.7995887711021986
+          },
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.16279260230367484
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.025430143796240607
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 0.006285630025222508
+          },
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 0.002238065236253467
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 0.0021428284176894913
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 0.0006857050936606361
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 0.0005714209113838642
+          },
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 0.0002285683645535459
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 1.9185542132586944e-05
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 1.2340395798301086e-05
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 4.375649960063706e-06
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 3.0115809441733954e-07
+          },
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 6.20031370859229e-08
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "test_id": "loss_latency",
+        "test_name": "Packet loss and delay",
+        "reason": "Checking Packet loss and delay next: it best separates “Heavy packet loss or delay” from “No network fault found”.",
+        "ig": 0.3900204492461746,
+        "score": 0.07800408984923493,
+        "cost": 5.0,
+        "separates": [
+          "congestion",
+          "no_fault"
+        ],
+        "ranking": [
+          {
+            "test_id": "loss_latency",
+            "name": "Packet loss and delay",
+            "ig": 0.3900204492461746,
+            "cost": 5.0,
+            "score": 0.07800408984923493
+          },
+          {
+            "test_id": "proxy_check",
+            "name": "Proxy and VPN settings",
+            "ig": 0.015358531397680064,
+            "cost": 0.5,
+            "score": 0.03071706279536013
+          },
+          {
+            "test_id": "https_check",
+            "name": "Secure connection (HTTPS)",
+            "ig": 0.05947350760761161,
+            "cost": 2.0,
+            "score": 0.029736753803805804
+          },
+          {
+            "test_id": "dns_direct",
+            "name": "DNS lookup (public resolver)",
+            "ig": 0.009900207945570005,
+            "cost": 1.0,
+            "score": 0.009900207945570005
+          },
+          {
+            "test_id": "ping_gateway",
+            "name": "Ping the router",
+            "ig": 0.011248082593718567,
+            "cost": 1.5,
+            "score": 0.0074987217291457115
+          },
+          {
+            "test_id": "ping_public_ip",
+            "name": "Ping the internet",
+            "ig": 0.014068631144331434,
+            "cost": 2.0,
+            "score": 0.007034315572165717
+          }
+        ],
+        "outcome": "bad",
+        "duration": 5.0,
+        "summary": "15% loss, average 512 ms, jitter 140 ms",
+        "raw": {
+          "sent": 20,
+          "received": 17,
+          "loss_pct": 15.0,
+          "avg_ms": 512.0,
+          "jitter_ms": 140.0
+        },
+        "error": null,
+        "shift": {
+          "hypothesis": "congestion",
+          "name": "Heavy packet loss or delay",
+          "before": 0.7995887711021986,
+          "after": 0.9688722681071027,
+          "kind": "raised"
+        },
+        "belief_after": [
+          {
+            "id": "congestion",
+            "name": "Heavy packet loss or delay",
+            "p": 0.9688722681071027
+          },
+          {
+            "id": "wifi_weak",
+            "name": "Wi-Fi signal too weak or noisy",
+            "p": 0.02251795296742224
+          },
+          {
+            "id": "no_fault",
+            "name": "No network fault found",
+            "p": 0.007586844038092308
+          },
+          {
+            "id": "proxy_or_vpn",
+            "name": "Proxy or VPN setting is breaking traffic",
+            "p": 0.0005858754514355087
+          },
+          {
+            "id": "captive_portal",
+            "name": "Network needs a sign-in page",
+            "p": 0.00019973026753483254
+          },
+          {
+            "id": "clock_skew",
+            "name": "System clock is wrong",
+            "p": 0.00010430358415707911
+          },
+          {
+            "id": "dns_failure",
+            "name": "DNS not working",
+            "p": 4.7935264208359686e-05
+          },
+          {
+            "id": "upstream_down",
+            "name": "No internet beyond the router",
+            "p": 4.2609123740764303e-05
+          },
+          {
+            "id": "dns_misconfigured",
+            "name": "Device uses a wrong or dead DNS server",
+            "p": 3.994605350696654e-05
+          },
+          {
+            "id": "bad_static_config",
+            "name": "Wrong static IP settings",
+            "p": 1.3411946908495986e-06
+          },
+          {
+            "id": "gateway_down",
+            "name": "Router or gateway unreachable",
+            "p": 8.626742582140637e-07
+          },
+          {
+            "id": "dhcp_failure",
+            "name": "No address from DHCP",
+            "p": 3.058865084393833e-07
+          },
+          {
+            "id": "adapter_down",
+            "name": "Network adapter disabled or cable unplugged",
+            "p": 2.1052917584896787e-08
+          },
+          {
+            "id": "wifi_disconnected",
+            "name": "Not connected to any Wi-Fi network",
+            "p": 4.334424208655225e-09
+          }
+        ]
+      }
+    ],
+    "belief": [
+      {
+        "id": "congestion",
+        "name": "Heavy packet loss or delay",
+        "p": 0.9688722681071027
+      },
+      {
+        "id": "wifi_weak",
+        "name": "Wi-Fi signal too weak or noisy",
+        "p": 0.02251795296742224
+      },
+      {
+        "id": "no_fault",
+        "name": "No network fault found",
+        "p": 0.007586844038092308
+      },
+      {
+        "id": "proxy_or_vpn",
+        "name": "Proxy or VPN setting is breaking traffic",
+        "p": 0.0005858754514355087
+      },
+      {
+        "id": "captive_portal",
+        "name": "Network needs a sign-in page",
+        "p": 0.00019973026753483254
+      },
+      {
+        "id": "clock_skew",
+        "name": "System clock is wrong",
+        "p": 0.00010430358415707911
+      },
+      {
+        "id": "dns_failure",
+        "name": "DNS not working",
+        "p": 4.7935264208359686e-05
+      },
+      {
+        "id": "upstream_down",
+        "name": "No internet beyond the router",
+        "p": 4.2609123740764303e-05
+      },
+      {
+        "id": "dns_misconfigured",
+        "name": "Device uses a wrong or dead DNS server",
+        "p": 3.994605350696654e-05
+      },
+      {
+        "id": "bad_static_config",
+        "name": "Wrong static IP settings",
+        "p": 1.3411946908495986e-06
+      },
+      {
+        "id": "gateway_down",
+        "name": "Router or gateway unreachable",
+        "p": 8.626742582140637e-07
+      },
+      {
+        "id": "dhcp_failure",
+        "name": "No address from DHCP",
+        "p": 3.058865084393833e-07
+      },
+      {
+        "id": "adapter_down",
+        "name": "Network adapter disabled or cable unplugged",
+        "p": 2.1052917584896787e-08
+      },
+      {
+        "id": "wifi_disconnected",
+        "name": "Not connected to any Wi-Fi network",
+        "p": 4.334424208655225e-09
+      }
+    ],
+    "verdict": {
+      "hypothesis": "congestion",
+      "name": "Heavy packet loss or delay",
+      "headline": "Your connection works, but it is losing data or is very slow to respond, so things stall or time out.",
+      "explanation": "The path to the internet works but shows significant packet loss or high, unstable latency. Likely causes are a saturated link (large downloads, backups or streaming on the same connection), a faulty cable or port, or problems in the provider's network.",
+      "confidence": 0.9688722681071027,
+      "confident": true,
+      "stop_reason": "confident",
+      "message": "Your connection works, but it is losing data or is very slow to respond, so things stall or time out. (confidence 97% after 6 tests.)",
+      "top": [
+        {
+          "id": "congestion",
+          "name": "Heavy packet loss or delay",
+          "p": 0.9688722681071027
+        },
+        {
+          "id": "wifi_weak",
+          "name": "Wi-Fi signal too weak or noisy",
+          "p": 0.02251795296742224
+        },
+        {
+          "id": "no_fault",
+          "name": "No network fault found",
+          "p": 0.007586844038092308
+        }
+      ],
+      "evidence": [
+        {
+          "test_id": "loss_latency",
+          "test_name": "Packet loss and delay",
+          "outcome": "bad",
+          "summary": "15% loss, average 512 ms, jitter 140 ms",
+          "ratio": 6.519877675840979,
+          "supports": true
+        },
+        {
+          "test_id": "dns_system",
+          "test_name": "DNS lookup (system)",
+          "outcome": "slow",
+          "summary": "www.wikipedia.org resolved slowly (1.9 s)",
+          "ratio": 5.318918918918919,
+          "supports": true
+        },
+        {
+          "test_id": "captive_check",
+          "test_name": "Captive portal check",
+          "outcome": "clean",
+          "summary": "Captive portal check: clean",
+          "ratio": 3.202466598150051,
+          "supports": true
+        },
+        {
+          "test_id": "clock_check",
+          "test_name": "Clock check",
+          "outcome": "ok",
+          "summary": "Clock check: ok",
+          "ratio": 2.8579088471849863,
+          "supports": true
+        }
+      ],
+      "fixes": [
+        "Pause large downloads, backups and video streams on this and other devices.",
+        "Restart the router: unplug it for 30 seconds.",
+        "Use a network cable instead of Wi-Fi if you can.",
+        "If it continues, contact your internet provider with the loss and delay figures from this report."
+      ],
+      "technical": [
+        "`mtr -n -c 50 1.1.1.1` shows loss per hop."
+      ],
+      "owner_note": "Tell your provider the packet loss percentage and latency from this report, and whether it happens at particular times of day.",
+      "next_steps": [
+        "Test at a quiet time (early morning) to tell congestion from a line fault.",
+        "Ask the provider to check the line for errors if loss continues when nothing else is using the connection."
+      ],
+      "human_checks": []
+    },
+    "platform": {
+      "os_family": "linux",
+      "backend": "demo",
+      "os": "Fedora 41",
+      "hostname": "[HOST]",
+      "adapter": "enp4s0"
+    }
+  }
+}
