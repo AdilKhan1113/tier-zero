@@ -108,7 +108,7 @@ That is the free part, in about three minutes: search, the learning rule and the
 uv run tierzero eval --full
 ```
 
-On Claude Opus 5.6 I expect the full run to cost $20 to $30. Try `uv run tierzero eval --smoke` first, which sends only 15 tickets. The same runs can be started on GitHub under Actions, "Evaluation", with a repository secret named `ANTHROPIC_API_KEY`.
+On Claude Opus 5.6 I expect the full run to cost $20 to $30. Try `uv run tierzero eval --smoke` first, which sends only 15 tickets. With `--only hosted` or `--only local`, only that kind of model runs and the other results stay. A local model without a graphics card needs about four minutes per ticket, and `--sample` limits it to 30 of them. The hosted runs can also be started on GitHub under Actions, "Evaluation", with a repository secret named `ANTHROPIC_API_KEY`.
 
 ## Development
 

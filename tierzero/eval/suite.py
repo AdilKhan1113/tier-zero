@@ -10,7 +10,7 @@ from rich.console import Console
 from rich.progress import Progress
 
 from tierzero.config import ModelSettings, Settings
-from tierzero.eval.agent_metrics import AgentRun, smoke_cases
+from tierzero.eval.agent_metrics import AgentRun, sample_cases, smoke_cases
 from tierzero.eval.database import indexed_database
 from tierzero.eval.dataset import EvalCase, load_cases
 from tierzero.eval.judge import build_judge
@@ -27,6 +27,7 @@ __all__ = ["arms", "run_all", "smoke", "write_report"]
 HOSTED_WORKERS = 4
 RERANKER = "ms-marco-MiniLM-L-6-v2"  # measured in every run, even while the settings leave it off
 SMOKE_RIGHT = 10  # of 15
+SAMPLE = 30  # tickets, for a model that is too slow for all of them
 LOCAL_SECONDS = 1800.0  # per ticket. A slow processor shouldn't count as a wrong decision
 Only = Literal["rules", "hosted", "local"]
 PROVIDERS: dict[Only, str] = {"rules": "baseline", "hosted": "anthropic", "local": "ollama"}
@@ -101,8 +102,13 @@ def summary(run: AgentRun) -> str:
     )
 
 
-def run_all(settings: Settings, console: Console, *, full: bool, only: Only | None = None) -> None:
-    """`only` runs one kind of agent and leaves every other saved result as it is."""
+def run_all(
+    settings: Settings, console: Console, *, full: bool, only: Only | None = None, sample: bool = False
+) -> None:
+    """`only` runs one kind of agent and leaves every other saved result as it is.
+
+    `sample` uses 30 tickets instead of 120. It gets its own file and its own table, never a column next to full runs.
+    """
     results = settings.docs_dir / "results"
     with indexed_database(settings) as url:
         if only is None:
@@ -114,15 +120,17 @@ def run_all(settings: Settings, console: Console, *, full: bool, only: Only | No
         for why in missing:
             console.print(f"[yellow]Skipped. {why}[/yellow]")
         cases = load_cases(settings.data_dir)
+        if sample:
+            cases = sample_cases(cases, SAMPLE)
         for arm in found:
             try:
                 done = _with_progress(console, arm, url, cases)
             except EvaluationError as e:
                 console.print(f"[red]{arm.name}: {e}. Not saved.[/red]")
                 continue
-            save(done.run, results / f"agent-{arm.key}.json")
+            save(done.run, results / f"{'sample' if sample else 'agent'}-{arm.key}.json")
             console.print(summary(done.run))
-            if arm.verify and (sheet := write_worksheet(results, done.run, done.evidence)):
+            if arm.verify and not sample and (sheet := write_worksheet(results, done.run, done.evidence)):
                 console.print(f"Spot-check worksheet: {sheet}")
 
 

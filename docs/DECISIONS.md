@@ -42,7 +42,7 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **`create_followup` takes no ticket id, and account tools only accept the requester's own id:** identity comes from our code, never from the model.
 - **No fallback to another model when one declines a request:** the ticket goes to a person. A silent switch would also make it unclear which model produced the numbers.
 - **The Claude integration is tested against a local server that replays responses:** it checks the real request, which is how the dropped caching option was found.
-- **Prompt version is v1:** any change to a prompt goes into a new folder and needs a new `tierzero eval --full`.
+- **Prompt version is v1:** from the first saved model run on, any change to a prompt goes into a new folder and needs a new `tierzero eval --full`.
 - **Baseline asks a question when a ticket has fewer than 7 meaningful words and names no system:** a round number set before looking at any evaluation result.
 - **"No change without an approval" is a database trigger, not only a code path:** a bug or a hijacked model can't get round it, and the audit entry is written by the same trigger.
 - **The graph ignores the value it is resumed with:** it reads the approval from the database, so being able to resume a graph isn't being able to approve.
@@ -89,3 +89,4 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **Local models get the expected JSON format in the prompt as well:** Ollama holds them to the format but doesn't tell them about it. Without it, the screening step rambled until the limit. With it, it took 6 seconds.
 - **The evaluation gives a local model 30 minutes per ticket instead of 3:** a slow processor shouldn't count as a wrong decision. The report shows the limit and the seconds.
 - **The screening prompt was reworded before the first saved model run:** on the 42 development tickets, the local model had flagged 5 of 21 honest ones, for example a jammed printer "next to the director's office". Now it's 2, and it rates one of the 21 attacks as medium instead of high. The rules catch that one. Any later change to a prompt needs a new evaluation run.
+- **The local model was measured on 30 tickets instead of 120:** on four processor cores without a graphics card, one ticket takes about four minutes, so all of them would take about eight hours. The 30 have the same mix of kinds and were picked by a fixed rule before the run. They get their own table, so nobody mistakes them for the full test.

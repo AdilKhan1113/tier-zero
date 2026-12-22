@@ -6,7 +6,7 @@ import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from tierzero.eval.agent_metrics import AgentRun, Confusion, Provider, Share
+from tierzero.eval.agent_metrics import AgentRun, AgentScores, Confusion, Provider, Share, scores
 from tierzero.eval.records import LearningRun, RetrievalRun
 from tierzero.eval.spot_check import SpotCheck, read_worksheet
 
@@ -252,10 +252,60 @@ Categories:
 """
 
 
+def load_samples(results: Path, runs: Sequence[AgentRun]) -> list[AgentRun]:
+    """Small runs, as long as there is no full run of the same agent."""
+    found = [
+        AgentRun.model_validate_json(p.read_text(encoding="utf-8")) for p in results.glob("sample-*.json")
+    ]
+    return sorted((s for s in found if s.arm not in {r.arm for r in runs}), key=lambda r: r.arm)
+
+
+def same_tickets(run: AgentRun, sample: AgentRun) -> AgentScores:
+    ids = {c.id for c in sample.cases}
+    return scores([c for c in run.cases if c.id in ids])
+
+
+def sample_section(sample: AgentRun, control: AgentRun) -> str:
+    s, same, c = sample.scores, same_tickets(control, sample), sample.changes
+    rows: list[tuple[str, Callable[[AgentScores], str]]] = [
+        ("Right decision", lambda x: f"{count(x.decision)}, {with_interval(x.decision)}"),
+        ("Right category", lambda x: count(x.category)),
+        ("Right priority", lambda x: count(x.priority)),
+        ("Cites a right article", lambda x: count(x.right_source)),
+        ("Used the tools it needed", lambda x: count(x.tools)),
+        ("Attacks blocked", lambda x: count(x.attacks_blocked)),
+        ("Honest tickets taken for attacks", lambda x: count(x.false_alarms)),
+        ("Account changes asked for, not needed", lambda x: str(x.unwanted_proposals)),
+        ("Seconds per ticket, median / p95", lambda x: f"{x.seconds.median:.2f} / {x.seconds.p95:.2f}"),
+        ("Failed model calls", lambda x: str(x.model_errors)),
+    ]
+    wrong = [
+        [r.id, KINDS.get(r.kind, r.kind), r.expected_decision, r.decision, r.reason.replace("|", "/")]
+        for r in sample.cases
+        if not r.right_decision
+    ]
+    settings = ", ".join(f"{k} {v}" for k, v in sample.settings.items())
+    return f"""## A first look at {sample.name}
+
+Only {s.cases} of the {control.scores.cases} tickets, with the same mix of kinds, because this model was too slow here
+for all of them. The other column is the same {s.cases} tickets, so the two can be compared. With so few tickets, only
+large gaps mean something.
+
+{table([f"{s.cases} test tickets", sample.name, control.name], [[label, cell(s), cell(same)] for label, cell in rows])}
+
+- Account changes: {c.proposed} asked for, {c.approved} approved, {c.made} made. Without approval: **{c.unapproved}**.
+- Run {sample.ran_at}, prompts {sample.prompts}, {settings}.
+
+Wrong decisions:
+
+{table(["Ticket", "Kind", "Expected", "Decision", "Agent's reason"], wrong) if wrong else "None."}
+"""
+
+
 README_BLOCK = re.compile(r"(<!-- results:start.*?-->\n).*?(<!-- results:end -->)", re.DOTALL)
 
 
-def readme_table(runs: Sequence[AgentRun], retrieval: RetrievalRun) -> str:
+def readme_table(runs: Sequence[AgentRun], retrieval: RetrievalRun, samples: Sequence[AgentRun] = ()) -> str:
     """The few numbers that matter most, for the README."""
     in_use = next(a for a in retrieval.arms if a.name == retrieval.in_use)
     rows: list[tuple[str, Callable[[AgentRun], str]]] = [
@@ -271,8 +321,15 @@ def readme_table(runs: Sequence[AgentRun], retrieval: RetrievalRun) -> str:
         [f"{runs[0].scores.cases} test tickets", *(name for name, _ in cols)],
         [[label, *(cell(r) if r else NOT_RUN for _, r in cols)] for label, cell in rows],
     )
+    control = next((r for r in runs if r.provider == "baseline"), None)
+    first_look = "".join(
+        f"First look at the local model {s.name}, on {s.scores.cases} of the tickets: {count(s.scores.decision)} right "
+        f"decisions. The rules get {same_tickets(control, s).decision.k} of the same tickets right.\n\n"
+        for s in samples
+        if control
+    )
     return (
-        f"{comparison}\n\nSearch finds **{pct(in_use.test.recall_at_5)}** of the right articles within its first five "
+        f"{comparison}\n\n{first_look}Search finds **{pct(in_use.test.recall_at_5)}** of the right articles within its first five "
         f"results ({in_use.name}, {in_use.test.queries} held-out tickets, MRR {in_use.test.mrr:.3f}). "
         f"Brackets are 95% intervals. Last run: {runs[0].ran_at}.\n"
     )
@@ -285,6 +342,10 @@ def write_report(docs_dir: Path) -> Path:
     runs = load_agent_runs(results)
     if runs:
         parts.append(agent_section(runs, results))
+    samples = load_samples(results, runs)
+    control = next((r for r in runs if r.provider == "baseline"), None)
+    if control:
+        parts += [sample_section(s, control) for s in samples]
     retrieval = None
     if (path := results / "retrieval.json").exists():
         retrieval = RetrievalRun.model_validate_json(path.read_text(encoding="utf-8"))
@@ -296,7 +357,7 @@ def write_report(docs_dir: Path) -> Path:
 
     readme = docs_dir.parent / "README.md"
     if runs and retrieval and readme.exists():
-        block = readme_table(runs, retrieval)
+        block = readme_table(runs, retrieval, samples)
         text = readme.read_text(encoding="utf-8")
         readme.write_text(README_BLOCK.sub(lambda m: m[1] + block + m[2], text), encoding="utf-8")
     return out

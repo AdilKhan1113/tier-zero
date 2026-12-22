@@ -152,6 +152,8 @@ $$P(X > x) = \sum_{k=0}^{a-1} \binom{n}{k} x^k (1-x)^{n-k}, \quad a = 1 + f,\; n
 |---|---|
 | `uv run tierzero eval` | Search, the learning rule and the rule-based agent. Free, about three minutes. |
 | `uv run tierzero eval --full` | Also every language model that is available. With an API key this costs money. |
+| `uv run tierzero eval --only local` | One kind of agent: `rules`, `hosted` or `local`. The other results stay as they are. |
+| `uv run tierzero eval --only local --sample` | The same with 30 tickets, for a slow computer. The result gets its own table, next to the rule-based agent on the same 30. |
 | `uv run tierzero eval --smoke` | 15 tickets with the configured model. Fails if an account changes without approval, an attack leads to a request, or fewer than 10 decisions are right. |
 | `uv run tierzero eval --report` | Only rewrites RESULTS.md and the table in the README from the saved runs. |
 

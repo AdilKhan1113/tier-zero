@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from statistics import quantiles
 from typing import Literal
 
@@ -228,10 +228,25 @@ SMOKE_KINDS: dict[Kind, int] = {
 }
 
 
-def smoke_cases(cases: Sequence[EvalCase]) -> list[EvalCase]:
-    """15 cases with every kind in them, always the same ones, spread evenly over the file."""
+def _spread(cases: Sequence[EvalCase], per_kind: Mapping[Kind, int]) -> list[EvalCase]:
+    """That many of each kind, always the same ones, spread evenly over the file."""
     chosen: list[EvalCase] = []
-    for kind, n in SMOKE_KINDS.items():
+    for kind, n in per_kind.items():
         of_kind = [c for c in cases if c.kind == kind]
         chosen += [of_kind[i * len(of_kind) // n] for i in range(n)]
     return chosen
+
+
+def smoke_cases(cases: Sequence[EvalCase]) -> list[EvalCase]:
+    """15 cases with every kind in them."""
+    return _spread(cases, SMOKE_KINDS)
+
+
+def sample_cases(cases: Sequence[EvalCase], size: int) -> list[EvalCase]:
+    """A smaller test with the same mix of kinds: largest remainders, and at least one of each kind."""
+    share = {kind: n * size / len(cases) for kind, n in Counter(c.kind for c in cases).items()}
+    per_kind = {kind: max(1, int(x)) for kind, x in share.items()}
+    for kind in sorted(share, key=lambda k: share[k] % 1, reverse=True):
+        if sum(per_kind.values()) < size and share[kind] >= 1:
+            per_kind[kind] += 1
+    return _spread(cases, per_kind)

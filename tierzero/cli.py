@@ -165,6 +165,9 @@ def evaluate(
         Literal["rules", "hosted", "local"] | None,
         typer.Option(help="Run one kind of agent on the 120 tickets. The other results stay as they are."),
     ] = None,
+    sample: bool = typer.Option(
+        False, "--sample", help="With --only: 30 tickets with the same mix, for a slow model."
+    ),
     report: bool = typer.Option(
         False, "--report", help="Only redraw RESULTS.md, for example after the spot-check."
     ),
@@ -176,13 +179,15 @@ def evaluate(
     from tierzero.eval import suite
 
     settings = get_settings()
+    if sample and not only:
+        raise typer.BadParameter("--sample needs --only, because search and learning always use all the data")
     if smoke:
         problems = suite.smoke(settings, console)
         for problem in problems:
             console.print(f"[red]{problem}[/red]")
         raise typer.Exit(1 if problems else 0)
     if not report:
-        suite.run_all(settings, console, full=full, only=only)
+        suite.run_all(settings, console, full=full, only=only, sample=sample)
     console.print(f"Wrote {suite.write_report(settings.docs_dir)}")
 
 

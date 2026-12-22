@@ -412,3 +412,29 @@ def test_one_kind_of_agent_can_be_measured_alone(
     suite.run_all(own, Console(file=log, width=200), full=False, only="hosted")
     assert "ANTHROPIC_API_KEY isn't set" in log.getvalue()
     assert "Ollama" not in log.getvalue()
+
+
+def test_a_sample_has_the_same_mix_and_never_looks_like_a_full_run(
+    own: Settings, cases: list[EvalCase], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    chosen = suite.sample_cases(cases, 30)
+    assert len({c.id for c in chosen}) == 30
+    assert {c.kind for c in chosen} == {c.kind for c in cases}
+    assert Counter(c.kind for c in chosen)["ordinary"] in (11, 12)
+
+    own = own.model_copy(update={"docs_dir": own.docs_dir / "sample"})
+    results = own.docs_dir / "results"
+    quiet = Console(quiet=True)
+    monkeypatch.setattr(suite, "load_cases", lambda _: chosen)
+    suite.run_all(own, quiet, full=False, only="rules")
+    monkeypatch.setattr(suite, "load_cases", lambda _: cases)
+    suite.run_all(own, quiet, full=False, only="rules", sample=True)
+    assert sorted(p.name for p in results.iterdir()) == ["agent-baseline.json", "sample-baseline.json"]
+    assert "A first look" not in write_report(own.docs_dir).read_text(encoding="utf-8")  # the full run counts
+
+    slow = (results / "sample-baseline.json").read_text(encoding="utf-8")
+    slow = slow.replace('"arm": "baseline"', '"arm": "slow"').replace("Rules only, no LLM", "Slow model")
+    (results / "sample-baseline.json").write_text(slow, encoding="utf-8")
+    text = write_report(own.docs_dir).read_text(encoding="utf-8")
+    assert "## A first look at Slow model" in text
+    assert "| 30 test tickets | Slow model | Rules only, no LLM |" in text

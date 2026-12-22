@@ -66,4 +66,4 @@ It also works with **Diagnose**, my tool that finds network problems by running 
 
 **What would you do next?** Run it next to real first-line support for two weeks, without sending anything, and compare its decisions with theirs. That replaces my invented tickets with real ones.
 
-**What are you least sure about?** The numbers. One person wrote the articles, the tickets and the labels, so they are friendlier than reality.
+**What are you least sure about?** The numbers. The articles, the tickets and the labels were made together for this project, so they fit each other better than real ones would.
