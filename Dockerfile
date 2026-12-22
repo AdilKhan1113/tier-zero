@@ -20,6 +20,7 @@ COPY tierzero.toml ./
 RUN .venv/bin/python -c "from tierzero.config import get_settings as s; from tierzero.retrieval.embeddings import get_embedder; get_embedder(s().retrieval.embedding_model, s().cache_dir)"
 COPY data ./data
 COPY docs/results ./docs/results
+COPY docker/one-container.sh ./
 COPY --from=web /web/dist ./web/dist
 RUN useradd --system --no-create-home tierzero
 USER tierzero

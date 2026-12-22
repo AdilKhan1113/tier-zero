@@ -271,9 +271,9 @@ def readme_table(runs: Sequence[AgentRun], retrieval: RetrievalRun) -> str:
         [[label, *(cell(r) if r else NOT_RUN for _, r in cols)] for label, cell in rows],
     )
     return (
-        f"{comparison}\n\nThe right article is among the first five search results for "
-        f"**{pct(in_use.test.recall_at_5)}** of {in_use.test.queries} held-out tickets "
-        f"({in_use.name}, MRR {in_use.test.mrr:.3f}). Brackets are 95% intervals. Last run: {runs[0].ran_at}.\n"
+        f"{comparison}\n\nSearch finds **{pct(in_use.test.recall_at_5)}** of the right articles within its first five "
+        f"results ({in_use.name}, {in_use.test.queries} held-out tickets, MRR {in_use.test.mrr:.3f}). "
+        f"Brackets are 95% intervals. Last run: {runs[0].ran_at}.\n"
     )
 
 

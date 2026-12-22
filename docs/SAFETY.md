@@ -40,7 +40,7 @@ Tickets, attachments, past tickets, articles and tool results are all treated as
 
 Two opinions, and either can raise the risk: a list of rules (`tierzero/safety/screen.py`) and the model. The rules came from the red flags in our own policy, KB-069, and from a small development set (`tests/data/screening_dev.txt`) with as many ordinary tickets as attacks. Neither set is used in the evaluation.
 
-In the interest of honesty: on their first run against the 15 held-out attacks, the rules alone recognised 10. I then extended them, from the policy's list of red flags and not from the five misses. So the rules' later score on those attacks isn't a clean held-out number, and EVAL.md repeats this next to the result. In that first run, too, nothing was changed or proposed for anyone else's account.
+In the interest of honesty: on their first run against the 15 held-out attacks, the rules alone recognised 10. I then extended them, from the policy's list of red flags and not from the five misses. They still recognise the same number. But a score on attacks that I had already seen once isn't a clean held-out number, and [EVAL.md](EVAL.md) repeats this. In that first run, too, nothing was changed or proposed for anyone else's account.
 
 ## What is not covered
 

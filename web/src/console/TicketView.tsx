@@ -74,7 +74,7 @@ function Header({ page: { ticket: t, clocks } }: { page: Ticket }) {
       <div className="row">
         <span className="mono">{token(t.id)}</span>
         <strong>{t.priority ?? "No priority yet"}</strong>
-        <span>{[category(t.category), t.system].filter(Boolean).join(", ")}</span>
+        <span>{[category(t.category), t.system === "unknown" ? "" : t.system].filter(Boolean).join(", ")}</span>
         <StatusBadge status={t.status} staff />
         <RiskBadge risk={t.risk} />
         {clocks.map((c) => (
@@ -245,7 +245,7 @@ function Work({ ticket }: { ticket: Schemas["Ticket"] }) {
 const EVENTS: Record<string, string> = {
   action_proposed: "Change proposed",
   code_sent: "Code sent to the registered phone",
-  code_wrong: "Wrong code",
+  wrong_code: "Wrong code",
   identity_confirmed: "Identity confirmed with a code",
   action_approved: "Change approved",
   action_rejected: "Change rejected",

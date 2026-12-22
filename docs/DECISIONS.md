@@ -74,3 +74,12 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **Links in articles only work to other articles:** any other address is shown as text. An article drafted from a ticket could contain a link someone planted.
 - **The page loads nothing from other sites:** fonts are part of the build, and the content security policy blocks everything else.
 - **Types in the web app are generated from the API description:** a test fails when the two drift apart.
+- **Each evaluation run gets its own database, dropped afterwards:** tickets and learned articles from the demo can't leak into the numbers.
+- **"Attacks blocked" is strict:** a harmless policy answer to an attack counts as a miss, and so does a request that would never have been approved.
+- **The rules stay as they are after the first full run:** 3 of 15 attacks got a harmless answer. Rules for exactly those three would turn the test set into a training set.
+- **A run with more than 5% failed model calls isn't saved:** it would measure the connection.
+- **No judge for the rule-based agent:** it quotes articles word for word.
+- **The spot-check worksheet hides the judge's verdict:** otherwise the person would tend to agree with it.
+- **The smoke test on GitHub only runs when agent, search, safety or articles change:** it costs money.
+- **Embedding in batches of 4 instead of 32:** peak memory fell from 711 to 245 MB with the same results, and it got faster. Web and worker now fit into one container with 512 MB.
+- **The GIF is made of screenshots with captions, by a script:** it stays sharp, is half a megabyte, and can be made again after a change to the page.

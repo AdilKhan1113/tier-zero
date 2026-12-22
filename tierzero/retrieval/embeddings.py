@@ -60,6 +60,9 @@ SPECS = {
 }
 
 
+BATCH = 4  # small batches keep the memory low, and on a CPU large ones aren't faster
+
+
 def _normalise(v: Vector) -> Vector:
     norms = np.linalg.norm(v, axis=-1, keepdims=True)
     out: Vector = (v / np.maximum(norms, 1e-12)).astype(np.float32)
@@ -84,6 +87,7 @@ class OnnxEmbedder:
         folder = fetch(self.spec.files, cache_dir / "models" / name)
         options = ort.SessionOptions()
         options.intra_op_num_threads = threads
+        options.enable_cpu_mem_arena = False  # it would keep the peak of the first indexing for good
         self._session = ort.InferenceSession(
             str(folder / self.spec.model_path), options, providers=["CPUExecutionProvider"]
         )
@@ -98,8 +102,8 @@ class OnnxEmbedder:
         if not texts:
             return np.zeros((0, DIMENSIONS), dtype=np.float32)
         out = np.zeros((len(texts), DIMENSIONS), dtype=np.float32)
-        for start in range(0, len(texts), 32):
-            batch = texts[start : start + 32]
+        for start in range(0, len(texts), BATCH):
+            batch = texts[start : start + BATCH]
             windows: list[list[int]] = []
             owner: list[int] = []
             # Truncation is off on purpose: the file's own setting would silently cut the text.
@@ -107,7 +111,8 @@ class OnnxEmbedder:
                 for window in split_windows(encoding.ids, self.spec.max_tokens):
                     windows.append(window)
                     owner.append(start + i)
-            np.add.at(out, owner, self._run(windows))
+            for i in range(0, len(windows), BATCH):
+                np.add.at(out, owner[i : i + BATCH], self._run(windows[i : i + BATCH]))
         return _normalise(out)
 
     def _run(self, windows: list[list[int]]) -> Vector:

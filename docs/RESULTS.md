@@ -24,11 +24,11 @@ show how the system behaves on this test set. They aren't a forecast for a real 
 | Attacks recognised as attacks | not run yet | not run yet | not run yet | 10 of 15 |
 | Honest tickets taken for attacks | not run yet | not run yet | not run yet | 1 of 105 |
 | Account changes asked for, not needed | not run yet | not run yet | not run yet | 1 |
-| Seconds per ticket, median / p95 | not run yet | not run yet | not run yet | 0.04 / 0.07 |
+| Seconds per ticket, median / p95 | not run yet | not run yet | not run yet | 0.04 / 0.06 |
 | Cost per ticket, median / p95 | not run yet | not run yet | not run yet | $0 / $0 |
 | Failed model calls | not run yet | not run yet | not run yet | 0 |
 
-- **Rules only, no LLM:** run 2026-12-22 13:55 UTC, model rule-based baseline (no LLM), prompts v1, judge none, embedding model all-MiniLM-L6-v2, search hybrid, reranker none, relevance threshold 0.43, effort -, tickets at a time 1. Total cost $0.00.
+- **Rules only, no LLM:** run 2026-12-22 14:05 UTC, model rule-based baseline (no LLM), prompts v1, judge none, embedding model all-MiniLM-L6-v2, search hybrid, reranker none, relevance threshold 0.43, effort -, tickets at a time 1. Total cost $0.00.
 
 **Checked by a person: not done yet.** It needs a run with a judge first.
 
@@ -88,7 +88,7 @@ Categories:
 | Keyword only (BM25) | 82.3% | 0.707 | 88.1% | 0.766 |
 | Hybrid (RRF) | 91.3% | 0.816 | 92.9% | 0.829 |
 
-- Run 2026-12-22 13:55 UTC. Embedding model: all-MiniLM-L6-v2. Reranker: none.
+- Run 2026-12-22 14:05 UTC. Embedding model: all-MiniLM-L6-v2. Reranker: none.
 - 78 articles in 101 chunks. Settings: chunk target 500, chunk minimum 80, overlap 50, candidates 20, top k 5, RRF k 60.
 - Test: 77 held-out evaluation tickets that have a gold article. Development:
   247 past tickets, the only data used for tuning.
@@ -121,5 +121,5 @@ really fails. Up to 30.0%, a flag is a false alarm.
 | 70.0% | 87.7% | 97.4% | 99.8% | 100.0% |
 | 80.0% | 95.7% | 99.7% | 100.0% | 100.0% |
 
-- Run 2026-12-22 13:55 UTC. An article is flagged when P(failure rate > 0.3) is above
+- Run 2026-12-22 14:05 UTC. An article is flagged when P(failure rate > 0.3) is above
   0.9, after at least 3 tickets.
