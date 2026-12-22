@@ -66,6 +66,7 @@ class LimitSettings(BaseModel):
 class StalenessSettings(BaseModel):
     failure_rate_threshold: float = 0.3
     probability_threshold: float = 0.9
+    min_outcomes: int = 3
 
 
 class MailSettings(BaseModel):

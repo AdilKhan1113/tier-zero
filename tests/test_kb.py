@@ -120,6 +120,14 @@ def test_only_the_changed_article_is_embedded_again(rt: Runtime) -> None:
 
 def test_pruning_removes_deleted_files_but_keeps_learned_articles(rt: Runtime) -> None:
     learned = article("## Badge printing\n\nUse the new queue.", id="KB-901")
+    with rt.pool.connection() as conn:  # the approval that every learned article needs
+        conn.execute(
+            "INSERT INTO tickets (id, contact_email, channel, subject, body) VALUES (1, 'a', 'cli', 's', 'b')"
+        )
+        conn.execute(
+            "INSERT INTO kb_drafts (ticket_id, status, draft, final, model, article_id, decided_by, decided_at) "
+            "VALUES (1, 'approved', '{}', '{}', 'm', 'KB-901', 'QF0006', now())"
+        )
     index_articles(rt.pool, rt.embedder, rt.settings.chunking, [learned], source="learned", prune=False)
     articles = load_articles(rt.settings.data_dir / "kb")
     report = index_articles(rt.pool, rt.embedder, rt.settings.chunking, articles[1:])

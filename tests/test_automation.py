@@ -388,6 +388,7 @@ def test_the_daily_digest(rt: Runtime, tickets: TicketService, outbox: list[Any]
     assert "New tickets:              3" in text
     assert "Solved without a person:  1 (33% of those handled)" in text
     assert "network (3)" in text
+    assert "KB-031" in text  # flagged from the ticket history
 
 
 # ---- pause switches and the timer ----
@@ -416,7 +417,7 @@ def test_the_timer_runs_what_is_due_and_survives_errors(rt: Runtime, monkeypatch
     monkeypatch.setattr(mail.poplib, "POP3", refuse)
     w = worker(rt)
     results = w.tick(MONDAY)
-    assert set(results) == {"email_intake", "sla_timers", "followups", "daily_digest"}
+    assert set(results) == {"email_intake", "sla_timers", "followups", "daily_digest", "staleness"}
     assert results["email_intake"] == "Failed: ConnectionRefusedError"
     assert w.tick(MONDAY) == {}  # nothing is due again yet
     shown = {a.name: a.last_result for a in list_automations(rt.pool)}

@@ -50,6 +50,9 @@ class Ticket(BaseModel):
     resolved_at: datetime | None
     closed_at: datetime | None
     first_response_at: datetime | None
+    resolution: str | None
+    resolved_by: str | None
+    linked_article: str | None
 
 
 class Message(BaseModel):

@@ -42,5 +42,7 @@ max_tokens_per_ticket = 120000
 max_seconds_per_ticket = 180
 
 [staleness]
+# Flag an article when P(failure rate > failure_rate_threshold) > probability_threshold
 failure_rate_threshold = 0.3
 probability_threshold = 0.9
+min_outcomes = 3         # without this, one single failure would already give 0.91

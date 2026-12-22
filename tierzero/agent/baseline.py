@@ -89,6 +89,7 @@ SYSTEMS = {
     "RouteBoard": r"\brouteboard\b",
     "LedgerLine": r"\bledgerline\b",
 }
+SYMPTOMS = _rx(r"^(what you see|symptoms?)\b")
 STEP = re.compile(r"^\d+[.)]\s+(.*)$")
 BULLET = re.compile(r"^[-*]\s+(.*)$")
 LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
@@ -117,9 +118,16 @@ def meaningful_words(text: str) -> int:
 
 def chunk_blocks(text: str, ref: str, query: str, limit: int = 10) -> list[Block]:
     """Copy the section of this chunk that fits the ticket best, line by line."""
-    sections = [s for s in re.split(r"(?m)^#+ .*$", text) if s.strip()]
+    parts = re.split(r"(?m)^#+ (.*)$", text)
+    sections = [
+        (title, body) for title, body in zip(["", *parts[1::2]], parts[::2], strict=True) if body.strip()
+    ]
+    # "What you see" repeats the ticket's own words, but the employee needs the part that says what to do.
+    useful = [body for title, body in sections if not SYMPTOMS.search(title)] or [
+        body for _, body in sections
+    ]
     wanted = stems(query)
-    best = max(sections, key=lambda s: len(wanted & stems(s)) / (len(stems(s)) + 10) ** 0.5)
+    best = max(useful, key=lambda s: float(len(wanted & stems(s)) / (len(stems(s)) + 10) ** 0.5))
     blocks: list[Block] = []
     for paragraph in best.strip().split("\n"):
         line = LINK.sub(r"\1", paragraph.strip())

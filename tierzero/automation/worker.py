@@ -15,6 +15,8 @@ from tierzero.agent.service import AgentService
 from tierzero.automation import tasks
 from tierzero.automation.queue import Job, claim, fail, finish
 from tierzero.db import Pool, now, one
+from tierzero.learning.drafts import LearningService
+from tierzero.learning.staleness import refresh_health
 from tierzero.mockdir.directory import Person
 from tierzero.runtime import Runtime
 from tierzero.safety.audit import audit
@@ -56,17 +58,20 @@ class Worker:
         self.settings = rt.settings
         self.pool = rt.pool
         self.agent = agent or AgentService(rt)
+        self.learning = LearningService(rt)
         self.tasks: dict[str, Callable[[datetime], str]] = {
             "email_intake": lambda t: tasks.email_intake(self.pool, self.settings, t),
             "sla_timers": lambda t: tasks.sla_timers(self.pool, self.settings, t),
             "followups": lambda t: tasks.followups(self.pool, self.settings, t),
             "daily_digest": lambda t: tasks.daily_digest(self.pool, self.settings, t),
+            "staleness": lambda _: self._staleness(),
         }
         self.jobs: dict[str, Callable[[dict[str, Any]], None]] = {
             "run_agent": self._run_agent,
             "resume_agent": self._resume_agent,
             "send_email": self._send_email,
             "send_notice": self._send_notice,
+            "draft_article": self._draft_article,
         }
 
     # ---- timed automations ----
@@ -132,6 +137,14 @@ class Worker:
             ).fetchone()
         if status in CAN_RUN and not covered:
             self.agent.run(ticket_id)
+
+    def _staleness(self) -> str:
+        self.learning.index_approved()
+        new = refresh_health(self.pool, self.settings.staleness)
+        return f"newly flagged: {', '.join(new)}" if new else "no new flags"
+
+    def _draft_article(self, payload: dict[str, Any]) -> None:
+        self.learning.write_draft(payload["ticket_id"], self.agent.model)
 
     def _resume_agent(self, payload: dict[str, Any]) -> None:
         self.agent.resume(payload["ticket_id"])

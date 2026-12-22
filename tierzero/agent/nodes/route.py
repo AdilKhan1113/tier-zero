@@ -64,6 +64,11 @@ def decide(state: AgentState, min_relevance: float) -> Verdict:
         return Verdict("escalate", "No article is a close enough match", [])
     if not any(b.cites for b in blocks):
         return Verdict("escalate", "The drafted reply cites nothing", [])
+    flagged = {c["article_id"] for c in state.get("chunks", []) if c.get("flagged")}
+    relied_on = sorted(flagged & {ref.split(" ")[0] for b in blocks for ref in b.cites})
+    if relied_on:
+        # It has failed too often to be sent out again without a person looking at it.
+        return Verdict("escalate", f"{', '.join(relied_on)} is flagged because it keeps failing", [])
     return Verdict("resolve", "Answered from our articles", blocks)
 
 

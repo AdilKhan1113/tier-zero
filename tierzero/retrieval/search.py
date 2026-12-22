@@ -17,7 +17,7 @@ from tierzero.retrieval.reranker import Reranker
 Mode = Literal["vector", "keyword", "hybrid"]
 
 VISIBLE = """(%(audience)s = 'technician' OR a.audience = 'employee')
-    AND (%(category)s::text IS NULL OR a.category = %(category)s)"""
+    AND (%(category)s::text IS NULL OR a.category = %(category)s) AND a.retired_at IS NULL"""
 
 VECTOR_SQL = f"""
 SELECT c.id, 1 - (c.embedding <=> %(vector)s) AS score
@@ -54,8 +54,8 @@ LIMIT %(limit)s
 
 CHUNK_SQL = """
 SELECT c.id, c.article_id, c.section, a.title, c.heading_path, c.text, a.category, a.systems, a.audience,
-       a.last_reviewed, 1 - (c.embedding <=> %(vector)s) AS similarity
-FROM kb_chunks c JOIN kb_articles a ON a.id = c.article_id
+       a.last_reviewed, 1 - (c.embedding <=> %(vector)s) AS similarity, coalesce(h.flagged, false) AS flagged
+FROM kb_chunks c JOIN kb_articles a ON a.id = c.article_id LEFT JOIN article_health h ON h.article_id = a.id
 WHERE c.id = ANY(%(ids)s)
 """
 

@@ -13,10 +13,11 @@ from psycopg.types.json import Jsonb
 from tierzero.automation.queue import enqueue
 from tierzero.config import Settings
 from tierzero.db import Conn, Pool, one
+from tierzero.learning.staleness import record_outcome
 from tierzero.safety.actions import ActionService
 from tierzero.safety.audit import audit
 from tierzero.tickets import mail
-from tierzero.tickets.service import TicketService
+from tierzero.tickets.service import TicketService, used_articles
 from tierzero.tickets.sla import OPENS, WORKING_DAY, Clock, clocks, working_time
 from tierzero.tickets.store import Ticket, TicketStore, token
 
@@ -141,6 +142,8 @@ def followups(pool: Pool, settings: Settings, now: datetime) -> str:
             silent = working_time(since, now, zone)
             if ticket.status == "resolved":
                 if silent >= CLOSE_RESOLVED_AFTER:
+                    # Nobody came back, so the answer held.
+                    record_outcome(conn, token(ticket.id), used_articles(conn, ticket), helped=True)
                     _close(conn, store, ticket, "resolved", now)
                     closed += 1
             elif silent >= REMIND_AFTER and row["reminded_at"] is None:
@@ -247,16 +250,23 @@ def digest_content(conn: Conn, since: datetime, until: datetime) -> dict[str, An
         "AND created_at >= %(since)s AND created_at < %(until)s GROUP BY category ORDER BY n DESC, category LIMIT 3",
         period,
     ).fetchall()
+    flagged = conn.execute(
+        "SELECT a.id, a.title FROM article_health h JOIN kb_articles a ON a.id = h.article_id "
+        "WHERE h.flagged ORDER BY a.id"
+    ).fetchall()
     return {
         **totals,
         "missed_targets": missed,
         "top_categories": [[r["category"], r["n"]] for r in categories],
+        "flagged_articles": [[r["id"], r["title"]] for r in flagged],
+        "drafts_waiting": one(conn, "SELECT count(*) AS n FROM kb_drafts WHERE status = 'pending'")["n"],
     }
 
 
 def digest_text(c: dict[str, Any], since: datetime, settings: Settings) -> str:
     share = f" ({c['auto_resolved'] / c['handled']:.0%} of those handled)" if c["handled"] else ""
     top = ", ".join(f"{name} ({n})" for name, n in c["top_categories"]) or "none"
+    flagged = "".join(f"\n  {i} {title}" for i, title in c["flagged_articles"]) or " none"
     return (
         f"Since {since:%A %H:%M}:\n\n"
         f"New tickets:              {c['tickets']}\n"
@@ -265,6 +275,8 @@ def digest_text(c: dict[str, Any], since: datetime, settings: Settings) -> str:
         f"Passed to a person:       {c['escalated']}\n"
         f"Refused as suspicious:    {c['refused']}\n"
         f"Missed targets:           {c['missed_targets']}\n"
-        f"Top categories:           {top}\n\n"
+        f"Top categories:           {top}\n"
+        f"Article drafts waiting:   {c['drafts_waiting']}\n"
+        f"Articles that keep failing:{flagged}\n\n"
         f"{settings.portal_url}/console/metrics\n"
     )

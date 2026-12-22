@@ -119,12 +119,14 @@ def evaluate(
 ) -> None:
     """Run the evaluation and rewrite docs/RESULTS.md."""
     from tierzero.eval.report import write_report
+    from tierzero.eval.run_learning import run_learning
     from tierzero.eval.run_retrieval import run_retrieval
 
     settings = get_settings()
     rt = Runtime.open(settings)
     rt.index()
     run = run_retrieval(rt)
+    run_learning(settings)
     rt.close()
     for arm in run.arms:
         console.print(f"{arm.name}: recall@5 {arm.test.recall_at_5:.1%}, MRR {arm.test.mrr:.3f}")

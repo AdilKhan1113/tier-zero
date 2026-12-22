@@ -56,6 +56,7 @@ class RetrievedChunk(BaseModel):
     systems: list[str]
     audience: Audience
     last_reviewed: date
+    flagged: bool = False  # keeps failing, see learning/staleness.py
     score: float = 0.0
     similarity: float = 0.0
     vector_rank: int | None = None

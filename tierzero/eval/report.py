@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from tierzero.eval.records import RetrievalRun
+from tierzero.eval.records import LearningRun, RetrievalRun
 
 HEADER = """# Results
 
@@ -56,6 +56,30 @@ def retrieval_section(run: RetrievalRun) -> str:
 """
 
 
+def learning_section(run: LearningRun) -> str:
+    hits = [f for f in run.flagged if f.outdated]
+    wrong = [f for f in run.flagged if not f.outdated]
+    rows = [[f.article, "yes" if f.outdated else "no", str(f.after_uses), f.day] for f in run.flagged]
+    uses = list(run.rates[0].flagged)
+    chances = [[pct(r.true_rate), *(pct(r.flagged[n]) for n in uses)] for r in run.rates]
+    s = run.settings
+    return f"""## Articles that stopped working
+
+Replaying the {run.tickets} past tickets in order, the rule found {len(hits)} of the {len(run.outdated)} articles that
+are wrong on purpose, and flagged {len(wrong)} of the {run.articles_used - len(run.outdated)} others that were used.
+
+{table(["Flagged article", "Really outdated", "Tickets needed", "Date of the flag"], rows)}
+
+Two articles say little about error rates, so here is the exact chance that an article gets flagged, by how often it
+really fails. Up to {pct(float(s["failure_rate_threshold"]))}, a flag is a false alarm.
+
+{table(["True failure rate", *(f"within {n} tickets" for n in uses)], chances)}
+
+- Run {run.ran_at}. An article is flagged when P(failure rate > {s["failure_rate_threshold"]}) is above
+  {s["probability_threshold"]}, after at least {s["min_outcomes"]} tickets.
+"""
+
+
 def write_report(docs_dir: Path) -> Path:
     results = docs_dir / "results"
     parts = [HEADER]
@@ -64,6 +88,9 @@ def write_report(docs_dir: Path) -> Path:
         parts.append(
             retrieval_section(RetrievalRun.model_validate_json(retrieval.read_text(encoding="utf-8")))
         )
+    learning = results / "learning.json"
+    if learning.exists():
+        parts.append(learning_section(LearningRun.model_validate_json(learning.read_text(encoding="utf-8"))))
     out = docs_dir / "RESULTS.md"
     out.write_text("\n".join(parts), encoding="utf-8")
     return out

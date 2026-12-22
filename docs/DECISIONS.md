@@ -55,3 +55,10 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **A resolved ticket closes after five working days without a reply:** the brief only covers unanswered questions. "Thanks, it works" closes it at once.
 - **An employee who writes back instead of entering the code gets a person:** they may have lost the phone. The proposed change is cancelled.
 - **An expired code can be replaced twice, and wrong guesses keep counting:** three wrong codes end it, no matter how many codes were sent.
+- **An article needs at least 3 results before it can be flagged:** with a flat prior, one single failure already gives P(failure rate > 0.3) = 0.91, which is over the limit. The brief's rule on its own would flag every article whose first ticket goes badly.
+- **A flagged article isn't sent out again until a person has looked at it:** the ticket goes to a technician instead. A flag that nobody has to act on would change nothing for the employee.
+- **Silence counts as success after five working days:** people whose problem is solved rarely write back. Counting only replies would make every article look worse than it is.
+- **A reviewer can retire an article or confirm it:** confirming starts the count again. Retired articles stay in the database, but the search no longer finds them.
+- **Learned articles get ids from KB-901 and live only in the database:** the 78 files stay the source for the rest. A trigger refuses a learned article without an approved draft.
+- **A draft can't be approved while it contains a TODO:** the agent writes TODO where the ticket doesn't say something, instead of guessing.
+- **A draft is checked for hidden instructions:** a ticket could try to plant an order in an article that the agent reads later. The reviewer sees a warning.

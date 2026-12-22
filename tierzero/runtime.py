@@ -10,6 +10,7 @@ from tierzero.config import Settings
 from tierzero.db import Pool, ensure_database, migrate, open_pool
 from tierzero.kb.indexer import IndexReport, index_articles, index_history
 from tierzero.kb.loader import load_articles
+from tierzero.learning.staleness import refresh_health
 from tierzero.mockdir.directory import seed_directory
 from tierzero.retrieval.embeddings import Embedder, get_embedder
 from tierzero.retrieval.reranker import get_reranker
@@ -41,6 +42,7 @@ class Runtime:
         report = index_articles(self.pool, self.embedder, self.settings.chunking, load_articles(data / "kb"))
         history = index_history(self.pool, self.embedder, data / "tickets" / "history.jsonl")
         report.tickets, report.tickets_embedded = history.tickets, history.tickets_embedded
+        refresh_health(self.pool, self.settings.staleness)
         return report
 
     def close(self) -> None:

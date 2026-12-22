@@ -17,6 +17,7 @@ OWNER = {
     "run_agent": "agent",
     "resume_agent": "agent",
     "send_email": "email_replies",
+    "draft_article": "learning",
 }
 
 

@@ -36,6 +36,28 @@ class RetrievalRun(BaseModel):
     threshold: ThresholdPoint
 
 
+class Flagged(BaseModel):
+    article: str
+    outdated: bool
+    after_uses: int
+    day: str
+
+
+class FlagRate(BaseModel):
+    true_rate: float
+    flagged: dict[int, float]  # after this many uses -> chance of having been flagged
+
+
+class LearningRun(BaseModel):
+    ran_at: str = Field(default_factory=now)
+    settings: dict[str, float | int]
+    tickets: int
+    articles_used: int
+    outdated: list[str]
+    flagged: list[Flagged]
+    rates: list[FlagRate]
+
+
 def save(record: BaseModel, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(record.model_dump_json(indent=2) + "\n", encoding="utf-8")
