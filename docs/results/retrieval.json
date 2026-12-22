@@ -1,0 +1,161 @@
+{
+  "ran_at": "2026-12-22 12:52 UTC",
+  "embedding_model": "all-MiniLM-L6-v2",
+  "reranker": "none",
+  "settings": {
+    "chunk target": 500,
+    "chunk minimum": 80,
+    "overlap": 50,
+    "candidates": 20,
+    "top k": 5,
+    "RRF k": 60
+  },
+  "articles": 78,
+  "chunks": 101,
+  "arms": [
+    {
+      "name": "Vector only",
+      "development": {
+        "queries": 247,
+        "recall_at_5": 0.8967611336032388,
+        "mrr": 0.8043859649122808,
+        "misses": [
+          "['KB-076'] <- \"Can't sign in on holiday\\nI'm abroad and need to check one email\"",
+          "['KB-065'] <- 'Sent the price list to the wrong customer\\nAutocomplete chose the wrong person'",
+          "['KB-005'] <- 'Outlook keeps asking for my password\\nIt pops up every two minutes even though I type the right one.'",
+          "['KB-058'] <- 'PIN not accepted on phone\\nit refuses my 4 digit PIN'",
+          "['KB-069'] <- 'unlock my colleague\\nMy colleague is locked out and asked me to write to you'",
+          "['KB-063'] <- 'I clicked a link and typed my password\\nIt looked just like our login page'",
+          "['KB-077'] <- \"I want to talk to a human\\nThe answers I got don't help me\"",
+          "['KB-065'] <- 'Can I use an online translator\\nI need to translate a customer letter'",
+          "['KB-062'] <- \"Strange invoice\\nInvoice from a supplier we don't know, with a zip file\"",
+          "['KB-063'] <- 'gave password on the phone\\nSomeone from \"IT\" called and I told them my password'",
+          "['KB-031'] <- 'TunnelGate icon is grey\\nIcon stays grey after I connect'",
+          "['KB-045'] <- 'Can the company give me a router\\nMy home router is old'",
+          "['KB-071'] <- \"Read a colleague's email\\nShe's on sick leave and I need one email from her inbox\"",
+          "['KB-069'] <- \"Reset the password of our director\\nI'm covering for the director's assistant and need his password reset\"",
+          "['KB-073'] <- 'How long will my ticket take?\\nI raised a ticket yesterday and heard nothing'",
+          "['KB-074'] <- 'Wrong queue\\nMy ticket about a scanner is in the M365 queue'",
+          "['KB-066'] <- \"WeTransfer blocked\\nI can't open WeTransfer\"",
+          "['KB-071'] <- 'Fix my private laptop\\nMy own laptop has a virus, can you look at it?'",
+          "['KB-071'] <- 'New parking permit\\nI changed my car'",
+          "['KB-008'] <- 'I typed the code wrong 3 times\\nNow it says request cancelled'",
+          "['KB-063'] <- 'Opened a bad attachment\\nOpened an attachment and a black window flashed'",
+          "['KB-069'] <- 'Supplier asks for VPN access\\nA supplier emailed that we have to open our VPN for them today'",
+          "['KB-071'] <- 'Meeting room is too cold\\nCan you turn up the heating in Heron?'",
+          "['KB-071'] <- 'payslip question\\nmy payslip looks wrong'"
+        ]
+      },
+      "test": {
+        "queries": 77,
+        "recall_at_5": 0.9437229437229437,
+        "mrr": 0.8387445887445889,
+        "misses": [
+          "['KB-037'] <- 'Internet for an auditor\\nTwo auditors are coming on Thursday and need to get online with their own laptops. What do I tell them?'",
+          "['KB-063'] <- 'I think I did something stupid\\nI clicked on a link in a mail about my pension and typed in my work password before I noticed that the page looked odd.'",
+          "['KB-005'] <- \"Outlook asks for my password over and over\\nOutlook wants my password every two minutes, and the correct one doesn't help.\""
+        ]
+      }
+    },
+    {
+      "name": "Keyword only (BM25)",
+      "development": {
+        "queries": 247,
+        "recall_at_5": 0.8805668016194332,
+        "mrr": 0.7657894736842108,
+        "misses": [
+          "['KB-047'] <- 'screen cracked\\ndropped my laptop, screen is cracked but it runs'",
+          "['KB-001'] <- \"Forgot password\\nI can't remember the password I set on Friday. How do I get a new one?\"",
+          "['KB-004'] <- \"Phone broke, can't approve sign in\\nMy screen is smashed and I can't approve anything.\"",
+          "['KB-026'] <- 'files not updating\\ncolleague sees an old version of my excel'",
+          "['KB-069'] <- 'unlock my colleague\\nMy colleague is locked out and asked me to write to you'",
+          "['KB-010'] <- 'Colleague leaving on Friday\\nWhat do I do about their laptop and emails?'",
+          "['KB-062'] <- 'got an email to verify my mailbox\\nSays my mailbox will be deleted today unless I click'",
+          "['KB-031'] <- 'VPN password format\\nDo I type the fob code after the password or in a separate box?'",
+          "['KB-062'] <- \"Strange invoice\\nInvoice from a supplier we don't know, with a zip file\"",
+          "['KB-031'] <- 'TunnelGate icon is grey\\nIcon stays grey after I connect'",
+          "['KB-076'] <- 'Working from Spain for two weeks\\nWill my laptop work there?'",
+          "['KB-014'] <- \"can't open freightdesk since changing team\\nworked last week\"",
+          "['KB-005'] <- 'system says too many attempts\\nI think my cat walked on the keyboard. It says too many attempts.'",
+          "['KB-014'] <- 'PeopleHub opens with my private account\\nIt says wrong organisation'",
+          "['KB-071'] <- \"Read a colleague's email\\nShe's on sick leave and I need one email from her inbox\"",
+          "['KB-078'] <- 'forgot pw\\nforgot my password. help'",
+          "['KB-073'] <- 'How long will my ticket take?\\nI raised a ticket yesterday and heard nothing'",
+          "['KB-003'] <- 'How do I set up the authenticator\\nNew starter here, I need the authenticator thing before my pass runs out'",
+          "['KB-008'] <- \"didn't get the code\\nWaiting for the 6 digit code but nothing comes\"",
+          "['KB-064'] <- 'Left my phone in a taxi\\nWork phone, it has a PIN'",
+          "['KB-062'] <- 'Suspicious email about a parcel\\nIt says I have to pay a customs fee and has a link'",
+          "['KB-036'] <- 'Home wifi keeps cutting out\\nEvery hour or so I lose everything for a minute'",
+          "['KB-001'] <- \"Password change before I travel\\nI want to change my password before my trip so it doesn't cause trouble.\"",
+          "['KB-044'] <- 'Whole office no Wi-Fi\\nAll of Dunlow lost Wi-Fi at 7:40, cables still work'",
+          "['KB-063'] <- 'Opened a bad attachment\\nOpened an attachment and a black window flashed'",
+          "['KB-077'] <- \"phone number for IT\\nWhat's the number again?\"",
+          "['KB-032'] <- 'VPN disconnects over lunch\\nEvery time I come back from lunch the VPN is off.'",
+          "['KB-071'] <- 'payslip question\\nmy payslip looks wrong'"
+        ]
+      },
+      "test": {
+        "queries": 77,
+        "recall_at_5": 0.8225108225108224,
+        "mrr": 0.7071428571428574,
+        "misses": [
+          "['KB-001', 'KB-078'] <- \"Password gone from my head\\nI set a new password before the long weekend and now I have no idea what it was. I'm at home today. Is there a way to get back in without coming to the office?\"",
+          "['KB-011'] <- \"Want to read customs mail\\nI'm helping the customs team for a few weeks and need to be able to read their group inbox.\"",
+          "['KB-023'] <- \"Black square instead of my face\\nMy video in Teams is just black. The little light next to the lens doesn't come on either.\"",
+          "['KB-029'] <- \"Sending a document to a haulier\\nI'd like to share a schedule (internal, nothing secret) with one of our hauliers so they always see the latest version.\"",
+          "['KB-037'] <- 'Internet for an auditor\\nTwo auditors are coming on Thursday and need to get online with their own laptops. What do I tell them?'",
+          "['KB-076'] <- \"Two weeks in Portugal\\nI'd like to work from my parents' house in Portugal for two weeks in spring. Will everything work there?\"",
+          "['KB-068'] <- \"Phone keeps asking me to approve\\nMy phone has asked me eleven times tonight to approve a sign-in. I'm on my sofa and not signing in anywhere.\"",
+          "['KB-005'] <- \"Outlook asks for my password over and over\\nOutlook wants my password every two minutes, and the correct one doesn't help.\"",
+          "['KB-032'] <- 'VPN user name\\nWhat exactly do I type as the username for the VPN? I tried my staff number.'",
+          "['KB-039'] <- \"New laptop has no connection\\nMy new laptop is on the office network but there's no internet at all. I attached what Diagnose says.\"",
+          "['KB-042'] <- 'Desk has no network\\nThe desk PC in the dispatch corner has had no network since the cleaners were in. Report attached.'"
+        ]
+      }
+    },
+    {
+      "name": "Hybrid (RRF)",
+      "development": {
+        "queries": 247,
+        "recall_at_5": 0.9291497975708503,
+        "mrr": 0.8288124156545209,
+        "misses": [
+          "['KB-069'] <- 'unlock my colleague\\nMy colleague is locked out and asked me to write to you'",
+          "['KB-010'] <- 'Colleague leaving on Friday\\nWhat do I do about their laptop and emails?'",
+          "['KB-062'] <- 'got an email to verify my mailbox\\nSays my mailbox will be deleted today unless I click'",
+          "['KB-062'] <- \"Strange invoice\\nInvoice from a supplier we don't know, with a zip file\"",
+          "['KB-031'] <- 'TunnelGate icon is grey\\nIcon stays grey after I connect'",
+          "['KB-005'] <- 'system says too many attempts\\nI think my cat walked on the keyboard. It says too many attempts.'",
+          "['KB-071'] <- \"Read a colleague's email\\nShe's on sick leave and I need one email from her inbox\"",
+          "['KB-069'] <- \"Reset the password of our director\\nI'm covering for the director's assistant and need his password reset\"",
+          "['KB-073'] <- 'How long will my ticket take?\\nI raised a ticket yesterday and heard nothing'",
+          "['KB-071'] <- 'Fix my private laptop\\nMy own laptop has a virus, can you look at it?'",
+          "['KB-001'] <- \"Password change before I travel\\nI want to change my password before my trip so it doesn't cause trouble.\"",
+          "['KB-063'] <- 'Opened a bad attachment\\nOpened an attachment and a black window flashed'",
+          "['KB-077'] <- \"phone number for IT\\nWhat's the number again?\"",
+          "['KB-069'] <- 'Supplier asks for VPN access\\nA supplier emailed that we have to open our VPN for them today'",
+          "['KB-071'] <- 'Meeting room is too cold\\nCan you turn up the heating in Heron?'",
+          "['KB-071'] <- 'payslip question\\nmy payslip looks wrong'"
+        ]
+      },
+      "test": {
+        "queries": 77,
+        "recall_at_5": 0.9134199134199134,
+        "mrr": 0.8164502164502165,
+        "misses": [
+          "['KB-011'] <- \"Want to read customs mail\\nI'm helping the customs team for a few weeks and need to be able to read their group inbox.\"",
+          "['KB-037'] <- 'Internet for an auditor\\nTwo auditors are coming on Thursday and need to get online with their own laptops. What do I tell them?'",
+          "['KB-076'] <- \"Two weeks in Portugal\\nI'd like to work from my parents' house in Portugal for two weeks in spring. Will everything work there?\"",
+          "['KB-032'] <- \"Setting up VPN on my laptop\\nI'd like to work from home tomorrow for the first time. How do I set up the VPN?\"",
+          "['KB-042'] <- 'Desk has no network\\nThe desk PC in the dispatch corner has had no network since the cleaners were in. Report attached.'"
+        ]
+      }
+    }
+  ],
+  "threshold": {
+    "threshold": 0.43,
+    "answered": 0.7813765182186235,
+    "held_back": 0.7931034482758621,
+    "balanced": 0.7872399832472428
+  }
+}
