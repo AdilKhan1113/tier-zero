@@ -3,7 +3,7 @@
 name: tierzero
 
 x-app: &app
-  build: .
+  build: { context: ., target: app }
   image: tierzero
   environment: &env
     TIERZERO_DATABASE_URL: postgresql://tierzero:tierzero@postgres:5432/tierzero

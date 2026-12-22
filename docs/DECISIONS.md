@@ -98,3 +98,12 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **The allowance counts the last 24 hours instead of calendar days:** providers reset their limits at different times, and this stays below a daily limit with any of them.
 - **No limit per visitor:** the demo has no real sign-in, and storing IP addresses only for this isn't worth it.
 - **The evaluation always switches this mode off:** otherwise answers by the rules would count as the model's.
+
+## Online demo
+
+- **Render instead of Hugging Face Spaces:** Hugging Face now asks for a paid plan to create a [Docker Space](https://huggingface.co/docs/hub/spaces-overview). Render's free servers are tiny, but one account and one click are enough.
+- **Postgres inside the container:** a free database would be a second account and a second thing that can break. The data of a demo doesn't have to survive, so a fresh start after every pause is a feature.
+- **Rules only online, even if a key is set:** the daily allowance is counted in the database, and this database is thrown away. Anyone could start over to get a new allowance.
+- **Starting over makes a new copy of the database** instead of emptying tables. The triggers forbid changing the audit log and emptying the directory, and an exception for the demo would weaken them everywhere.
+- **The search index is built with the image, and Python's bytecode too.** On a tenth of a processor, that cut the start from 55 to 41 seconds. Adding the demo tickets after the page has opened cut it to about 20. The threads of ONNX Runtime also kept the processor busy while they were waiting. Without that, the demo tickets need half the time.
+- **Base image `pgvector/pgvector:pg17-trixie` with Python copied into it:** both images use the same Debian release, and nothing has to be downloaded from Debian during the build.

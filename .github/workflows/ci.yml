@@ -63,3 +63,20 @@ jobs:
         with:
           name: playwright
           path: web/test-results
+
+  # The image for a demo on the internet, with the limits of a free host. See docs/DEPLOYMENT.md.
+  online:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t tierzero-online .
+      - run: docker run --detach --name demo --memory 512m --memory-swap 512m --cpus 0.1 -p 8000:8000 tierzero-online
+      - name: The page opens within a minute
+        run: timeout 60 sh -c 'until curl -sf localhost:8000/api/health; do sleep 1; done'
+      - name: A visitor can start over
+        run: |
+          curl -sf --json '{}' localhost:8000/api/demo/start-over
+          curl -sf localhost:8000/api/demo/people | grep -q "Mira Quillmere"
+          test "$(docker inspect demo --format '{{.State.OOMKilled}}')" = false
+      - if: always()
+        run: docker stats --no-stream demo; docker logs demo

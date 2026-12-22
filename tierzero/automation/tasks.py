@@ -46,6 +46,8 @@ def notify(conn: Conn, key: str, employee_id: str, subject: str, body: str) -> N
 
 
 def email_intake(pool: Pool, settings: Settings, now: datetime) -> str:
+    if not settings.mail.enabled:
+        return "Email is switched off here"
     tickets = TicketService(pool)
     handled = 0
     for uid, raw in mail.fetch_new(pool, settings.mail):

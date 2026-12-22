@@ -10,8 +10,10 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from tierzero.api import console, portal
+from tierzero.api.auth import runtime
 from tierzero.config import get_settings
 from tierzero.learning.drafts import DraftError
+from tierzero.online import Online
 from tierzero.runtime import Runtime
 from tierzero.safety.actions import ActionError
 from tierzero.tickets.service import TicketError
@@ -22,13 +24,22 @@ CSP = (
     "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 )
 
+NO_CHANGE = ("/api/login", "/api/logout", "/api/demo/start-over")
 
-def create_app(rt: Runtime | None = None) -> FastAPI:
+
+def create_app(rt: Runtime | None = None, online: Online | None = None) -> FastAPI:
     """Tests pass their own runtime. Otherwise one is opened at start and closed at the end."""
+    settings = online.settings if online else rt.settings if rt else get_settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        app.state.rt = rt or Runtime.open(get_settings())
+        app.state.online = online
+        if online:
+            online.start()
+            yield
+            online.close()
+            return
+        app.state.rt = rt or Runtime.open(settings)
         yield
         if rt is None:
             app.state.rt.close()
@@ -46,6 +57,9 @@ def create_app(rt: Runtime | None = None) -> FastAPI:
     @app.middleware("http")
     async def headers(request: Request, call_next):  # type: ignore[no-untyped-def]
         response = await call_next(request)
+        changed = request.method == "POST" and request.url.path not in NO_CHANGE
+        if online and changed and response.status_code < 400:
+            online.touch()
         if request.url.path != "/api/docs":
             response.headers["Content-Security-Policy"] = CSP
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -54,11 +68,11 @@ def create_app(rt: Runtime | None = None) -> FastAPI:
 
     @app.get("/api/health")
     def health(request: Request) -> dict[str, str]:
-        with request.app.state.rt.pool.connection() as conn:
+        with runtime(request).pool.connection() as conn:
             conn.execute("SELECT 1")
         return {"status": "ok"}
 
-    dist = (rt.settings if rt else get_settings()).web_dist
+    dist = settings.web_dist
     if (dist / "index.html").exists():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 

@@ -1,0 +1,8 @@
+# A free online demo on Render. How to use it: docs/DEPLOYMENT.md
+services:
+  - type: web
+    name: tier-zero
+    runtime: docker # builds the last stage of the Dockerfile: the web pages, the worker and Postgres in one
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: false # a demo shouldn't change by itself just before somebody looks at it

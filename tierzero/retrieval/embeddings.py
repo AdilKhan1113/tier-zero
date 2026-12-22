@@ -87,6 +87,8 @@ class OnnxEmbedder:
         folder = fetch(self.spec.files, cache_dir / "models" / name)
         options = ort.SessionOptions()
         options.intra_op_num_threads = threads
+        # By default the threads keep the processor busy while they wait for the next text.
+        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
         options.enable_cpu_mem_arena = False  # it would keep the peak of the first indexing for good
         self._session = ort.InferenceSession(
             str(folder / self.spec.model_path), options, providers=["CPUExecutionProvider"]

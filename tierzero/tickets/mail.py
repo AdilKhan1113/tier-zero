@@ -151,6 +151,8 @@ def outgoing(
 
 def send(pool: Pool, cfg: MailSettings, message: EmailMessage, ticket_id: int | None) -> bool:
     """Send once. The row is written first and only kept if sending works, so a retry doesn't send again."""
+    if not cfg.enabled:
+        return False
     to, message_id = str(message["To"]), str(message["Message-ID"])
     if not to.endswith(".example"):
         raise ValueError("mail is only sent to .example addresses, which don't exist on the internet")

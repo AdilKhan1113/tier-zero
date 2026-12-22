@@ -285,6 +285,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/demo/online": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Online Demo
+         * @description Nothing on your own machine. Online, all visitors share one demo.
+         */
+        get: operations["online_demo_api_demo_online_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/demo/people": {
         parameters: {
             query?: never;
@@ -316,6 +336,23 @@ export interface paths {
         get: operations["shared_key_api_demo_shared_key_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/demo/start-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Over */
+        post: operations["start_over_api_demo_start_over_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1044,6 +1081,13 @@ export interface components {
             body: string;
             /** Subject */
             subject: string;
+        };
+        /** OnlineDemo */
+        OnlineDemo: {
+            /** Source */
+            source: string;
+            /** Used */
+            used: boolean;
         };
         /** PersonOut */
         PersonOut: {
@@ -1930,6 +1974,26 @@ export interface operations {
             };
         };
     };
+    online_demo_api_demo_online_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineDemo"] | null;
+                };
+            };
+        };
+    };
     demo_people_api_demo_people_get: {
         parameters: {
             query?: never;
@@ -1966,6 +2030,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SharedKey"] | null;
+                };
+            };
+        };
+    };
+    start_over_api_demo_start_over_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
                 };
             };
         };

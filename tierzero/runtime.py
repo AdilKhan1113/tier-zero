@@ -25,7 +25,9 @@ class Runtime:
     retriever: Retriever
 
     @classmethod
-    def open(cls, settings: Settings, database_url: str | None = None) -> Runtime:
+    def open(
+        cls, settings: Settings, database_url: str | None = None, embedder: Embedder | None = None
+    ) -> Runtime:
         url = database_url or settings.database_url
         ensure_database(url)
         migrate(url)
@@ -33,7 +35,7 @@ class Runtime:
         PostgresSaver(pool).setup()
         with pool.connection() as conn:
             seed_directory(conn, settings.data_dir / "directory.json")
-        embedder = get_embedder(settings.retrieval.embedding_model, settings.cache_dir)
+        embedder = embedder or get_embedder(settings.retrieval.embedding_model, settings.cache_dir)
         reranker = get_reranker(settings.retrieval.reranker, settings.cache_dir)
         return cls(settings, pool, embedder, Retriever(pool, embedder, settings.retrieval, reranker))
 

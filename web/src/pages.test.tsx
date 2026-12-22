@@ -8,6 +8,7 @@ import { DraftReview } from "./console/DraftReview";
 import { Bars, Metrics } from "./console/Metrics";
 import { Trace } from "./console/Trace";
 import { Attach } from "./portal/Attach";
+import { OnlineDemo } from "./portal/OnlineDemo";
 import { SharedKey } from "./portal/SharedKey";
 import { TicketPage } from "./portal/TicketPage";
 import { show } from "./testing";
@@ -303,6 +304,30 @@ describe("a shared key", () => {
   });
 
   it("stays away when the mode is off", async () => {
+    page(null);
+    await waitFor(() => expect(document.body.textContent).toBe(""));
+  });
+});
+
+describe("the online demo that all visitors share", () => {
+  const page = (demo: object | null) =>
+    show(<OnlineDemo startOver />, { "GET /demo/online": demo, "POST /demo/start-over": { ok: true } });
+
+  it("warns about other visitors, and offers a fresh start once somebody has used it", async () => {
+    const sent = page({ used: true, source: "https://example.org/code" });
+    expect(await screen.findByText(/Other visitors can read what you write/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Look at the code" }).getAttribute("href")).toMatch(/code$/);
+    await userEvent.click(screen.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent.map((s) => s.path)).toEqual(["POST /demo/start-over"]));
+  });
+
+  it("has nothing to start over when it's fresh", async () => {
+    page({ used: false, source: "" });
+    expect(await screen.findByText(/open to everyone/)).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("stays away on your own machine", async () => {
     page(null);
     await waitFor(() => expect(document.body.textContent).toBe(""));
   });

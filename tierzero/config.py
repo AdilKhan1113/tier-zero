@@ -86,6 +86,7 @@ class StalenessSettings(BaseModel):
 class MailSettings(BaseModel):
     """The local test mail server. Mail can't leave the machine: see `local_only` and tickets/mail.py."""
 
+    enabled: bool = True  # off for a demo on the internet, where there is no test mail server
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     pop3_host: str = "localhost"
@@ -116,6 +117,7 @@ class Settings(BaseSettings):
     web_dist: Path = ROOT / "web" / "dist"
     cache_dir: Path = Path.home() / ".cache" / "tierzero"
     portal_url: str = "http://localhost:8000"
+    source_url: str = ""  # shown in the online demo, so that visitors find the code
     session_secret: str = "demo-only-secret-change-me"
     timezone: str = "Europe/London"
     tracing: Literal["off", "langsmith", "langfuse"] = "off"

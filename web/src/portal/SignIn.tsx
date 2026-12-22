@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { type Schemas, useApi, useSend } from "../api/client";
 import { Loaded, Notice, Problem, useTitle } from "../components/Page";
+import { OnlineDemo } from "./OnlineDemo";
 import { SharedKey } from "./SharedKey";
 
 export function SignIn() {
@@ -29,6 +30,7 @@ export function SignIn() {
           through their eyes.
         </p>
       </div>
+      <OnlineDemo startOver />
       <SharedKey />
       <Problem error={login.error} />
       <Loaded query={people}>

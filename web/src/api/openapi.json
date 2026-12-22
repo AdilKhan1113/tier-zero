@@ -1525,6 +1525,24 @@
     "title": "NewTicket",
     "type": "object"
    },
+   "OnlineDemo": {
+    "properties": {
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "used": {
+      "title": "Used",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "used",
+     "source"
+    ],
+    "title": "OnlineDemo",
+    "type": "object"
+   },
    "PersonOut": {
     "properties": {
      "employee_id": {
@@ -3284,6 +3302,33 @@
     "summary": "Resolve"
    }
   },
+  "/api/demo/online": {
+   "get": {
+    "description": "Nothing on your own machine. Online, all visitors share one demo.",
+    "operationId": "online_demo_api_demo_online_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/OnlineDemo"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Online Demo Api Demo Online Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Online Demo"
+   }
+  },
   "/api/demo/people": {
    "get": {
     "operationId": "demo_people_api_demo_people_get",
@@ -3331,6 +3376,28 @@
      }
     },
     "summary": "Shared Key"
+   }
+  },
+  "/api/demo/start-over": {
+   "post": {
+    "operationId": "start_over_api_demo_start_over_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Start Over Api Demo Start Over Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Start Over"
    }
   },
   "/api/health": {

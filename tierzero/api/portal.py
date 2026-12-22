@@ -5,13 +5,14 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from tierzero.agent.allowance import allowance
 from tierzero.api.auth import COOKIE, Me, Rt, set_cookie
 from tierzero.kb.models import Audience
 from tierzero.mockdir.directory import Directory, Person
+from tierzero.online import Online, check_room
 from tierzero.runtime import Runtime
 from tierzero.tickets.mail import MAX_ATTACHMENT, MAX_ATTACHMENTS
 from tierzero.tickets.service import TicketService
@@ -88,12 +89,38 @@ def shared_key(rt: Rt) -> SharedKey | None:
     )
 
 
+class OnlineDemo(BaseModel):
+    used: bool  # by a visitor, since the last fresh start
+    source: str  # where the code is, or empty
+
+
+@router.get("/demo/online")
+def online_demo(request: Request) -> OnlineDemo | None:
+    """Nothing on your own machine. Online, all visitors share one demo."""
+    online: Online | None = request.app.state.online
+    return OnlineDemo(used=online.used, source=online.settings.source_url) if online else None
+
+
+@router.post("/demo/start-over")
+def start_over(request: Request) -> dict[str, bool]:
+    online: Online | None = request.app.state.online
+    if online is None:
+        raise HTTPException(404, "This is only possible in the online demo.")
+    online.start_over()
+    return {"ok": True}
+
+
+def room(request: Request, rt: Rt) -> None:
+    if request.app.state.online:
+        check_room(rt)
+
+
 @router.post("/login")
 def login(body: Login, response: Response, rt: Rt) -> PersonOut:
     person = Directory(rt.pool).get(body.employee_id.strip().upper())
     if person is None or person.account_status == "disabled":
         raise HTTPException(404, "Nobody with an active account has this id.")
-    set_cookie(response, rt.settings.session_secret, person.employee_id)
+    set_cookie(response, rt.settings, person.employee_id)
     return PersonOut.of(person)
 
 
@@ -191,7 +218,7 @@ def my_tickets(person: Me, rt: Rt) -> list[TicketRow]:
     return [TicketRow(**r) for r in rows]
 
 
-@router.post("/tickets", status_code=201)
+@router.post("/tickets", status_code=201, dependencies=[Depends(room)])
 def submit(body: NewTicket, person: Me, rt: Rt) -> dict[str, int]:
     files = [NewAttachment(**a.model_dump()) for a in body.attachments]
     return {"id": TicketService(rt.pool).submit(person, body.subject, body.body, files)}
@@ -208,7 +235,7 @@ def my_ticket(ticket_id: int, person: Me, rt: Rt) -> TicketOut:
     )
 
 
-@router.post("/tickets/{ticket_id}/messages", status_code=201)
+@router.post("/tickets/{ticket_id}/messages", status_code=201, dependencies=[Depends(room)])
 def reply(ticket_id: int, body: NewMessage, person: Me, rt: Rt) -> dict[str, bool]:
     own_ticket(rt, person, ticket_id)
     files = [NewAttachment(**a.model_dump()) for a in body.attachments]

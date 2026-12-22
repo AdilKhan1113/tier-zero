@@ -142,6 +142,28 @@ def serve(
 
 
 @app.command()
+def online(
+    host: str = typer.Option("127.0.0.1"),
+    port: int = typer.Option(8000),
+    prepare: bool = typer.Option(False, "--prepare", help="Only build the search index, for a faster start."),
+) -> None:
+    """One demo for many visitors: web pages and worker together, rules only, with a way to start over."""
+    import logging
+
+    import uvicorn
+
+    from tierzero.api.app import create_app
+    from tierzero.online import Online
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    demo = Online(get_settings())
+    if prepare:
+        demo.prepare()
+    else:
+        uvicorn.run(create_app(online=demo), host=host, port=port, access_log=False)
+
+
+@app.command()
 def tune() -> None:
     """Sweep the relevance threshold on past tickets. The evaluation tickets are never used here."""
     from tierzero.eval.retrieval_eval import dev_queries, tune_threshold

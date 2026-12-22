@@ -9,7 +9,9 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, Response
 
+from tierzero.config import Settings
 from tierzero.mockdir.directory import Directory, Person
+from tierzero.online import Online
 from tierzero.runtime import Runtime
 
 COOKIE = "tierzero_session"
@@ -34,14 +36,22 @@ def read(secret: str, cookie: str) -> str | None:
     return employee_id if int(expires) > time.time() else None
 
 
-def set_cookie(response: Response, secret: str, employee_id: str) -> None:
+def set_cookie(response: Response, settings: Settings, employee_id: str) -> None:
     response.set_cookie(
-        COOKIE, issue(secret, employee_id), max_age=LIFETIME, httponly=True, samesite="strict", path="/"
+        COOKIE,
+        issue(settings.session_secret, employee_id),
+        max_age=LIFETIME,
+        httponly=True,
+        samesite="strict",
+        secure=settings.portal_url.startswith("https://"),
+        path="/",
     )
 
 
 def runtime(request: Request) -> Runtime:
-    rt: Runtime = request.app.state.rt
+    """In the online demo this changes when somebody starts over."""
+    online: Online | None = request.app.state.online
+    rt: Runtime = online.rt if online else request.app.state.rt
     return rt
 
 
