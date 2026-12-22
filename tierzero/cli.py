@@ -98,6 +98,29 @@ def worker(jobs: int = typer.Option(2, min=1, help="How many tickets to work on 
 
 
 @app.command()
+def seed() -> None:
+    """Index everything and add demo tickets, unless there are tickets already. Free: no LLM is used."""
+    from tierzero.demo import seed_demo
+
+    rt = Runtime.open(get_settings())
+    rt.index()
+    n = seed_demo(rt)
+    rt.close()
+    console.print(f"{n} demo tickets added" if n else "There are tickets already, nothing added")
+
+
+@app.command()
+def serve(
+    host: str = typer.Option("127.0.0.1", help="Only this machine by default: the demo has no passwords."),
+    port: int = typer.Option(8000),
+) -> None:
+    """Run the web application."""
+    import uvicorn
+
+    uvicorn.run("tierzero.api.app:create_app", factory=True, host=host, port=port, access_log=False)
+
+
+@app.command()
 def tune() -> None:
     """Sweep the relevance threshold on past tickets. The evaluation tickets are never used here."""
     from tierzero.eval.retrieval_eval import dev_queries, tune_threshold
