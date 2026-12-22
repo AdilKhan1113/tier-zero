@@ -23,7 +23,7 @@ concurrency:
 jobs:
   evaluate:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
@@ -45,6 +45,13 @@ jobs:
         run: uv sync --locked && docker compose up --detach --wait postgres
       - if: steps.key.outputs.present && !inputs.full
         run: uv run tierzero eval --smoke
+      # A free key has a daily limit. The finished parts are kept, so starting this again the next day goes on.
+      - if: steps.key.outputs.present && inputs.full
+        uses: actions/cache@v5
+        with:
+          path: docs/results/parts
+          key: parts-${{ github.run_id }}
+          restore-keys: parts-
       - if: steps.key.outputs.present && inputs.full
         run: uv run tierzero eval --full && cat docs/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
       # The results are for a person to look at and commit. Nothing is pushed from here.
