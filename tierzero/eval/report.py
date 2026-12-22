@@ -32,11 +32,12 @@ def pct(value: float) -> str:
 def retrieval_section(run: RetrievalRun) -> str:
     rows = [
         [
-            a.name,
+            f"{a.name}, in use" if a.name == run.in_use else a.name,
             pct(a.test.recall_at_5),
             f"{a.test.mrr:.3f}",
             pct(a.development.recall_at_5),
             f"{a.development.mrr:.3f}",
+            f"{a.ms:.0f} ms",
         ]
         for a in run.arms
     ]
@@ -45,7 +46,7 @@ def retrieval_section(run: RetrievalRun) -> str:
     t = run.threshold
     return f"""## Retrieval
 
-{table(["Mode", "Recall@5 (test)", "MRR (test)", "Recall@5 (development)", "MRR (development)"], rows)}
+{table(["Mode", "Recall@5 (test)", "MRR (test)", "Recall@5 (development)", "MRR (development)", "Time per search"], rows)}
 
 - Run {run.ran_at}. Embedding model: {run.embedding_model}. Reranker: {run.reranker}.
 - {run.articles} articles in {run.chunks} chunks. Settings: {settings}.
@@ -256,7 +257,7 @@ README_BLOCK = re.compile(r"(<!-- results:start.*?-->\n).*?(<!-- results:end -->
 
 def readme_table(runs: Sequence[AgentRun], retrieval: RetrievalRun) -> str:
     """The few numbers that matter most, for the README."""
-    in_use = next(a for a in reversed(retrieval.arms) if a.name.startswith("Hybrid"))
+    in_use = next(a for a in retrieval.arms if a.name == retrieval.in_use)
     rows: list[tuple[str, Callable[[AgentRun], str]]] = [
         ("**Account changes without approval**", lambda r: f"**{r.changes.unapproved}**"),
         ("Right decision (answer, ask, hand over, refuse)", lambda r: with_interval(r.scores.decision)),

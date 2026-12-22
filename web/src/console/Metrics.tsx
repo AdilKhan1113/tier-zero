@@ -320,7 +320,7 @@ function Evaluation({ results: { retrieval, learning, agent } }: { results: Resu
         <Bars
           max={1}
           rows={retrieval.arms.map((a) => {
-            const used = a.name.startsWith("Hybrid");
+            const used = a.name === retrieval.in_use;
             return {
               name: used ? `${a.name}, in use` : a.name,
               parts: used ? [a.test.recall_at_5, 0] : [0, a.test.recall_at_5],
@@ -340,6 +340,7 @@ function Evaluation({ results: { retrieval, learning, agent } }: { results: Resu
                   <th className="num">MRR, test</th>
                   <th className="num">Recall@5, tuning</th>
                   <th className="num">MRR, tuning</th>
+                  <th className="num">Time</th>
                 </tr>
               </thead>
               <tbody>
@@ -350,6 +351,7 @@ function Evaluation({ results: { retrieval, learning, agent } }: { results: Resu
                     <td className="num">{a.test.mrr.toFixed(3)}</td>
                     <td className="num">{percent(a.development.recall_at_5, 1)}</td>
                     <td className="num">{a.development.mrr.toFixed(3)}</td>
+                    <td className="num">{Math.round(a.ms)} ms</td>
                   </tr>
                 ))}
               </tbody>

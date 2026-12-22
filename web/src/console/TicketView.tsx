@@ -74,7 +74,9 @@ function Header({ page: { ticket: t, clocks } }: { page: Ticket }) {
       <div className="row">
         <span className="mono">{token(t.id)}</span>
         <strong>{t.priority ?? "No priority yet"}</strong>
-        <span>{[category(t.category), t.system === "unknown" ? "" : t.system].filter(Boolean).join(", ")}</span>
+        <span>
+          {[category(t.category), t.system === "unknown" ? "" : t.system].filter(Boolean).join(", ")}
+        </span>
         <StatusBadge status={t.status} staff />
         <RiskBadge risk={t.risk} />
         {clocks.map((c) => (

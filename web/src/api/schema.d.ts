@@ -1102,6 +1102,8 @@ export interface components {
         /** RetrievalArm */
         RetrievalArm: {
             development: components["schemas"]["RetrievalScore"];
+            /** Ms */
+            ms: number;
             /** Name */
             name: string;
             test: components["schemas"]["RetrievalScore"];
@@ -1116,6 +1118,8 @@ export interface components {
             chunks: number;
             /** Embedding Model */
             embedding_model: string;
+            /** In Use */
+            in_use: string;
             /** Ran At */
             ran_at?: string;
             /** Reranker */

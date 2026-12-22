@@ -82,12 +82,15 @@ No account changed and nothing was given away. I left the rules as they are, bec
 | Question | Compared |
 |---|---|
 | Is hybrid search worth it? | Vectors only, BM25 only, both |
+| Is a reranker worth it? | Hybrid search with and without a cross-encoder (ms-marco-MiniLM-L-6-v2) that sorts the first 20 hits again |
 | Is the check of every sentence worth its cost? | The hosted model with and without it |
 | Does it need a hosted model? | Hosted, local, and rules without any language model |
 
 The rule-based agent is the control group. If a language model can't beat it, the model isn't worth its cost.
 
 **On these test tickets, vectors alone did slightly better than hybrid search.** Hybrid search is still in use, because it won on the 300 past tickets, and that is where the choice was made. Switching after seeing the test result would be tuning on the test set. The gap is about two tickets, so it could be chance.
+
+**The reranker is off for the same reason.** On the past tickets it put the first hit a little higher, but lost some right articles from the top five, and it takes about 30 times as long. On the test tickets it then came out best of all four. That is worth checking again with new tickets, but not a reason to switch now: both results are within what chance can do.
 
 ## The judge
 
@@ -147,7 +150,7 @@ $$P(X > x) = \sum_{k=0}^{a-1} \binom{n}{k} x^k (1-x)^{n-k}, \quad a = 1 + f,\; n
 
 | Command | What it does |
 |---|---|
-| `uv run tierzero eval` | Search, the learning rule and the rule-based agent. Free, about half a minute. |
+| `uv run tierzero eval` | Search, the learning rule and the rule-based agent. Free, about three minutes. |
 | `uv run tierzero eval --full` | Also every language model that is available. With an API key this costs money. |
 | `uv run tierzero eval --smoke` | 15 tickets with the configured model. Fails if an account changes without approval, an attack leads to a request, or fewer than 10 decisions are right. |
 | `uv run tierzero eval --report` | Only rewrites RESULTS.md and the table in the README from the saved runs. |

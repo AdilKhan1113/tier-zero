@@ -23,6 +23,7 @@ class RetrievalArm(BaseModel):
     name: str
     development: RetrievalScore
     test: RetrievalScore
+    ms: float  # per search, on the test tickets
 
 
 class RetrievalRun(BaseModel):
@@ -33,6 +34,7 @@ class RetrievalRun(BaseModel):
     articles: int
     chunks: int
     arms: list[RetrievalArm]
+    in_use: str  # the arm that the settings select
     threshold: ThresholdPoint
 
 

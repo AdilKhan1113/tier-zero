@@ -109,7 +109,7 @@ Reciprocal rank fusion merges the two lists. Every hit gets 1 / (60 + its positi
 
 Then two checks follow. If two similar articles were last reviewed a long time apart, only the newer one is kept, and the ticket shows the conflict. If even the best match is weak, the agent may only ask or hand over.
 
-A cross-encoder can sort the first 20 hits again. It is a setting, and off by default.
+A cross-encoder can sort the first 20 hits again. It is a setting, and it's off: on the past tickets it wasn't better, and it makes each search about 30 times slower.
 
 ## Why it's built this way
 

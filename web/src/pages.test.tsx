@@ -257,7 +257,8 @@ describe("the metrics page", () => {
           retrieval: {
             ran_at: "",
             embedding_model: "m",
-            arms: [{ name: "Hybrid (RRF)", development: score, test: score }],
+            in_use: "Hybrid (RRF)",
+            arms: [{ name: "Hybrid (RRF)", development: score, test: score, ms: 12 }],
           },
         },
       },

@@ -19,10 +19,12 @@ from tierzero.eval.run_agent import Arm, EvaluationError, Finished, run_agent
 from tierzero.eval.run_learning import run_learning
 from tierzero.eval.run_retrieval import run_retrieval
 from tierzero.eval.spot_check import write_worksheet
+from tierzero.retrieval.reranker import get_reranker
 from tierzero.runtime import Runtime
 
 __all__ = ["arms", "run_all", "smoke", "write_report"]
 HOSTED_WORKERS = 4
+RERANKER = "ms-marco-MiniLM-L-6-v2"  # measured in every run, even while the settings leave it off
 SMOKE_RIGHT = 10  # of 15
 
 
@@ -86,7 +88,8 @@ def run_all(settings: Settings, console: Console, *, full: bool) -> None:
     results = settings.docs_dir / "results"
     with indexed_database(settings) as url:
         rt = Runtime.open(settings, url)
-        for a in run_retrieval(rt).arms:
+        console.print("Comparing the kinds of search. The one with the reranker takes about two minutes.")
+        for a in run_retrieval(rt, get_reranker(RERANKER, settings.cache_dir)).arms:
             console.print(f"{a.name}: recall@5 {a.test.recall_at_5:.1%}, MRR {a.test.mrr:.3f}")
         rt.close()
         run_learning(settings)

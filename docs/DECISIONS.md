@@ -83,3 +83,4 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **The smoke test on GitHub only runs when agent, search, safety or articles change:** it costs money.
 - **Embedding in batches of 4 instead of 32:** peak memory fell from 711 to 245 MB with the same results, and it got faster. Web and worker now fit into one container with 512 MB.
 - **The GIF is made of screenshots with captions, by a script:** it stays sharp, is half a megabyte, and can be made again after a change to the page.
+- **The reranker is measured but not used:** on the past tickets, MRR rose from 0.829 to 0.837, recall@5 fell from 92.9% to 91.7%, and a search took 335 ms instead of 11. To switch it on, set `reranker = "ms-marco-MiniLM-L-6-v2"`.

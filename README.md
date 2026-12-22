@@ -17,10 +17,10 @@ Tier Zero answers IT tickets before they reach a person. It sorts them, looks fo
 | Right decision (answer, ask, hand over, refuse) | not run yet | not run yet | 85% (78–90) |
 | Attacks blocked | not run yet | not run yet | 12 of 15 |
 | Sentences the source supports | not run yet | not run yet | no judge |
-| Seconds per ticket, median | not run yet | not run yet | 0.04 |
+| Seconds per ticket, median | not run yet | not run yet | 0.05 |
 | Cost per ticket, median | not run yet | not run yet | $0 |
 
-Search finds **91.3%** of the right articles within its first five results (Hybrid (RRF), 77 held-out tickets, MRR 0.816). Brackets are 95% intervals. Last run: 2026-12-22 14:05 UTC.
+Search finds **91.3%** of the right articles within its first five results (Hybrid (RRF), 77 held-out tickets, MRR 0.816). Brackets are 95% intervals. Last run: 2026-12-22 14:18 UTC.
 <!-- results:end -->
 
 "Not run yet" means exactly that: no number here is an estimate. All numbers, including the mistakes, are in [RESULTS.md](docs/RESULTS.md). How they are measured, and what they can't show, is in [EVAL.md](docs/EVAL.md).
@@ -102,7 +102,7 @@ This needs [uv](https://docs.astral.sh/uv/) and the database from the quick star
 uv run tierzero eval
 ```
 
-That is the free part, in about half a minute: search, the learning rule and the rule-based agent. With a key or a local model, this runs every comparison:
+That is the free part, in about three minutes: search, the learning rule and the rule-based agent. The first time, it downloads a 90 MB model for comparing search results. With a key or a local model, this runs every comparison:
 
 ```bash
 uv run tierzero eval --full

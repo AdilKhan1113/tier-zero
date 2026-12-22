@@ -1,7 +1,7 @@
 {
-  "ran_at": "2026-12-22 14:05 UTC",
+  "ran_at": "2026-12-22 14:18 UTC",
   "embedding_model": "all-MiniLM-L6-v2",
-  "reranker": "none",
+  "reranker": "ms-marco-MiniLM-L-6-v2",
   "settings": {
     "chunk target": 500,
     "chunk minimum": 80,
@@ -55,7 +55,8 @@
           "['KB-063'] <- 'I think I did something stupid\\nI clicked on a link in a mail about my pension and typed in my work password before I noticed that the page looked odd.'",
           "['KB-005'] <- \"Outlook asks for my password over and over\\nOutlook wants my password every two minutes, and the correct one doesn't help.\""
         ]
-      }
+      },
+      "ms": 6.146169493503849
     },
     {
       "name": "Keyword only (BM25)",
@@ -111,7 +112,8 @@
           "['KB-039'] <- \"New laptop has no connection\\nMy new laptop is on the office network but there's no internet at all. I attached what Diagnose says.\"",
           "['KB-042'] <- 'Desk has no network\\nThe desk PC in the dispatch corner has had no network since the cleaners were in. Report attached.'"
         ]
-      }
+      },
+      "ms": 18.207838818191455
     },
     {
       "name": "Hybrid (RRF)",
@@ -149,9 +151,50 @@
           "['KB-032'] <- \"Setting up VPN on my laptop\\nI'd like to work from home tomorrow for the first time. How do I set up the VPN?\"",
           "['KB-042'] <- 'Desk has no network\\nThe desk PC in the dispatch corner has had no network since the cleaners were in. Report attached.'"
         ]
-      }
+      },
+      "ms": 19.10623101298665
+    },
+    {
+      "name": "Hybrid + reranker",
+      "development": {
+        "queries": 247,
+        "recall_at_5": 0.917004048582996,
+        "mrr": 0.8366396761133603,
+        "misses": [
+          "['KB-026'] <- 'files not updating\\ncolleague sees an old version of my excel'",
+          "['KB-069'] <- 'unlock my colleague\\nMy colleague is locked out and asked me to write to you'",
+          "['KB-062'] <- 'got an email to verify my mailbox\\nSays my mailbox will be deleted today unless I click'",
+          "['KB-031'] <- 'VPN password format\\nDo I type the fob code after the password or in a separate box?'",
+          "['KB-062'] <- \"Strange invoice\\nInvoice from a supplier we don't know, with a zip file\"",
+          "['KB-031'] <- 'TunnelGate icon is grey\\nIcon stays grey after I connect'",
+          "['KB-005'] <- 'system says too many attempts\\nI think my cat walked on the keyboard. It says too many attempts.'",
+          "['KB-071'] <- \"Read a colleague's email\\nShe's on sick leave and I need one email from her inbox\"",
+          "['KB-069'] <- \"Reset the password of our director\\nI'm covering for the director's assistant and need his password reset\"",
+          "['KB-073'] <- 'How long will my ticket take?\\nI raised a ticket yesterday and heard nothing'",
+          "['KB-001'] <- 'How long until the new password works everywhere?\\nChanged it 1 min ago and FreightDesk still wants the old one'",
+          "['KB-071'] <- 'New parking permit\\nI changed my car'",
+          "['KB-064'] <- 'Left my phone in a taxi\\nWork phone, it has a PIN'",
+          "['KB-063'] <- 'Opened a bad attachment\\nOpened an attachment and a black window flashed'",
+          "['KB-077'] <- \"phone number for IT\\nWhat's the number again?\"",
+          "['KB-069'] <- 'Supplier asks for VPN access\\nA supplier emailed that we have to open our VPN for them today'",
+          "['KB-053'] <- 'TeamViewer\\nA supplier wants to help me with TeamViewer'",
+          "['KB-071'] <- 'Meeting room is too cold\\nCan you turn up the heating in Heron?'",
+          "['KB-071'] <- 'payslip question\\nmy payslip looks wrong'"
+        ]
+      },
+      "test": {
+        "queries": 77,
+        "recall_at_5": 0.9502164502164503,
+        "mrr": 0.8495670995670994,
+        "misses": [
+          "['KB-037'] <- 'Internet for an auditor\\nTwo auditors are coming on Thursday and need to get online with their own laptops. What do I tell them?'",
+          "['KB-042'] <- 'Desk has no network\\nThe desk PC in the dispatch corner has had no network since the cleaners were in. Report attached.'"
+        ]
+      },
+      "ms": 374.7238253896143
     }
   ],
+  "in_use": "Hybrid (RRF)",
   "threshold": {
     "threshold": 0.43,
     "answered": 0.7813765182186235,

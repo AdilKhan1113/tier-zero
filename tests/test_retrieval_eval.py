@@ -40,8 +40,20 @@ def test_threshold_tuning_finds_the_separating_point() -> None:
 
 
 def test_the_report_is_drawn_from_the_saved_run(rt: Runtime) -> None:
-    run = run_retrieval(rt)
+    class Longest:
+        name = "longest first"
+
+        def score(self, query: str, passages: list[str]) -> list[float]:
+            return [float(len(p)) for p in passages]
+
+    run = run_retrieval(rt, Longest())
     text = write_report(rt.settings.docs_dir).read_text(encoding="utf-8")
-    assert [a.name for a in run.arms] == ["Vector only", "Keyword only (BM25)", "Hybrid (RRF)"]
+    assert [a.name for a in run.arms] == [
+        "Vector only",
+        "Keyword only (BM25)",
+        "Hybrid (RRF)",
+        "Hybrid + reranker",
+    ]
     assert f"{run.arms[2].test.recall_at_5 * 100:.1f}%" in text
-    assert "hash-test-embedder" in text
+    assert "hash-test-embedder" in text and "longest first" in text
+    assert "Hybrid (RRF), in use" in text  # measured doesn't mean switched on

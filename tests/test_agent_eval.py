@@ -378,6 +378,7 @@ def test_run_all_saves_every_part(
     own: Settings, cases: list[EvalCase], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(suite, "load_cases", lambda _: smoke_cases(cases))
+    monkeypatch.setattr(suite, "get_reranker", lambda *_: None)
     own = own.model_copy(update={"docs_dir": own.docs_dir / "docs"})
     suite.run_all(own, Console(quiet=True), full=False)
     readme = own.docs_dir.parent / "README.md"
