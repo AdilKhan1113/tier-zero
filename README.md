@@ -4,6 +4,8 @@
 
 Tier Zero answers IT tickets before they reach a person. It sorts them, looks for the answer in the knowledge base, and replies with a source for every step. If a ticket is too vague, it asks. If it can't help, it hands over with a summary, so nobody starts from zero. It can prepare an account unlock or a password reset, but only a technician can approve one.
 
+**[Try it online](https://tier-zero-868e.onrender.com)**, without an account. The free server sleeps when nobody visits, so the first page can take a minute or two. Simple rules answer there. A language model answers when you run it yourself.
+
 > Quillhaven Freight is a **fictional company**. Its people, systems and tickets are invented, the directory is a mock, and email only goes to a test mailbox on your own machine.
 
 ![The demo story: a locked account is found, confirmed with a one-time code, approved by a technician and unlocked. A manipulation attempt goes to Security.](docs/images/demo.gif)

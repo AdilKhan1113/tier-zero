@@ -30,7 +30,7 @@ What to expect, checked in December 2026. Plans change, so look before you rely 
 
 **There are no passwords.** Anyone can pick any person, including a technician. That's on purpose: all of the data is invented, and visitors should see both sides. But anyone can also write anything, and the next visitor can read it until the demo starts over.
 
-I tested the container with the limits of the free plan, 512 MB of memory and a tenth of a processor: it used less than 380 MB, the page opened after 19 to 26 seconds, and starting over took up to 30. To try the same on your machine:
+I tested the container with the limits of the free plan, 512 MB of memory and a tenth of a processor: it used less than 380 MB, the page opened after 19 to 26 seconds, and starting over took up to 30. On Render itself, the whole demo story worked too, and starting over took 10 seconds. To try the limits on your machine:
 
 ```bash
 docker build -t tierzero-online .
