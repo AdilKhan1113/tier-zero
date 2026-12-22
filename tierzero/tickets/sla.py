@@ -66,3 +66,52 @@ def elapsed(priority: str, start: datetime, end: datetime, zone: ZoneInfo) -> ti
 
 def due(priority: str, start: datetime, amount: timedelta, zone: ZoneInfo) -> datetime:
     return start + amount if TARGETS[priority].around_the_clock else add_working_time(start, amount, zone)
+
+
+@dataclass(frozen=True)
+class Clock:
+    """One target of one ticket, seen at one moment."""
+
+    target: str  # respond or resolve
+    state: str  # running, warning, breached, met or paused
+    used: float  # share of the time used, 1.0 = all of it
+    due_at: datetime | None  # None while paused: it moves until the employee answers
+
+
+def clocks(
+    priority: str,
+    created_at: datetime,
+    first_response_at: datetime | None,
+    resolved_at: datetime | None,
+    pauses: list[tuple[datetime, datetime | None]],
+    now: datetime,
+    zone: ZoneInfo,
+) -> list[Clock]:
+    """Where a ticket stands against both targets. Time spent waiting for the employee doesn't count,
+    except for P1, whose clock never stops."""
+    t = TARGETS[priority]
+    counted = [] if t.around_the_clock else pauses
+    out = []
+    for name, allowed, finished in (
+        ("respond", t.respond, first_response_at),
+        ("resolve", t.resolve, resolved_at),
+    ):
+        end = finished or now
+        waited = sum(
+            (elapsed(priority, s, min(e or end, end), zone) for s, e in counted if s < end), timedelta()
+        )
+        spent = elapsed(priority, created_at, end, zone) - waited
+        used = spent / allowed
+        paused = finished is None and any(e is None for _, e in counted)
+        due_at = None
+        if finished is None and not paused:
+            left = allowed - spent
+            due_at = due(priority, now, left, zone) if left > timedelta() else now
+        if finished:
+            state = "met" if used <= 1 else "breached"
+        elif used > 1:
+            state = "breached"
+        else:
+            state = "paused" if paused else "warning" if used >= WARN_AT else "running"
+        out.append(Clock(name, state, round(used, 4), due_at))
+    return out

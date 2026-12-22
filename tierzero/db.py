@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
@@ -65,3 +66,7 @@ def one(conn: Conn, query: str, params: Any = None) -> DictRow:
     if row is None:
         raise LookupError("expected a row, found none")
     return row
+
+
+def now() -> datetime:
+    return datetime.now(UTC)

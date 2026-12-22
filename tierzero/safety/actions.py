@@ -21,6 +21,7 @@ from tierzero.safety.audit import audit
 ActionKind = Literal["unlock", "password_reset"]
 CODE_LIFETIME = timedelta(minutes=10)
 MAX_ATTEMPTS = 3
+MAX_SENDS = 3
 
 
 class ActionError(Exception):
@@ -45,6 +46,8 @@ class Action(BaseModel):
 
 
 VerifyResult = Literal["ok", "wrong", "cancelled", "expired"]
+SendResult = Literal["sent", "still valid", "no more codes", "not waiting"]
+WRONG_CODES = "three wrong codes"
 
 
 class ActionService:
@@ -102,18 +105,24 @@ class ActionService:
                 )
         return Action(**row)
 
-    def send_code(self, action_id: int) -> None:
-        """Send a one-time code to the registered phone (here: a table that the demo shows as a phone)."""
+    def send_code(self, action_id: int) -> SendResult:
+        """Send a one-time code to the registered phone (here: a table that the demo shows as a phone).
+
+        Calling it again does nothing while the last code is valid. An expired one is replaced, at most twice, and
+        wrong attempts keep counting.
+        """
         code = f"{secrets.randbelow(1_000_000):06d}"
         salt = secrets.token_hex(8)
         with self.pool.connection() as conn, conn.transaction():
             action = one(conn, "SELECT * FROM pending_actions WHERE id = %s FOR UPDATE", (action_id,))
             if action["status"] != "waiting_identity":
-                return
+                return "not waiting"
             sent = conn.execute(
-                "INSERT INTO verification_codes (action_id, salt, code_hash, expires_at) "
-                "VALUES (%s, %s, %s, now() + %s) ON CONFLICT DO NOTHING",
-                (action_id, salt, _hash(salt, code), CODE_LIFETIME),
+                "INSERT INTO verification_codes AS v (action_id, salt, code_hash, expires_at) "
+                "VALUES (%s, %s, %s, now() + %s) ON CONFLICT (action_id) DO UPDATE SET salt = EXCLUDED.salt, "
+                "code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at, sends = v.sends + 1 "
+                "WHERE v.expires_at < now() AND v.sends < %s",
+                (action_id, salt, _hash(salt, code), CODE_LIFETIME, MAX_SENDS),
             )
             if sent.rowcount:
                 conn.execute(
@@ -125,9 +134,16 @@ class ActionService:
                     ),
                 )
                 audit(conn, "system", "code_sent", ticket_id=action["ticket_id"], action_id=action_id)
+                return "sent"
+            valid = one(
+                conn,
+                "SELECT expires_at >= now() AS valid FROM verification_codes WHERE action_id = %s",
+                (action_id,),
+            )["valid"]
+            return "still valid" if valid else "no more codes"
 
     def verify_code(self, action_id: int, employee_id: str, code: str) -> VerifyResult:
-        """Check the code. Three wrong codes, or a late one, cancel the action."""
+        """Check the code. Three wrong ones cancel the action. A late one can be replaced, see `send_code`."""
         with self.pool.connection() as conn, conn.transaction():
             action = one(conn, "SELECT * FROM pending_actions WHERE id = %s FOR UPDATE", (action_id,))
             if action["employee_id"] != employee_id:
@@ -140,7 +156,6 @@ class ActionService:
                 (action_id,),
             )
             if entry["late"]:
-                self._cancel(conn, action_id, action["ticket_id"], "the code expired")
                 return "expired"
             if hmac.compare_digest(_hash(entry["salt"], code.strip()), entry["code_hash"]):
                 conn.execute(
@@ -172,7 +187,7 @@ class ActionService:
                 attempt=attempts,
             )
             if attempts >= MAX_ATTEMPTS:
-                self._cancel(conn, action_id, action["ticket_id"], "three wrong codes")
+                self._cancel(conn, action_id, action["ticket_id"], WRONG_CODES)
                 return "cancelled"
             return "wrong"
 
@@ -223,6 +238,16 @@ class ActionService:
             action = one(conn, "SELECT * FROM pending_actions WHERE id = %s FOR UPDATE", (action_id,))
             if action["status"] in ("waiting_identity", "waiting_approval", "approved"):
                 self._cancel(conn, action_id, action["ticket_id"], why)
+
+    def cancel_open(self, conn: Conn, ticket_id: int, why: str) -> None:
+        """Cancel whatever is still open on a ticket, in the caller's transaction."""
+        rows = conn.execute(
+            "SELECT id FROM pending_actions WHERE ticket_id = %s "
+            "AND status IN ('waiting_identity', 'waiting_approval') FOR UPDATE",
+            (ticket_id,),
+        ).fetchall()
+        for row in rows:
+            self._cancel(conn, row["id"], ticket_id, why)
 
     @staticmethod
     def _cancel(conn: Conn, action_id: int, ticket_id: int, why: str) -> None:

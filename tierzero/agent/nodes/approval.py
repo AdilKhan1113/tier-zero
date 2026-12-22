@@ -12,7 +12,7 @@ from langgraph.types import interrupt
 from tierzero.agent import compose
 from tierzero.agent.nodes.common import Deps, Step
 from tierzero.agent.state import AgentState, Block
-from tierzero.safety.actions import ActionError
+from tierzero.safety.actions import WRONG_CODES, ActionError
 
 
 def confirm_identity(state: AgentState, deps: Deps) -> Step:
@@ -64,7 +64,7 @@ def finalise(state: AgentState, deps: Deps) -> Step:
             "The approved change couldn't be carried out",
             "The change to your account didn't go through.",
         )
-    queue = "Security" if action.status == "cancelled" else state["queue"]
+    queue = "Security" if action.comment == WRONG_CODES else state["queue"]
     update = {
         "decision": "escalate",
         "reason": reason,

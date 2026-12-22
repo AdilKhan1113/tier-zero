@@ -49,6 +49,7 @@ class Ticket(BaseModel):
     updated_at: datetime
     resolved_at: datetime | None
     closed_at: datetime | None
+    first_response_at: datetime | None
 
 
 class Message(BaseModel):

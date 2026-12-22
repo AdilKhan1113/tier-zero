@@ -23,7 +23,7 @@ class CreateFollowup(Tool[CreateFollowupArgs]):
         days = min(max(args.days, 1), 14)
         with ctx.directory.pool.connection() as conn:
             conn.execute(
-                "INSERT INTO followups (ticket_id, kind, due_at, note) VALUES (%s, 'note', now() + %s, %s) "
+                "INSERT INTO followups (ticket_id, due_at, note) VALUES (%s, now() + %s, %s) "
                 "ON CONFLICT DO NOTHING",
                 (ctx.ticket_id, timedelta(days=days), args.note.strip()[:300]),
             )

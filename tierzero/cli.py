@@ -78,6 +78,26 @@ def ask(
 
 
 @app.command()
+def worker(jobs: int = typer.Option(2, min=1, help="How many tickets to work on at the same time.")) -> None:
+    """Run the background work: mailbox, agent, SLA timers, follow-ups and the daily summary."""
+    import logging
+    import signal
+    import threading
+
+    from tierzero.automation.worker import Worker
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    stop = threading.Event()
+    for name in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(name, lambda *_: stop.set())
+    rt = Runtime.open(get_settings())
+    rt.index()
+    Worker(rt).run_forever(stop, jobs)
+    rt.close()
+
+
+@app.command()
 def tune() -> None:
     """Sweep the relevance threshold on past tickets. The evaluation tickets are never used here."""
     from tierzero.eval.retrieval_eval import dev_queries, tune_threshold

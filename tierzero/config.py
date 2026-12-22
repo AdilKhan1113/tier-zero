@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -69,7 +69,8 @@ class StalenessSettings(BaseModel):
 
 
 class MailSettings(BaseModel):
-    enabled: bool = True
+    """The local test mail server. Mail can't leave the machine: see `local_only` and tickets/mail.py."""
+
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     pop3_host: str = "localhost"
@@ -77,7 +78,13 @@ class MailSettings(BaseModel):
     pop3_user: str = "helpdesk"
     pop3_password: str = "helpdesk"
     address: str = "helpdesk@quillhaven.example"
-    poll_seconds: float = 3.0
+
+    @field_validator("smtp_host", "pop3_host")
+    @classmethod
+    def local_only(cls, host: str) -> str:
+        if host not in ("localhost", "127.0.0.1", "mailpit"):
+            raise ValueError("mail only goes to the local test server (localhost or mailpit)")
+        return host
 
 
 class Settings(BaseSettings):

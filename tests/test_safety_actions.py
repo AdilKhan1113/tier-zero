@@ -171,15 +171,38 @@ def test_codes_are_personal_short_lived_and_not_stored_in_clear(
         assert code not in json.dumps(stored, default=str)
         conn.execute("UPDATE verification_codes SET expires_at = now() - interval '1 second'")
     assert actions.verify_code(proposal, MIRA, code) == "expired"
-    assert actions.get(proposal).status == "cancelled"
-    with pytest.raises(ActionError, match="isn't waiting for a code"):
-        actions.verify_code(proposal, MIRA, code)
+    assert actions.get(proposal).status == "waiting_identity"
+
+
+def test_an_expired_code_can_be_replaced_twice(rt: Runtime, actions: ActionService, proposal: int) -> None:
+    def expire() -> None:
+        with rt.pool.connection() as conn:
+            conn.execute("UPDATE verification_codes SET expires_at = now() - interval '1 second'")
+
+    assert actions.verify_code(proposal, MIRA, "000000") in ("wrong", "ok")
+    old = sms_code(rt)
+    for _ in range(2):
+        expire()
+        assert actions.send_code(proposal) == "sent"
+    assert sms_code(rt) != old
+    assert actions.verify_code(proposal, MIRA, "not it") == "wrong"
+    # A new code doesn't bring new guesses: the third wrong one in total ends it.
+    assert actions.verify_code(proposal, MIRA, "not it") == "cancelled"
+
+
+def test_there_is_no_fourth_code(rt: Runtime, actions: ActionService, proposal: int) -> None:
+    results = []
+    for _ in range(3):
+        with rt.pool.connection() as conn:
+            conn.execute("UPDATE verification_codes SET expires_at = now() - interval '1 second'")
+        results.append(actions.send_code(proposal))
+    assert results == ["sent", "sent", "no more codes"]
 
 
 def test_sending_the_code_again_does_not_make_a_second_one(
     rt: Runtime, actions: ActionService, proposal: int
 ) -> None:
-    actions.send_code(proposal)
+    assert actions.send_code(proposal) == "still valid"
     with rt.pool.connection() as conn:
         assert one(conn, "SELECT count(*) AS n FROM mock_phone_messages")["n"] == 1
 

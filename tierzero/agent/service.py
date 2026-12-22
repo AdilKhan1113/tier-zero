@@ -24,7 +24,8 @@ from tierzero.mockdir.directory import Directory
 from tierzero.runtime import Runtime
 from tierzero.safety.actions import ActionService
 from tierzero.safety.audit import audit
-from tierzero.tickets.store import Message, TicketStore
+from tierzero.tickets.service import TicketService
+from tierzero.tickets.store import Message, Ticket, TicketStore
 
 STATUS_AFTER = {
     "resolve": "resolved",
@@ -170,13 +171,13 @@ class AgentService:
         if r.waiting_for:
             self.store.update(conn, r.ticket_id, **fields, status=f"waiting_{r.waiting_for}")
             if r.waiting_for == "identity" and was_waiting_for != "identity":
-                self.deliver(conn, r.ticket_id, compose.letter(state, compose.IDENTITY_REQUEST))
+                self.deliver(conn, r.ticket_id, compose.letter(state, compose.IDENTITY_REQUEST), answer=True)
             return
         fields |= {"decision": r.decision, "decision_reason": r.reason, "status": STATUS_AFTER[r.decision]}
         self.store.update(conn, r.ticket_id, **fields)
         if r.decision == "resolve":
             conn.execute("UPDATE tickets SET resolved_at = now() WHERE id = %s", (r.ticket_id,))
-        self.deliver(conn, r.ticket_id, r.reply)
+        self.deliver(conn, r.ticket_id, r.reply, answer=r.decision in ("resolve", "clarify"))
         note = state.get("note", "")
         if note:
             self.store.add_message(conn, r.ticket_id, "agent", note, internal=True)
@@ -189,9 +190,34 @@ class AgentService:
             model=self.model.name,
         )
 
-    def deliver(self, conn: Conn, ticket_id: int, body: str) -> None:
-        """Put a reply on the ticket. Email tickets also get it by mail, see tickets/mail.py."""
-        self.store.add_message(conn, ticket_id, "agent", body)
+    def deliver(self, conn: Conn, ticket_id: int, body: str, *, answer: bool) -> None:
+        """Put a reply on the ticket, and queue an email if that's how the ticket came in.
+
+        "I've passed this on" isn't an answer, so it doesn't stop the first-response clock.
+        """
+        message_id = self.store.add_message(conn, ticket_id, "agent", body)
+        ticket = Ticket(**one(conn, "SELECT * FROM tickets WHERE id = %s", (ticket_id,)))
+        if answer:
+            TicketService.answered(conn, ticket, message_id)
+        else:
+            TicketService.mail_out(conn, ticket, message_id)
+
+    def give_up(self, ticket_id: int, why: str) -> None:
+        """The run keeps failing. The ticket goes to a person, so nobody waits for an answer that won't come."""
+        with self.pool.connection() as conn, conn.transaction():
+            conn.execute(
+                "UPDATE agent_runs SET status = 'failed', finished_at = now() "
+                "WHERE ticket_id = %s AND status = 'running'",
+                (ticket_id,),
+            )
+            self.actions.cancel_open(conn, ticket_id, "the assistant couldn't finish")
+            conn.execute(
+                "UPDATE tickets SET status = 'with_technician', decision = 'escalate', decision_reason = %s, "
+                "queue = coalesce(queue, 'Service Desk'), priority = coalesce(priority, 'P3'), "
+                "category = coalesce(category, 'general'), updated_at = now() WHERE id = %s",
+                (why, ticket_id),
+            )
+            audit(conn, "system", "agent_failed", ticket_id=ticket_id, reason=why)
 
 
 def _with_replies(body: str, messages: list[Message]) -> str:

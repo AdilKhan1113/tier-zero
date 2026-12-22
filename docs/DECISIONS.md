@@ -46,3 +46,12 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **Screening rules are not tuned on the evaluation's attacks:** their first held-out score was 10 of 15. They were then extended from the policy's red flags, and that is disclosed in SAFETY.md and EVAL.md.
 - **Looking up somebody else's account is refused without saying whether it exists:** and it marks the ticket as suspicious, because an honest ticket doesn't lead the agent there.
 - **Three wrong codes cancel the request and send the ticket to Security:** this is the rule in KB-007.
+- **The job queue is a Postgres table, not Redis:** a job commits together with the ticket or approval that caused it, so none gets lost in between. `FOR UPDATE SKIP LOCKED` lets several workers share it, and two jobs for one ticket never run at the same time.
+- **Email is read over POP3:** Mailpit has no IMAP. Its POP3 server lists the newest 100 messages, which is plenty at one look every 3 seconds. Mail stays in Mailpit, and the ids already seen are kept in a table.
+- **A sender address isn't an identity:** an email can open a ticket or add to its own, and nothing else. A reply with someone else's ticket number opens a new ticket.
+- **Mail settings only accept localhost or the Mailpit container, and only `.example` recipients:** so a wrong setting can't send mail to the internet.
+- **"I've passed this to a person" doesn't count as a first response:** otherwise the assistant would hide slow answers from the SLA numbers.
+- **The SLA clock stands still while we wait for the employee, and while a ticket counts as solved:** a database trigger records those pauses, so no code path can forget one.
+- **A resolved ticket closes after five working days without a reply:** the brief only covers unanswered questions. "Thanks, it works" closes it at once.
+- **An employee who writes back instead of entering the code gets a person:** they may have lost the phone. The proposed change is cancelled.
+- **An expired code can be replaced twice, and wrong guesses keep counting:** three wrong codes end it, no matter how many codes were sent.

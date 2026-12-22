@@ -1,0 +1,36 @@
+# Everything runs on this machine. Ports are only opened on localhost, and Mailpit has no relay configured,
+# so no email can leave it.
+name: tierzero
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: tierzero
+      POSTGRES_PASSWORD: tierzero
+      POSTGRES_DB: tierzero
+    ports: ["127.0.0.1:${TIERZERO_PG_PORT:-5432}:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tierzero"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_POP3_AUTH_FILE: /pop3-auth
+    volumes: ["./docker/mailpit-pop3-auth:/pop3-auth:ro"]
+    ports:
+      - "127.0.0.1:8025:8025" # web page
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:1110:1110" # POP3
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres:
