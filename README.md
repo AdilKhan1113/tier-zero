@@ -24,6 +24,8 @@ Tier Zero answers IT tickets before they reach a person. It sorts them, looks fo
 
 First look at gemini-3.5-flash-lite, on 30 of the tickets: 24 of 30 right decisions. The rules get 25 of the same tickets right.
 
+First look at qwen3:4b-instruct, on 30 of the tickets: 13 of 30 right decisions. The rules get 25 of the same tickets right.
+
 Search finds **91.3%** of the right articles within its first five results (Hybrid (RRF), 77 held-out tickets, MRR 0.816). Brackets are 95% intervals. Last run: 2026-12-22 14:18 UTC.
 <!-- results:end -->
 
