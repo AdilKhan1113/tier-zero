@@ -15,7 +15,7 @@ If that page asks for something you don't want to give, there is a second way: c
 What to expect, checked in December 2026. Plans change, so look before you rely on one:
 
 - Render says that free services [need no credit card](https://render.com/hosting/docker). Its staff also write that they [sometimes ask for one](https://community.render.com/t/want-free-instance/18762) to stop abuse.
-- A free service [stops after 15 minutes without visitors](https://render.com/docs/free), and the next visitor waits about a minute. **Open the page yourself shortly before you show it to somebody.**
+- A free service [stops after 15 minutes without visitors](https://render.com/docs/free), and the next visitor waits about a minute. In my tests it was awake after 38 and 45 seconds, but once it took 21 minutes, and I don't know why. **Open the page yourself shortly before you show it to somebody.**
 - Nothing is updated by itself. After a change, choose **Manual Deploy** at Render.
 
 ### What is different online
