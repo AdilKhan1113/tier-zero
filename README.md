@@ -22,7 +22,7 @@ Tier Zero answers IT tickets before they reach a person. It sorts them, looks fo
 | Seconds per ticket, median | not run yet | not run yet | 0.05 |
 | Cost per ticket, median | not run yet | not run yet | $0 |
 
-First look at gemini-3.5-flash-lite, on 30 of the tickets: 24 of 30 right decisions. The rules get 25 of the same tickets right.
+First look at gemini-3.5-flash-lite, on 105 of the tickets: 90 of 105 right decisions. The rules get 89 of the same tickets right.
 
 First look at qwen3:4b-instruct, on 30 of the tickets: 13 of 30 right decisions. The rules get 25 of the same tickets right.
 
