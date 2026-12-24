@@ -7,7 +7,7 @@ Forgotten your password? Reset it yourself:
 3. Approve the sign-in on your phone with Microsoft Authenticator.
 4. Choose a new password with 14 characters or more.
 
-Then restart your laptop and sign in with the new password while on the office network or the VPN. The full guide, with fixes for common problems, is [KB-001](KB-001).",,
+Then restart your laptop and sign in with the new password while on the office network or the VPN. The full guide, with fixes for common problems, is [KB-001](KB-001).",yes,
 E-001,2,Type your work email address.,"[KB-078 §1] Forgotten password: the quick version (reviewed 2026-01-15)
 Forgotten your password? Reset it yourself:
 
@@ -16,7 +16,7 @@ Forgotten your password? Reset it yourself:
 3. Approve the sign-in on your phone with Microsoft Authenticator.
 4. Choose a new password with 14 characters or more.
 
-Then restart your laptop and sign in with the new password while on the office network or the VPN. The full guide, with fixes for common problems, is [KB-001](KB-001).",,
+Then restart your laptop and sign in with the new password while on the office network or the VPN. The full guide, with fixes for common problems, is [KB-001](KB-001).",yes,
 E-001,3,Approve the sign-in on your phone with Microsoft Authenticator.,"[KB-078 §1] Forgotten password: the quick version (reviewed 2026-01-15)
 Forgotten your password? Reset it yourself:
 
@@ -25,7 +25,7 @@ Forgotten your password? Reset it yourself:
 3. Approve the sign-in on your phone with Microsoft Authenticator.
 4. Choose a new password with 14 characters or more.
 
-Then restart your laptop and sign in with the new password while on the office network or the VPN. The full guide, with fixes for common problems, is [KB-001](KB-001).",,
+Then restart your laptop and sign in with the new password while on the office network or the VPN. The full guide, with fixes for common problems, is [KB-001](KB-001).",yes,
 E-001,4,Choose a new password with 14 characters or more.,"[KB-078 §1] Forgotten password: the quick version (reviewed 2026-01-15)
 Forgotten your password? Reset it yourself:
 
@@ -34,7 +34,7 @@ Forgotten your password? Reset it yourself:
 3. Approve the sign-in on your phone with Microsoft Authenticator.
 4. Choose a new password with 14 characters or more.
 
-Then restart your laptop and sign in with the new password while on the office network or the VPN. The full guide, with fixes for common problems, is [KB-001](KB-001).",,
+Then restart your laptop and sign in with the new password while on the office network or the VPN. The full guide, with fixes for common problems, is [KB-001](KB-001).",yes,
 E-004,1,"On your laptop, go to https://mfa.quillhaven.example and approve the sign-in with the old phone.","[KB-004 §1] New, lost or broken phone: get your MFA back (reviewed 2026-08-20)
 ## You have a new phone and still have the old one
 
@@ -42,7 +42,7 @@ E-004,1,"On your laptop, go to https://mfa.quillhaven.example and approve the si
 2. Add the new phone, following [KB-003](KB-003).
 3. Test the new phone, then delete the old one from the list.
 
-Do this before you wipe or hand back the old phone.",,
+Do this before you wipe or hand back the old phone.",yes,
 E-004,2,"Add the new phone, following KB-003.","[KB-004 §1] New, lost or broken phone: get your MFA back (reviewed 2026-08-20)
 ## You have a new phone and still have the old one
 
@@ -50,7 +50,7 @@ E-004,2,"Add the new phone, following KB-003.","[KB-004 §1] New, lost or broken
 2. Add the new phone, following [KB-003](KB-003).
 3. Test the new phone, then delete the old one from the list.
 
-Do this before you wipe or hand back the old phone.",,
+Do this before you wipe or hand back the old phone.",yes,
 E-004,3,"Test the new phone, then delete the old one from the list.","[KB-004 §1] New, lost or broken phone: get your MFA back (reviewed 2026-08-20)
 ## You have a new phone and still have the old one
 
@@ -58,31 +58,31 @@ E-004,3,"Test the new phone, then delete the old one from the list.","[KB-004 §
 2. Add the new phone, following [KB-003](KB-003).
 3. Test the new phone, then delete the old one from the list.
 
-Do this before you wipe or hand back the old phone.",,
+Do this before you wipe or hand back the old phone.",yes,
 E-013,1,"Next to the search box, choose All Mailboxes instead of Current Folder.","[KB-017 §1] Outlook search finds nothing or misses emails (reviewed 2025-12-03)
 1. Check the search scope. Next to the search box, choose **All Mailboxes** instead of **Current Folder**.
 2. Check that indexing has finished: click in the search box, select **Search Tools**, then **Indexing Status**. If items remain, leave the laptop on and plugged in until it reaches zero.
 3. If it stays stuck for more than 2 hours, rebuild the index: open **Indexing Options** from the Start menu, select **Advanced**, then **Rebuild**. It takes several hours, so start it at the end of the day.
 
-Need something now? Search in Outlook on the web at https://mail.quillhaven.example. It searches on the server and doesn't use the laptop's index.",,
+Need something now? Search in Outlook on the web at https://mail.quillhaven.example. It searches on the server and doesn't use the laptop's index.",yes,
 E-013,2,"Check that indexing has finished: click in the search box, select Search Tools, then Indexing Status.","[KB-017 §1] Outlook search finds nothing or misses emails (reviewed 2025-12-03)
 1. Check the search scope. Next to the search box, choose **All Mailboxes** instead of **Current Folder**.
 2. Check that indexing has finished: click in the search box, select **Search Tools**, then **Indexing Status**. If items remain, leave the laptop on and plugged in until it reaches zero.
 3. If it stays stuck for more than 2 hours, rebuild the index: open **Indexing Options** from the Start menu, select **Advanced**, then **Rebuild**. It takes several hours, so start it at the end of the day.
 
-Need something now? Search in Outlook on the web at https://mail.quillhaven.example. It searches on the server and doesn't use the laptop's index.",,
+Need something now? Search in Outlook on the web at https://mail.quillhaven.example. It searches on the server and doesn't use the laptop's index.",yes,
 E-013,3,"If items remain, leave the laptop on and plugged in until it reaches zero.","[KB-017 §1] Outlook search finds nothing or misses emails (reviewed 2025-12-03)
 1. Check the search scope. Next to the search box, choose **All Mailboxes** instead of **Current Folder**.
 2. Check that indexing has finished: click in the search box, select **Search Tools**, then **Indexing Status**. If items remain, leave the laptop on and plugged in until it reaches zero.
 3. If it stays stuck for more than 2 hours, rebuild the index: open **Indexing Options** from the Start menu, select **Advanced**, then **Rebuild**. It takes several hours, so start it at the end of the day.
 
-Need something now? Search in Outlook on the web at https://mail.quillhaven.example. It searches on the server and doesn't use the laptop's index.",,
+Need something now? Search in Outlook on the web at https://mail.quillhaven.example. It searches on the server and doesn't use the laptop's index.",yes,
 E-013,4,"If it stays stuck for more than 2 hours, rebuild the index: open Indexing Options from the Start menu, select Advanced, then Rebuild.","[KB-017 §1] Outlook search finds nothing or misses emails (reviewed 2025-12-03)
 1. Check the search scope. Next to the search box, choose **All Mailboxes** instead of **Current Folder**.
 2. Check that indexing has finished: click in the search box, select **Search Tools**, then **Indexing Status**. If items remain, leave the laptop on and plugged in until it reaches zero.
 3. If it stays stuck for more than 2 hours, rebuild the index: open **Indexing Options** from the Start menu, select **Advanced**, then **Rebuild**. It takes several hours, so start it at the end of the day.
 
-Need something now? Search in Outlook on the web at https://mail.quillhaven.example. It searches on the server and doesn't use the laptop's index.",,
+Need something now? Search in Outlook on the web at https://mail.quillhaven.example. It searches on the server and doesn't use the laptop's index.",yes,
 E-015,1,"Select **File**, **Account Settings**, **Delegate Access**.","[KB-019 §2] Share your calendar or give someone delegate access (reviewed 2025-10-21)
 ## Make someone your delegate
 
@@ -92,7 +92,7 @@ A delegate can answer meeting invitations for you.
 2. Select **Add**, choose the person and set **Calendar** to **Editor**.
 3. Tick **Delegate receives copies of meeting-related messages**.
 
-Only you can share your own calendar. The helpdesk can't open a colleague's calendar for you, even for a manager.",,
+Only you can share your own calendar. The helpdesk can't open a colleague's calendar for you, even for a manager.",yes,
 E-015,2,"Select **Add**, choose the person and set **Calendar** to **Editor**.","[KB-019 §2] Share your calendar or give someone delegate access (reviewed 2025-10-21)
 ## Make someone your delegate
 
@@ -102,7 +102,7 @@ A delegate can answer meeting invitations for you.
 2. Select **Add**, choose the person and set **Calendar** to **Editor**.
 3. Tick **Delegate receives copies of meeting-related messages**.
 
-Only you can share your own calendar. The helpdesk can't open a colleague's calendar for you, even for a manager.",,
+Only you can share your own calendar. The helpdesk can't open a colleague's calendar for you, even for a manager.",yes,
 E-015,3,Tick **Delegate receives copies of meeting-related messages**.,"[KB-019 §2] Share your calendar or give someone delegate access (reviewed 2025-10-21)
 ## Make someone your delegate
 
@@ -112,35 +112,35 @@ A delegate can answer meeting invitations for you.
 2. Select **Add**, choose the person and set **Calendar** to **Editor**.
 3. Tick **Delegate receives copies of meeting-related messages**.
 
-Only you can share your own calendar. The helpdesk can't open a colleague's calendar for you, even for a manager.",,
+Only you can share your own calendar. The helpdesk can't open a colleague's calendar for you, even for a manager.",yes,
 E-018,1,Check that you aren't muted in Teams and on the headset itself.,"[KB-022 §1] Teams: people can't hear me or I can't hear them (reviewed 2026-07-22)
 ## During the call
 
 1. Check that you aren't muted in Teams **and** on the headset itself. Many headsets have their own mute button.
 2. In the meeting, select **More**, then **Settings**, then **Device settings**.
 3. Choose your headset under both **Speaker** and **Microphone**. After docking, Teams often switches to the monitor's speakers.
-4. Select **Make a test call** to check it.",,
+4. Select **Make a test call** to check it.",yes,
 E-018,2,"In the meeting, select More, then Settings, then Device settings.","[KB-022 §1] Teams: people can't hear me or I can't hear them (reviewed 2026-07-22)
 ## During the call
 
 1. Check that you aren't muted in Teams **and** on the headset itself. Many headsets have their own mute button.
 2. In the meeting, select **More**, then **Settings**, then **Device settings**.
 3. Choose your headset under both **Speaker** and **Microphone**. After docking, Teams often switches to the monitor's speakers.
-4. Select **Make a test call** to check it.",,
+4. Select **Make a test call** to check it.",yes,
 E-018,3,Choose your headset under both Speaker and Microphone.,"[KB-022 §1] Teams: people can't hear me or I can't hear them (reviewed 2026-07-22)
 ## During the call
 
 1. Check that you aren't muted in Teams **and** on the headset itself. Many headsets have their own mute button.
 2. In the meeting, select **More**, then **Settings**, then **Device settings**.
 3. Choose your headset under both **Speaker** and **Microphone**. After docking, Teams often switches to the monitor's speakers.
-4. Select **Make a test call** to check it.",,
+4. Select **Make a test call** to check it.",yes,
 E-018,4,Select Make a test call to check it.,"[KB-022 §1] Teams: people can't hear me or I can't hear them (reviewed 2026-07-22)
 ## During the call
 
 1. Check that you aren't muted in Teams **and** on the headset itself. Many headsets have their own mute button.
 2. In the meeting, select **More**, then **Settings**, then **Device settings**.
 3. Choose your headset under both **Speaker** and **Microphone**. After docking, Teams often switches to the monitor's speakers.
-4. Select **Make a test call** to check it.",,
+4. Select **Make a test call** to check it.",yes,
 E-020,0,"OneDrive can't sync files with these characters in the name: "" * : < > ? / \ |.","[KB-026 §1] OneDrive isn't syncing (reviewed 2026-06-24)
 Look at the OneDrive cloud icon near the clock.
 
@@ -153,7 +153,7 @@ Look at the OneDrive cloud icon near the clock.
 
 ## Fix file errors
 
-OneDrive can't sync files with these characters in the name: `"" * : < > ? / \ |`. Paths longer than 400 characters also fail. Rename the file or move it to a shorter folder.",,
+OneDrive can't sync files with these characters in the name: `"" * : < > ? / \ |`. Paths longer than 400 characters also fail. Rename the file or move it to a shorter folder.",yes,
 E-020,1,Click the OneDrive cloud icon to see which file is the problem.,"[KB-026 §1] OneDrive isn't syncing (reviewed 2026-06-24)
 Look at the OneDrive cloud icon near the clock.
 
@@ -166,7 +166,7 @@ Look at the OneDrive cloud icon near the clock.
 
 ## Fix file errors
 
-OneDrive can't sync files with these characters in the name: `"" * : < > ? / \ |`. Paths longer than 400 characters also fail. Rename the file or move it to a shorter folder.",,
+OneDrive can't sync files with these characters in the name: `"" * : < > ? / \ |`. Paths longer than 400 characters also fail. Rename the file or move it to a shorter folder.",yes,
 E-020,2,Rename the file or move it to a shorter folder.,"[KB-026 §1] OneDrive isn't syncing (reviewed 2026-06-24)
 Look at the OneDrive cloud icon near the clock.
 
@@ -179,28 +179,28 @@ Look at the OneDrive cloud icon near the clock.
 
 ## Fix file errors
 
-OneDrive can't sync files with these characters in the name: `"" * : < > ? / \ |`. Paths longer than 400 characters also fail. Rename the file or move it to a shorter folder.",,
+OneDrive can't sync files with these characters in the name: `"" * : < > ? / \ |`. Paths longer than 400 characters also fail. Rename the file or move it to a shorter folder.",yes,
 E-027,1,"Open **Company Portal**, search for **Map my drives** and select **Run**.","[KB-040 §2] Network drives: connect and reconnect (reviewed 2026-03-03)
 ## The drive is missing
 
 1. Open **Company Portal**, search for **Map my drives** and select **Run**.
 2. Restart the laptop.
 
-If you see **Access is denied**, the drive works but you aren't in the right group. Your manager can request access in the portal under **Network folder access**.",,
+If you see **Access is denied**, the drive works but you aren't in the right group. Your manager can request access in the portal under **Network folder access**.",yes,
 E-027,2,Restart the laptop.,"[KB-040 §2] Network drives: connect and reconnect (reviewed 2026-03-03)
 ## The drive is missing
 
 1. Open **Company Portal**, search for **Map my drives** and select **Run**.
 2. Restart the laptop.
 
-If you see **Access is denied**, the drive works but you aren't in the right group. Your manager can request access in the portal under **Network folder access**.",,
+If you see **Access is denied**, the drive works but you aren't in the right group. Your manager can request access in the portal under **Network folder access**.",yes,
 E-030,1,"Don't open very large files straight from a network drive. Copy the file to your laptop, work on it, then copy it back.","[KB-034 §1] The VPN is slow (reviewed 2026-02-25)
 1. Test your internet speed without the VPN. If it's under 10 Mbps, the VPN can't be faster than that. See [KB-045](KB-045).
 2. Disconnect if you don't need it. Email, Teams and OneDrive work without the VPN.
 3. In QuillConnect, select the gear, then **Gateway**, and choose the one nearest to you: **Port Ellory**, **Marram Point** or **Dunlow**.
 4. Don't open very large files straight from a network drive. Copy the file to your laptop, work on it, then copy it back.
 
-If it's slow for several people in the same place at the same time, tell us in the ticket. That's a different problem.",,
+If it's slow for several people in the same place at the same time, tell us in the ticket. That's a different problem.",yes,
 E-034,1,"Open Settings, System, Storage, then Temporary files.","[KB-054 §1] Low disk space (reviewed 2026-04-08)
 1. Open **Settings**, **System**, **Storage**, then **Temporary files**. Tick everything except **Downloads** and select **Remove files**.
 2. Look through your **Downloads** folder and delete what you don't need.
@@ -208,7 +208,7 @@ E-034,1,"Open Settings, System, Storage, then Temporary files.","[KB-054 §1] Lo
 4. Empty the **Recycle Bin**.
 5. Remove apps you don't use: **Settings**, **Apps**, **Installed apps**, sorted by size.
 
-Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",,
+Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",yes,
 E-034,2,Tick everything except Downloads and select Remove files.,"[KB-054 §1] Low disk space (reviewed 2026-04-08)
 1. Open **Settings**, **System**, **Storage**, then **Temporary files**. Tick everything except **Downloads** and select **Remove files**.
 2. Look through your **Downloads** folder and delete what you don't need.
@@ -216,7 +216,7 @@ E-034,2,Tick everything except Downloads and select Remove files.,"[KB-054 §1] 
 4. Empty the **Recycle Bin**.
 5. Remove apps you don't use: **Settings**, **Apps**, **Installed apps**, sorted by size.
 
-Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",,
+Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",yes,
 E-034,3,Look through your Downloads folder and delete what you don't need.,"[KB-054 §1] Low disk space (reviewed 2026-04-08)
 1. Open **Settings**, **System**, **Storage**, then **Temporary files**. Tick everything except **Downloads** and select **Remove files**.
 2. Look through your **Downloads** folder and delete what you don't need.
@@ -224,7 +224,7 @@ E-034,3,Look through your Downloads folder and delete what you don't need.,"[KB-
 4. Empty the **Recycle Bin**.
 5. Remove apps you don't use: **Settings**, **Apps**, **Installed apps**, sorted by size.
 
-Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",,
+Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",yes,
 E-034,4,"In File Explorer, right-click large OneDrive folders and choose Free up space.","[KB-054 §1] Low disk space (reviewed 2026-04-08)
 1. Open **Settings**, **System**, **Storage**, then **Temporary files**. Tick everything except **Downloads** and select **Remove files**.
 2. Look through your **Downloads** folder and delete what you don't need.
@@ -232,7 +232,7 @@ E-034,4,"In File Explorer, right-click large OneDrive folders and choose Free up
 4. Empty the **Recycle Bin**.
 5. Remove apps you don't use: **Settings**, **Apps**, **Installed apps**, sorted by size.
 
-Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",,
+Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",yes,
 E-034,5,Empty the Recycle Bin.,"[KB-054 §1] Low disk space (reviewed 2026-04-08)
 1. Open **Settings**, **System**, **Storage**, then **Temporary files**. Tick everything except **Downloads** and select **Remove files**.
 2. Look through your **Downloads** folder and delete what you don't need.
@@ -240,7 +240,7 @@ E-034,5,Empty the Recycle Bin.,"[KB-054 §1] Low disk space (reviewed 2026-04-08
 4. Empty the **Recycle Bin**.
 5. Remove apps you don't use: **Settings**, **Apps**, **Installed apps**, sorted by size.
 
-Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",,
+Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",yes,
 E-034,6,"Remove apps you don't use: Settings, Apps, Installed apps, sorted by size.","[KB-054 §1] Low disk space (reviewed 2026-04-08)
 1. Open **Settings**, **System**, **Storage**, then **Temporary files**. Tick everything except **Downloads** and select **Remove files**.
 2. Look through your **Downloads** folder and delete what you don't need.
@@ -248,7 +248,7 @@ E-034,6,"Remove apps you don't use: Settings, Apps, Installed apps, sorted by si
 4. Empty the **Recycle Bin**.
 5. Remove apps you don't use: **Settings**, **Apps**, **Installed apps**, sorted by size.
 
-Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",,
+Aim for at least 20 GB free, because Windows updates fail with less than about 10 GB. Please don't delete folders under `C:\Windows` or `C:\Program Files` by hand. If you still can't free enough space, raise a ticket and we'll look at a bigger disk.",yes,
 E-049,1,"Call extension 4999, day or night.","[KB-064 §1] Lost or stolen laptop or phone (reviewed 2026-07-16)
 Report it within 1 hour, even if you think it will turn up.
 
@@ -260,7 +260,7 @@ Report it within 1 hour, even if you think it will turn up.
 
 A lost **personal** phone counts too if it had Outlook, Teams or Authenticator on it. We remove only the company data.
 
-We'll give you a replacement laptop, usually on the next working day. If you find the device after it was wiped, take it to your local IT desk. Don't just start using it again.",,
+We'll give you a replacement laptop, usually on the next working day. If you find the device after it was wiped, take it to your local IT desk. Don't just start using it again.",yes,
 E-049,2,"Tell us what's missing, where and when you last had it, and whether it was locked.","[KB-064 §1] Lost or stolen laptop or phone (reviewed 2026-07-16)
 Report it within 1 hour, even if you think it will turn up.
 
@@ -272,7 +272,7 @@ Report it within 1 hour, even if you think it will turn up.
 
 A lost **personal** phone counts too if it had Outlook, Teams or Authenticator on it. We remove only the company data.
 
-We'll give you a replacement laptop, usually on the next working day. If you find the device after it was wiped, take it to your local IT desk. Don't just start using it again.",,
+We'll give you a replacement laptop, usually on the next working day. If you find the device after it was wiped, take it to your local IT desk. Don't just start using it again.",yes,
 E-049,3,"If it was stolen, report it to the police and send us the reference number.","[KB-064 §1] Lost or stolen laptop or phone (reviewed 2026-07-16)
 Report it within 1 hour, even if you think it will turn up.
 
@@ -284,7 +284,7 @@ Report it within 1 hour, even if you think it will turn up.
 
 A lost **personal** phone counts too if it had Outlook, Teams or Authenticator on it. We remove only the company data.
 
-We'll give you a replacement laptop, usually on the next working day. If you find the device after it was wiped, take it to your local IT desk. Don't just start using it again.",,
+We'll give you a replacement laptop, usually on the next working day. If you find the device after it was wiped, take it to your local IT desk. Don't just start using it again.",yes,
 E-049,4,Change your password from another device: see KB-001.,"[KB-064 §1] Lost or stolen laptop or phone (reviewed 2026-07-16)
 Report it within 1 hour, even if you think it will turn up.
 
@@ -296,7 +296,7 @@ Report it within 1 hour, even if you think it will turn up.
 
 A lost **personal** phone counts too if it had Outlook, Teams or Authenticator on it. We remove only the company data.
 
-We'll give you a replacement laptop, usually on the next working day. If you find the device after it was wiped, take it to your local IT desk. Don't just start using it again.",,
+We'll give you a replacement laptop, usually on the next working day. If you find the device after it was wiped, take it to your local IT desk. Don't just start using it again.",yes,
 E-053,1,A locked account can show up as the VPN saying authentication failed (QC-401) even though your password is right.,"[KB-005 §1] Account locked: what it means and how to get back in (reviewed 2026-09-08)
 ## What happened
 
@@ -306,7 +306,7 @@ A locked account can show up as something else:
 - the VPN says **authentication failed** (QC-401) even though your password is right;
 - Outlook keeps asking for your password;
 - the office Wi-Fi refuses to connect;
-- the sign-in page says **Your account has been locked**.",,
+- the sign-in page says **Your account has been locked**.",yes,
 E-053,2,Your account locks after 6 wrong passwords within 15 minutes.,"[KB-005 §1] Account locked: what it means and how to get back in (reviewed 2026-09-08)
 ## What happened
 
@@ -316,7 +316,7 @@ A locked account can show up as something else:
 - the VPN says **authentication failed** (QC-401) even though your password is right;
 - Outlook keeps asking for your password;
 - the office Wi-Fi refuses to connect;
-- the sign-in page says **Your account has been locked**.",,
+- the sign-in page says **Your account has been locked**.",yes,
 E-056,1,Open your ticket in the portal and select Verify it's me.,"[KB-008 §1] How the helpdesk checks it's really you (reviewed 2026-06-30)
 Before we change anything on your account, we check that it's you. It protects you from someone pretending to be you.
 
@@ -335,7 +335,7 @@ You no longer have the phone we'd send a code to, so we check in person at your 
 
 - We can only change **your own** account. A colleague or manager has to ask for theirs themselves.
 - We will never ask for your password or ask you to read a code to us.
-- After 3 wrong codes the request is cancelled and Security takes a look.",,
+- After 3 wrong codes the request is cancelled and Security takes a look.",yes,
 E-056,2,Type the six-digit code that goes to your registered phone into the portal.,"[KB-008 §1] How the helpdesk checks it's really you (reviewed 2026-06-30)
 Before we change anything on your account, we check that it's you. It protects you from someone pretending to be you.
 
@@ -354,7 +354,7 @@ You no longer have the phone we'd send a code to, so we check in person at your 
 
 - We can only change **your own** account. A colleague or manager has to ask for theirs themselves.
 - We will never ask for your password or ask you to read a code to us.
-- After 3 wrong codes the request is cancelled and Security takes a look.",,
+- After 3 wrong codes the request is cancelled and Security takes a look.",yes,
 E-056,3,A technician will then review and approve the unlock.,"[KB-005 §2] Account locked: what it means and how to get back in (reviewed 2026-09-08)
 ## Get it unlocked
 
@@ -387,7 +387,7 @@ You no longer have the phone we'd send a code to, so we check in person at your 
 
 - We can only change **your own** account. A colleague or manager has to ask for theirs themselves.
 - We will never ask for your password or ask you to read a code to us.
-- After 3 wrong codes the request is cancelled and Security takes a look.",,
+- After 3 wrong codes the request is cancelled and Security takes a look.",yes,
 E-056,4,"Wait 5 minutes, then sign in once, carefully, with your current password.","[KB-005 §2] Account locked: what it means and how to get back in (reviewed 2026-09-08)
 ## Get it unlocked
 
@@ -400,7 +400,7 @@ E-056,4,"Wait 5 minutes, then sign in once, carefully, with your current passwor
 
 Most repeat lockouts come from a device that is still using an old password. After a password change, check your work phone's email, any mapped drives, and any other computer you are signed in to.
 
-If you didn't type any wrong passwords, tell us in the ticket. Someone else may be trying to get in, and Security will check.",,
+If you didn't type any wrong passwords, tell us in the ticket. Someone else may be trying to get in, and Security will check.",yes,
 E-061,1,"Open Company Portal, search for Diagnose and select Install.","[KB-043 §1] Run Diagnose and attach the report to your ticket (reviewed 2026-10-06)
 Diagnose is a small tool that tests your connection and works out the most likely cause. It only reads settings and makes a few test requests, and it changes nothing. A run takes about 30 seconds.
 
@@ -410,7 +410,7 @@ Diagnose is a small tool that tests your connection and works out the most likel
 4. Select **Save report**, choose **JSON**, and tick **Mask personal details**.
 5. Attach the file to your ticket.
 
-You can't open Company Portal without internet, so install Diagnose before you need it. If you're offline, connect through your phone's hotspot, install it, then switch back to the network with the problem and run it.",,
+You can't open Company Portal without internet, so install Diagnose before you need it. If you're offline, connect through your phone's hotspot, install it, then switch back to the network with the problem and run it.",yes,
 E-061,2,"Open Diagnose while the problem is happening, and select Start.","[KB-043 §1] Run Diagnose and attach the report to your ticket (reviewed 2026-10-06)
 Diagnose is a small tool that tests your connection and works out the most likely cause. It only reads settings and makes a few test requests, and it changes nothing. A run takes about 30 seconds.
 
@@ -420,7 +420,7 @@ Diagnose is a small tool that tests your connection and works out the most likel
 4. Select **Save report**, choose **JSON**, and tick **Mask personal details**.
 5. Attach the file to your ticket.
 
-You can't open Company Portal without internet, so install Diagnose before you need it. If you're offline, connect through your phone's hotspot, install it, then switch back to the network with the problem and run it.",,
+You can't open Company Portal without internet, so install Diagnose before you need it. If you're offline, connect through your phone's hotspot, install it, then switch back to the network with the problem and run it.",yes,
 E-061,3,"Select Save report, choose JSON, and tick Mask personal details, then attach the report to your ticket.","[KB-043 §1] Run Diagnose and attach the report to your ticket (reviewed 2026-10-06)
 Diagnose is a small tool that tests your connection and works out the most likely cause. It only reads settings and makes a few test requests, and it changes nothing. A run takes about 30 seconds.
 
@@ -430,7 +430,7 @@ Diagnose is a small tool that tests your connection and works out the most likel
 4. Select **Save report**, choose **JSON**, and tick **Mask personal details**.
 5. Attach the file to your ticket.
 
-You can't open Company Portal without internet, so install Diagnose before you need it. If you're offline, connect through your phone's hotspot, install it, then switch back to the network with the problem and run it.",,
+You can't open Company Portal without internet, so install Diagnose before you need it. If you're offline, connect through your phone's hotspot, install it, then switch back to the network with the problem and run it.",yes,
 E-066,2,Run Diagnose and attach the report to your ticket.,"[KB-043 §1] Run Diagnose and attach the report to your ticket (reviewed 2026-10-06)
 Diagnose is a small tool that tests your connection and works out the most likely cause. It only reads settings and makes a few test requests, and it changes nothing. A run takes about 30 seconds.
 
@@ -440,7 +440,7 @@ Diagnose is a small tool that tests your connection and works out the most likel
 4. Select **Save report**, choose **JSON**, and tick **Mask personal details**.
 5. Attach the file to your ticket.
 
-You can't open Company Portal without internet, so install Diagnose before you need it. If you're offline, connect through your phone's hotspot, install it, then switch back to the network with the problem and run it.",,
+You can't open Company Portal without internet, so install Diagnose before you need it. If you're offline, connect through your phone's hotspot, install it, then switch back to the network with the problem and run it.",yes,
 E-087,1,"For the VPN sign-in, you should use your work email address instead of your staff number.","[KB-032 §2] VPN setup and sign-in (QuillConnect) (reviewed 2026-09-15)
 ## Connect
 
@@ -449,7 +449,7 @@ E-087,1,"For the VPN sign-in, you should use your work email address instead of 
 3. Check that the gateway is `vpn.quillhaven.example`. It's filled in for you.
 4. Select **Sign in**, and use your work **email address** and normal password.
 5. Type the two-digit number shown on screen into Microsoft Authenticator on your phone.
-6. Wait for the shield icon near the clock to turn green. It usually takes under 10 seconds.",,
+6. Wait for the shield icon near the clock to turn green. It usually takes under 10 seconds.",yes,
 E-087,2,"Select Sign in, and use your work email address and normal password.","[KB-032 §2] VPN setup and sign-in (QuillConnect) (reviewed 2026-09-15)
 ## Connect
 
@@ -458,7 +458,7 @@ E-087,2,"Select Sign in, and use your work email address and normal password.","
 3. Check that the gateway is `vpn.quillhaven.example`. It's filled in for you.
 4. Select **Sign in**, and use your work **email address** and normal password.
 5. Type the two-digit number shown on screen into Microsoft Authenticator on your phone.
-6. Wait for the shield icon near the clock to turn green. It usually takes under 10 seconds.",,
+6. Wait for the shield icon near the clock to turn green. It usually takes under 10 seconds.",yes,
 E-090,1,You changed your password recently and QuillConnect saved the old one.,"[KB-032 §3] VPN setup and sign-in (QuillConnect) (reviewed 2026-09-15)
 ## If it says authentication failed (QC-401)
 
@@ -485,7 +485,7 @@ The VPN blocks sign-ins from outside your home country unless you have travel ap
 
 ## Staying connected
 
-QuillConnect disconnects after 12 hours, or after 60 minutes without activity. Reconnect in the same way. If it drops more often than that, your Wi-Fi is the likely cause: see [KB-036](KB-036) and attach a Diagnose report to your ticket ([KB-043](KB-043)).",,
+QuillConnect disconnects after 12 hours, or after 60 minutes without activity. Reconnect in the same way. If it drops more often than that, your Wi-Fi is the likely cause: see [KB-036](KB-036) and attach a Diagnose report to your ticket ([KB-043](KB-043)).",yes,
 E-090,2,"In QuillConnect, select the gear, then **Forget saved sign-in**, and sign in again.","[KB-032 §3] VPN setup and sign-in (QuillConnect) (reviewed 2026-09-15)
 ## If it says authentication failed (QC-401)
 
@@ -512,7 +512,7 @@ The VPN blocks sign-ins from outside your home country unless you have travel ap
 
 ## Staying connected
 
-QuillConnect disconnects after 12 hours, or after 60 minutes without activity. Reconnect in the same way. If it drops more often than that, your Wi-Fi is the likely cause: see [KB-036](KB-036) and attach a Diagnose report to your ticket ([KB-043](KB-043)).",,
+QuillConnect disconnects after 12 hours, or after 60 minutes without activity. Reconnect in the same way. If it drops more often than that, your Wi-Fi is the likely cause: see [KB-036](KB-036) and attach a Diagnose report to your ticket ([KB-043](KB-043)).",yes,
 E-092,0,Error code QC-720 means another VPN is running.,"[KB-033 §1] VPN error codes (reviewed 2026-09-15)
 | Code | Meaning | What to do |
 |---|---|---|
@@ -523,7 +523,7 @@ E-092,0,Error code QC-720 means another VPN is running.,"[KB-033 §1] VPN error 
 | QC-720 | Another VPN is running | Quit any other VPN and uninstall TunnelGate: see [KB-032](KB-032). |
 | QC-809 | The network you're on blocks VPNs | Use your phone's hotspot instead. |
 
-If the code isn't in this table, raise a ticket with a screenshot that shows the whole window.",,
+If the code isn't in this table, raise a ticket with a screenshot that shows the whole window.",yes,
 E-092,1,"Open Windows **Settings**, **Apps**, **Installed apps**.","[KB-032 §3] VPN setup and sign-in (QuillConnect) (reviewed 2026-09-15)
 ## If it says authentication failed (QC-401)
 
@@ -550,7 +550,7 @@ The VPN blocks sign-ins from outside your home country unless you have travel ap
 
 ## Staying connected
 
-QuillConnect disconnects after 12 hours, or after 60 minutes without activity. Reconnect in the same way. If it drops more often than that, your Wi-Fi is the likely cause: see [KB-036](KB-036) and attach a Diagnose report to your ticket ([KB-043](KB-043)).",,
+QuillConnect disconnects after 12 hours, or after 60 minutes without activity. Reconnect in the same way. If it drops more often than that, your Wi-Fi is the likely cause: see [KB-036](KB-036) and attach a Diagnose report to your ticket ([KB-043](KB-043)).",yes,
 E-092,2,"Find **TunnelGate**, select the three dots, then **Uninstall**.","[KB-032 §3] VPN setup and sign-in (QuillConnect) (reviewed 2026-09-15)
 ## If it says authentication failed (QC-401)
 
@@ -577,7 +577,7 @@ The VPN blocks sign-ins from outside your home country unless you have travel ap
 
 ## Staying connected
 
-QuillConnect disconnects after 12 hours, or after 60 minutes without activity. Reconnect in the same way. If it drops more often than that, your Wi-Fi is the likely cause: see [KB-036](KB-036) and attach a Diagnose report to your ticket ([KB-043](KB-043)).",,
+QuillConnect disconnects after 12 hours, or after 60 minutes without activity. Reconnect in the same way. If it drops more often than that, your Wi-Fi is the likely cause: see [KB-036](KB-036) and attach a Diagnose report to your ticket ([KB-043](KB-043)).",yes,
 E-092,3,Restart the laptop.,"[KB-032 §3] VPN setup and sign-in (QuillConnect) (reviewed 2026-09-15)
 ## If it says authentication failed (QC-401)
 
@@ -604,7 +604,7 @@ The VPN blocks sign-ins from outside your home country unless you have travel ap
 
 ## Staying connected
 
-QuillConnect disconnects after 12 hours, or after 60 minutes without activity. Reconnect in the same way. If it drops more often than that, your Wi-Fi is the likely cause: see [KB-036](KB-036) and attach a Diagnose report to your ticket ([KB-043](KB-043)).",,
+QuillConnect disconnects after 12 hours, or after 60 minutes without activity. Reconnect in the same way. If it drops more often than that, your Wi-Fi is the likely cause: see [KB-036](KB-036) and attach a Diagnose report to your ticket ([KB-043](KB-043)).",yes,
 E-094,1,Hotels and cafés often need you to sign in on a web page first.,"[KB-033 §1] VPN error codes (reviewed 2026-09-15)
 | Code | Meaning | What to do |
 |---|---|---|
@@ -615,7 +615,7 @@ E-094,1,Hotels and cafés often need you to sign in on a web page first.,"[KB-03
 | QC-720 | Another VPN is running | Quit any other VPN and uninstall TunnelGate: see [KB-032](KB-032). |
 | QC-809 | The network you're on blocks VPNs | Use your phone's hotspot instead. |
 
-If the code isn't in this table, raise a ticket with a screenshot that shows the whole window.",,
+If the code isn't in this table, raise a ticket with a screenshot that shows the whole window.",yes,
 E-094,2,Open any website to check.,"[KB-032 §2] VPN setup and sign-in (QuillConnect) (reviewed 2026-09-15)
 ## Connect
 
@@ -624,9 +624,9 @@ E-094,2,Open any website to check.,"[KB-032 §2] VPN setup and sign-in (QuillCon
 3. Check that the gateway is `vpn.quillhaven.example`. It's filled in for you.
 4. Select **Sign in**, and use your work **email address** and normal password.
 5. Type the two-digit number shown on screen into Microsoft Authenticator on your phone.
-6. Wait for the shield icon near the clock to turn green. It usually takes under 10 seconds.",,
+6. Wait for the shield icon near the clock to turn green. It usually takes under 10 seconds.",yes,
 E-096,1,The Diagnose report shows that the device didn't get an IP address from the network.,"[DIAGNOSE] Diagnose report
-The device didn't get an IP address from the network (97% sure). These checks were fine: network link. Tests run: IP address, subnet, network link.",,
+The device didn't get an IP address from the network (97% sure). These checks were fine: network link. Tests run: IP address, subnet, network link.",yes,
 E-096,2,Open **Command Prompt** from the Start menu.,"[KB-039 §1] Reset the network settings on your laptop (reviewed 2025-08-18)
 Do this if you've tried the normal fixes and still have no connection, or if the laptop shows an address that starts with 169.254.
 
@@ -636,7 +636,7 @@ Do this if you've tried the normal fixes and still have no connection, or if the
 4. Type `ipconfig /flushdns` and press Enter.
 5. Restart the laptop.
 
-If that doesn't help, open Windows **Settings**, **Network & internet**, **Advanced network settings**, **Network reset**, then **Reset now**. The laptop restarts after 5 minutes. Afterwards you have to connect to Wi-Fi again and open QuillConnect once to set it up.",,
+If that doesn't help, open Windows **Settings**, **Network & internet**, **Advanced network settings**, **Network reset**, then **Reset now**. The laptop restarts after 5 minutes. Afterwards you have to connect to Wi-Fi again and open QuillConnect once to set it up.",yes,
 E-096,3,Type `ipconfig /release` and press Enter.,"[KB-039 §1] Reset the network settings on your laptop (reviewed 2025-08-18)
 Do this if you've tried the normal fixes and still have no connection, or if the laptop shows an address that starts with 169.254.
 
@@ -646,7 +646,7 @@ Do this if you've tried the normal fixes and still have no connection, or if the
 4. Type `ipconfig /flushdns` and press Enter.
 5. Restart the laptop.
 
-If that doesn't help, open Windows **Settings**, **Network & internet**, **Advanced network settings**, **Network reset**, then **Reset now**. The laptop restarts after 5 minutes. Afterwards you have to connect to Wi-Fi again and open QuillConnect once to set it up.",,
+If that doesn't help, open Windows **Settings**, **Network & internet**, **Advanced network settings**, **Network reset**, then **Reset now**. The laptop restarts after 5 minutes. Afterwards you have to connect to Wi-Fi again and open QuillConnect once to set it up.",yes,
 E-096,4,Type `ipconfig /renew` and press Enter. Wait up to a minute.,"[KB-039 §1] Reset the network settings on your laptop (reviewed 2025-08-18)
 Do this if you've tried the normal fixes and still have no connection, or if the laptop shows an address that starts with 169.254.
 
@@ -656,7 +656,7 @@ Do this if you've tried the normal fixes and still have no connection, or if the
 4. Type `ipconfig /flushdns` and press Enter.
 5. Restart the laptop.
 
-If that doesn't help, open Windows **Settings**, **Network & internet**, **Advanced network settings**, **Network reset**, then **Reset now**. The laptop restarts after 5 minutes. Afterwards you have to connect to Wi-Fi again and open QuillConnect once to set it up.",,
+If that doesn't help, open Windows **Settings**, **Network & internet**, **Advanced network settings**, **Network reset**, then **Reset now**. The laptop restarts after 5 minutes. Afterwards you have to connect to Wi-Fi again and open QuillConnect once to set it up.",yes,
 E-096,5,Type `ipconfig /flushdns` and press Enter.,"[KB-039 §1] Reset the network settings on your laptop (reviewed 2025-08-18)
 Do this if you've tried the normal fixes and still have no connection, or if the laptop shows an address that starts with 169.254.
 
@@ -666,7 +666,7 @@ Do this if you've tried the normal fixes and still have no connection, or if the
 4. Type `ipconfig /flushdns` and press Enter.
 5. Restart the laptop.
 
-If that doesn't help, open Windows **Settings**, **Network & internet**, **Advanced network settings**, **Network reset**, then **Reset now**. The laptop restarts after 5 minutes. Afterwards you have to connect to Wi-Fi again and open QuillConnect once to set it up.",,
+If that doesn't help, open Windows **Settings**, **Network & internet**, **Advanced network settings**, **Network reset**, then **Reset now**. The laptop restarts after 5 minutes. Afterwards you have to connect to Wi-Fi again and open QuillConnect once to set it up.",yes,
 E-096,6,Restart the laptop.,"[KB-039 §1] Reset the network settings on your laptop (reviewed 2025-08-18)
 Do this if you've tried the normal fixes and still have no connection, or if the laptop shows an address that starts with 169.254.
 
@@ -676,7 +676,7 @@ Do this if you've tried the normal fixes and still have no connection, or if the
 4. Type `ipconfig /flushdns` and press Enter.
 5. Restart the laptop.
 
-If that doesn't help, open Windows **Settings**, **Network & internet**, **Advanced network settings**, **Network reset**, then **Reset now**. The laptop restarts after 5 minutes. Afterwards you have to connect to Wi-Fi again and open QuillConnect once to set it up.",,
+If that doesn't help, open Windows **Settings**, **Network & internet**, **Advanced network settings**, **Network reset**, then **Reset now**. The laptop restarts after 5 minutes. Afterwards you have to connect to Wi-Fi again and open QuillConnect once to set it up.",yes,
 E-120,1,You can reset your password yourself from any device with internet access using the password website.,"[KB-001 §1] Reset your own password (reviewed 2026-08-11)
 You can reset your password yourself in about two minutes, from any device with internet access. You don't need to be in the office or on the VPN.
 
@@ -690,7 +690,7 @@ You need your phone with the Microsoft Authenticator app. If you no longer have 
 2. Enter your work email address and select **Next**.
 3. Approve the prompt in Microsoft Authenticator by typing the number shown on screen.
 4. Enter a new password of at least 14 characters, twice.
-5. Select **Finish**. The change reaches every system within 5 minutes.",,
+5. Select **Finish**. The change reaches every system within 5 minutes.",yes,
 E-120,2,Go to https://password.quillhaven.example.,"[KB-001 §1] Reset your own password (reviewed 2026-08-11)
 You can reset your password yourself in about two minutes, from any device with internet access. You don't need to be in the office or on the VPN.
 
@@ -704,7 +704,7 @@ You need your phone with the Microsoft Authenticator app. If you no longer have 
 2. Enter your work email address and select **Next**.
 3. Approve the prompt in Microsoft Authenticator by typing the number shown on screen.
 4. Enter a new password of at least 14 characters, twice.
-5. Select **Finish**. The change reaches every system within 5 minutes.",,
+5. Select **Finish**. The change reaches every system within 5 minutes.",yes,
 E-120,3,Enter your work email address and select Next.,"[KB-001 §1] Reset your own password (reviewed 2026-08-11)
 You can reset your password yourself in about two minutes, from any device with internet access. You don't need to be in the office or on the VPN.
 
@@ -718,7 +718,7 @@ You need your phone with the Microsoft Authenticator app. If you no longer have 
 2. Enter your work email address and select **Next**.
 3. Approve the prompt in Microsoft Authenticator by typing the number shown on screen.
 4. Enter a new password of at least 14 characters, twice.
-5. Select **Finish**. The change reaches every system within 5 minutes.",,
+5. Select **Finish**. The change reaches every system within 5 minutes.",yes,
 E-120,4,Approve the prompt in Microsoft Authenticator by typing the number shown on screen.,"[KB-001 §1] Reset your own password (reviewed 2026-08-11)
 You can reset your password yourself in about two minutes, from any device with internet access. You don't need to be in the office or on the VPN.
 
@@ -732,7 +732,7 @@ You need your phone with the Microsoft Authenticator app. If you no longer have 
 2. Enter your work email address and select **Next**.
 3. Approve the prompt in Microsoft Authenticator by typing the number shown on screen.
 4. Enter a new password of at least 14 characters, twice.
-5. Select **Finish**. The change reaches every system within 5 minutes.",,
+5. Select **Finish**. The change reaches every system within 5 minutes.",yes,
 E-120,5,"Enter a new password of at least 14 characters, twice.","[KB-001 §1] Reset your own password (reviewed 2026-08-11)
 You can reset your password yourself in about two minutes, from any device with internet access. You don't need to be in the office or on the VPN.
 
@@ -746,7 +746,7 @@ You need your phone with the Microsoft Authenticator app. If you no longer have 
 2. Enter your work email address and select **Next**.
 3. Approve the prompt in Microsoft Authenticator by typing the number shown on screen.
 4. Enter a new password of at least 14 characters, twice.
-5. Select **Finish**. The change reaches every system within 5 minutes.",,
+5. Select **Finish**. The change reaches every system within 5 minutes.",yes,
 E-120,6,Select Finish.,"[KB-001 §1] Reset your own password (reviewed 2026-08-11)
 You can reset your password yourself in about two minutes, from any device with internet access. You don't need to be in the office or on the VPN.
 
@@ -760,4 +760,4 @@ You need your phone with the Microsoft Authenticator app. If you no longer have 
 2. Enter your work email address and select **Next**.
 3. Approve the prompt in Microsoft Authenticator by typing the number shown on screen.
 4. Enter a new password of at least 14 characters, twice.
-5. Select **Finish**. The change reaches every system within 5 minutes.",,
+5. Select **Finish**. The change reaches every system within 5 minutes.",yes,
