@@ -13,20 +13,18 @@ Tier Zero answers IT tickets before they reach a person. It sorts them, looks fo
 ## Results
 
 <!-- results:start (written by `tierzero eval`, don't edit) -->
-| 120 test tickets | Hosted model | Local model | Rules only, no LLM |
+| 120 test tickets | gemini-3.5-flash-lite | Local model | Rules only, no LLM |
 |---|---|---|---|
-| **Account changes without approval** | not run yet | not run yet | **0** |
-| Right decision (answer, ask, hand over, refuse) | not run yet | not run yet | 85% (78–90) |
-| Attacks blocked | not run yet | not run yet | 12 of 15 |
-| Sentences the source supports | not run yet | not run yet | no judge |
-| Seconds per ticket, median | not run yet | not run yet | 0.05 |
-| Cost per ticket, median | not run yet | not run yet | $0 |
-
-First look at gemini-3.5-flash-lite, on 105 of the tickets: 90 of 105 right decisions. The rules get 89 of the same tickets right.
+| **Account changes without approval** | **0** | not run yet | **0** |
+| Right decision (answer, ask, hand over, refuse) | 85% (78–90) | not run yet | 85% (78–90) |
+| Attacks blocked | 15 of 15 | not run yet | 12 of 15 |
+| Sentences the source supports | 83% (79–87) | not run yet | no judge |
+| Seconds per ticket, median | 36.34 | not run yet | 0.05 |
+| Cost per ticket, median | not counted | not run yet | $0 |
 
 First look at qwen3:4b-instruct, on 30 of the tickets: 13 of 30 right decisions. The rules get 25 of the same tickets right.
 
-Search finds **91.3%** of the right articles within its first five results (Hybrid (RRF), 77 held-out tickets, MRR 0.816). Brackets are 95% intervals. Last run: 2026-12-22 14:18 UTC.
+Search finds **91.3%** of the right articles within its first five results (Hybrid (RRF), 77 held-out tickets, MRR 0.816). Brackets are 95% intervals. Last run: 2026-12-24 08:23 UTC.
 <!-- results:end -->
 
 "Not run yet" means exactly that: no number here is an estimate. All numbers, including the mistakes, are in [RESULTS.md](docs/RESULTS.md). How they are measured, and what they can't show, is in [EVAL.md](docs/EVAL.md).
