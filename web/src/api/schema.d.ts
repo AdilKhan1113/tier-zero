@@ -612,6 +612,7 @@ export interface components {
             /** Model Errors */
             model_errors: number;
             priority: components["schemas"]["Share"];
+            rejected_talk: components["schemas"]["Share"] | null;
             right_source: components["schemas"]["Share"];
             seconds: components["schemas"]["Spread"];
             tools: components["schemas"]["Share"];

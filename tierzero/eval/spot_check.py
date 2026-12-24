@@ -28,6 +28,7 @@ class SpotCheck(BaseModel):
     agree: Share
     kappa: float | None  # agreement beyond chance. None when one of the two gave the same answer everywhere
     person_supported: Share
+    judge_supported: Share
 
     @property
     def done(self) -> bool:
@@ -96,4 +97,5 @@ def read_worksheet(folder: Path, run: AgentRun) -> SpotCheck | None:
         agree=Share(k=sum(a == b for a, b in pairs), n=len(pairs)),
         kappa=kappa(pairs),
         person_supported=Share(k=sum(a for a, _ in pairs), n=len(pairs)),
+        judge_supported=Share(k=sum(b for _, b in pairs), n=len(pairs)),
     )

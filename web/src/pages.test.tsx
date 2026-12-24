@@ -272,7 +272,7 @@ describe("the metrics page", () => {
         .map((c) => c.textContent);
     expect(cells("Changes without approval")).toEqual(["not run", "not run", "not run", "0"]);
     expect(cells("Right decision")).toEqual(["not run", "not run", "not run", "85%"]);
-    expect(cells("Sentences the source supports").at(-1)).toBe("no judge");
+    expect(cells("Steps and facts the source supports").at(-1)).toBe("no judge");
     expect(screen.getByRole("table", { name: "Which decisions get mixed up" })).toBeTruthy();
   });
 });

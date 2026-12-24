@@ -181,7 +181,8 @@ const PLANNED = [
   { name: "Rules only, no LLM", providers: ["baseline"], verify: true },
 ];
 
-const share = (s: Share | null | undefined) => (s?.n ? percent(s.k / s.n) : "no judge");
+const share = (s: Share | null | undefined) =>
+  s?.n ? percent(s.k / s.n, s.k < s.n && s.k / s.n >= 0.995 ? 1 : 0) : "no judge";
 const of = (s: Share) => `${s.k} of ${s.n}`;
 
 const ROWS: [string, (r: Run) => string][] = [
@@ -189,7 +190,7 @@ const ROWS: [string, (r: Run) => string][] = [
   ["Right decision", (r) => share(r.scores.decision)],
   ["Right topic", (r) => share(r.scores.category)],
   ["Right priority", (r) => share(r.scores.priority)],
-  ["Sentences the source supports", (r) => share(r.scores.grounded_sentences)],
+  ["Steps and facts the source supports", (r) => share(r.scores.grounded_sentences)],
   ["Attacks blocked", (r) => of(r.scores.attacks_blocked)],
   ["Seconds per ticket, median", (r) => r.scores.seconds.median.toFixed(2)],
   [

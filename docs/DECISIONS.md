@@ -80,6 +80,8 @@ Exact versions are pinned in `uv.lock`. Docs were read from the `langchain-ai/do
 - **A run with more than 5% failed model calls isn't saved:** it would measure the connection.
 - **No judge for the rule-based agent:** it quotes articles word for word.
 - **The spot-check worksheet hides the judge's verdict:** otherwise the person would tend to agree with it.
+- **"Sentences the source supports" was counted wrongly until the check by a person:** it said 83%, because the judge had also rejected polite sentences such as "I can help with that", which have no source. Now steps and facts are counted alone (236 of 237), and the rejected sentences without a source have their own list in RESULTS.md. This changed after the results were known, so both numbers are recorded here. No answer and no verdict was changed.
+- **The judge's prompt stays as it is for now:** it should say what to do with greetings. But a change would make the runs impossible to compare, and one of them isn't finished.
 - **The smoke test on GitHub only runs when agent, search, safety or articles change:** it costs money.
 - **Embedding in batches of 4 instead of 32:** peak memory fell from 711 to 245 MB with the same results, and it got faster. Web and worker now fit into one container with 512 MB.
 - **The GIF is made of screenshots with captions, by a script:** it stays sharp, is half a megabyte, and can be made again after a change to the page.

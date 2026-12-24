@@ -23,6 +23,7 @@ from tierzero.api.console import saved_evaluation
 from tierzero.config import ModelSettings, Settings
 from tierzero.eval import suite
 from tierzero.eval.agent_metrics import (
+    AgentRun,
     CaseResult,
     Sentence,
     Share,
@@ -36,9 +37,9 @@ from tierzero.eval.agent_metrics import (
 from tierzero.eval.database import temporary_copy
 from tierzero.eval.dataset import EvalCase, load_cases
 from tierzero.eval.judge import Judge, build_judge
-from tierzero.eval.parts import run_in_parts
+from tierzero.eval.parts import Part, run_in_parts
 from tierzero.eval.records import save
-from tierzero.eval.report import write_report
+from tierzero.eval.report import spot_check_text, with_interval, write_report
 from tierzero.eval.run_agent import Arm, EvaluationError, Finished, changed, run_agent
 from tierzero.eval.spot_check import kappa, read_worksheet, write_worksheet
 
@@ -131,7 +132,7 @@ def test_scores_by_hand() -> None:
     assert s.cost_usd.total == 0.5
 
 
-def test_courtesy_earns_no_points_but_a_false_claim_in_it_costs_some() -> None:
+def test_sentences_without_a_source_are_counted_on_their_own() -> None:
     s = scores(
         [
             result(
@@ -142,11 +143,19 @@ def test_courtesy_earns_no_points_but_a_false_claim_in_it_costs_some() -> None:
             ),
             result(sentences=[Sentence(kind="say", text="It's fixed", cites=[], supported=False)]),
             result(sentences=[Sentence(kind="fact", text="never judged", cites=["KB-1 §1"])]),
+            result(sentences=[Sentence(kind="step", text="B", cites=["KB-1 §1"], supported=False)]),
         ]
     )
-    assert s.grounded_sentences and s.grounded_answers
+    assert s.grounded_sentences and s.grounded_answers and s.rejected_talk
+    assert (s.rejected_talk.k, s.rejected_talk.n) == (1, 2)
     assert (s.grounded_sentences.k, s.grounded_sentences.n) == (1, 2)
     assert (s.grounded_answers.k, s.grounded_answers.n) == (1, 2)
+
+
+def test_almost_all_is_not_shown_as_all() -> None:
+    assert with_interval(Share(k=236, n=237)).startswith("99.6% (")
+    assert with_interval(Share(k=237, n=237)).startswith("100% (")
+    assert with_interval(Share(k=102, n=120)) == "85% (78–90)"
 
 
 def test_intervals_and_spread() -> None:
@@ -294,6 +303,15 @@ def test_judge_spot_check_and_report(own: Settings, template_url: str, cases: li
     text = write_report(own.docs_dir).read_text(encoding="utf-8")
     assert "the person and the judge" in text and "not done yet" not in text
 
+    assert check.judge_supported.k < check.judge_supported.n and "says nothing about its no" not in text
+    assert "### What the judge didn't accept" in text
+
+    yes_only = run.model_copy(deep=True)
+    for sentence in (s for c in yes_only.cases for s in c.sentences if s.supported is not None):
+        sentence.supported = True
+    fill(lambda r: "yes")
+    assert "says nothing about its no" in spot_check_text(read_worksheet(results, yes_only), yes_only)
+
     fill(lambda r: "maybe")
     with pytest.raises(ValueError, match="write yes or no"):
         read_worksheet(results, run)
@@ -321,6 +339,21 @@ def test_a_judge_that_fails_leaves_the_answer_unjudged(
 
     run = judged_run(own, template_url, cases, Broken("")).run
     assert run.scores.grounded_sentences is None
+
+
+def test_the_saved_results_match_their_tickets() -> None:
+    """After a change to a metric, the old files would otherwise keep numbers that nobody calculates any more."""
+    folder = Path("docs/results")
+    texts = {p: p.read_text(encoding="utf-8") for p in folder.rglob("*.json")}
+    runs = {
+        p: AgentRun.model_validate_json(t)
+        for p, t in texts.items()
+        if p.name.startswith(("agent-", "sample-"))
+    }
+    runs |= {p: Part.model_validate_json(t).run for p, t in texts.items() if p.parent.name == "parts"}
+    assert runs
+    for path, run in runs.items():
+        assert run.scores == scores(run.cases), path
 
 
 def test_kappa() -> None:

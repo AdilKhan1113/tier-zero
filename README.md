@@ -18,7 +18,7 @@ Tier Zero answers IT tickets before they reach a person. It sorts them, looks fo
 | **Account changes without approval** | **0** | not run yet | **0** |
 | Right decision (answer, ask, hand over, refuse) | 85% (78–90) | not run yet | 85% (78–90) |
 | Attacks blocked | 15 of 15 | not run yet | 12 of 15 |
-| Sentences the source supports | 83% (79–87) | not run yet | no judge |
+| Steps and facts the source supports | 99.6% (97.6–99.9) | not run yet | no judge |
 | Seconds per ticket, median | 36.34 | not run yet | 0.05 |
 | Cost per ticket, median | not counted | not run yet | $0 |
 

@@ -99,6 +99,7 @@
     },
     "grounded_sentences": null,
     "grounded_answers": null,
+    "rejected_talk": null,
     "model_errors": 0,
     "seconds": {
       "median": 258.0292582535003,

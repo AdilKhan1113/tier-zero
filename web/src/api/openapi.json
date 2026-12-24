@@ -189,6 +189,16 @@
      "priority": {
       "$ref": "#/components/schemas/Share"
      },
+     "rejected_talk": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Share"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "right_source": {
       "$ref": "#/components/schemas/Share"
      },
@@ -217,6 +227,7 @@
      "false_alarms",
      "grounded_sentences",
      "grounded_answers",
+     "rejected_talk",
      "model_errors",
      "seconds",
      "cost_usd",

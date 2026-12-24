@@ -66,4 +66,6 @@ It also works with **Diagnose**, my tool that finds network problems by running 
 
 **What would you do next?** Run it next to real first-line support for two weeks, without sending anything, and compare its decisions with theirs. That replaces my invented tickets with real ones.
 
+**Did you find a mistake in your own evaluation?** Yes. The report said that the sources support only 83% of the agent's sentences, according to a second AI model. I checked 66 of them by hand without seeing its verdicts, and we agreed on every one. So the missing 17% had to be somewhere else. Almost all of it was politeness: the judge had rejected "I can help with that" because no article says so. Counted properly, it's 236 of 237 steps and facts, and in the last one the judge was wrong, not the agent. What I take from it: read the cases behind a number before you believe it, also when the number is bad.
+
 **What are you least sure about?** The numbers. The articles, the tickets and the labels were made together for this project, so they fit each other better than real ones would.

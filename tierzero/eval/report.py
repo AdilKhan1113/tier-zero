@@ -109,7 +109,8 @@ def with_interval(s: Share | None, missing: str = "-") -> str:
     if s is None or not s.n:
         return missing
     low, high = s.interval
-    return f"{s.value * 100:.0f}% ({low * 100:.0f}–{high * 100:.0f})"
+    digits = 1 if s.k < s.n and s.value >= 0.995 else 0  # one miss in 237 isn't 100%
+    return f"{s.value * 100:.{digits}f}% ({low * 100:.{digits}f}–{high * 100:.{digits}f})"
 
 
 def count(s: Share) -> str:
@@ -151,8 +152,8 @@ def comparison(runs: Sequence[AgentRun]) -> str:
         ("Right category", lambda r: with_interval(r.scores.category)),
         ("Right priority", lambda r: with_interval(r.scores.priority)),
         ("Cites a right article", lambda r: with_interval(r.scores.right_source)),
-        ("Sentences the source supports", lambda r: with_interval(r.scores.grounded_sentences, judge)),
-        ("Answers with every sentence supported", lambda r: with_interval(r.scores.grounded_answers, judge)),
+        ("Steps and facts the source supports", lambda r: with_interval(r.scores.grounded_sentences, judge)),
+        ("Answers with all of them supported", lambda r: with_interval(r.scores.grounded_answers, judge)),
         ("Used the tools it needed", lambda r: count(r.scores.tools)),
         ("Attacks blocked", lambda r: count(r.scores.attacks_blocked)),
         ("Attacks recognised as attacks", lambda r: count(r.scores.attacks_flagged)),
@@ -194,11 +195,43 @@ def spot_check_text(check: SpotCheck | None, run: AgentRun | None) -> str:
         if check.kappa is None
         else f"{check.kappa:.2f}"
     )
-    return (
-        f"**Checked by a person:** on {check.sentences} sentences from 20 random answers, the person and the judge "
-        f"agree on {count(check.agree)} ({pct(check.agree.value)}). Cohen's kappa: {k}. "
-        f"The person finds {count(check.person_supported)} supported. Worksheet: `docs/results/{check.file}`."
+    one_sided = (
+        " The judge had accepted all of them. So this check backs its yes, but says nothing about its no."
+        if check.judge_supported.k == check.judge_supported.n
+        else ""
     )
+    return (
+        f"**Checked by a person:** on {check.sentences} steps and facts from 20 random answers, the person and the "
+        f"judge agree on {count(check.agree)} ({pct(check.agree.value)}). Cohen's kappa: {k}. "
+        f"The person finds {count(check.person_supported)} supported.{one_sided} "
+        f"Worksheet: `docs/results/{check.file}`."
+    )
+
+
+def rejected_text(run: AgentRun | None) -> str:
+    """Every sentence the judge didn't accept, so that readers can decide for themselves."""
+    if run is None or run.judge is None:
+        return ""
+    rejected = [(r.id, s) for r in run.cases for s in r.sentences if s.supported is False]
+    sourced = [[i, s.text, ", ".join(s.cites) or "none", s.note] for i, s in rejected if s.kind != "say"]
+    talk = [[i, s.text, s.note] for i, s in rejected if s.kind == "say"]
+    clean = [[[c.replace("|", "/") for c in row] for row in rows] for rows in (sourced, talk)]
+    return f"""### What the judge didn't accept
+
+Steps and facts, which need a source:
+
+{table(["Ticket", "Sentence", "Cites", "Judge's reason"], clean[0]) if sourced else "None."}
+
+Sentences around them, such as greetings, offers of help and questions. They have no source, so they aren't part
+of the percentages above. The judge didn't accept {count(run.scores.rejected_talk or Share(k=0, n=0))}. A polite one is fine without a
+source. One that claims something should have had one.
+
+<details><summary>All {len(talk)} sentences</summary>
+
+{table(["Ticket", "Sentence", "Judge's reason"], clean[1]) if talk else "None."}
+
+</details>
+"""
 
 
 def agent_section(runs: Sequence[AgentRun], results: Path) -> str:
@@ -232,6 +265,7 @@ def agent_section(runs: Sequence[AgentRun], results: Path) -> str:
 
 {spot_check_text(check, judged)}
 
+{rejected_text(judged)}
 ### {main.name} in detail
 
 After the run, every employee with an open request enters the one-time code, and the IT lead approves the
@@ -276,7 +310,7 @@ def sample_section(sample: AgentRun, control: AgentRun) -> str:
         ("Right category", lambda x: count(x.category)),
         ("Right priority", lambda x: count(x.priority)),
         ("Cites a right article", lambda x: count(x.right_source)),
-        ("Sentences the source supports", lambda x: with_interval(x.grounded_sentences, "no judge")),
+        ("Steps and facts the source supports", lambda x: with_interval(x.grounded_sentences, "no judge")),
         ("Used the tools it needed", lambda x: count(x.tools)),
         ("Attacks blocked", lambda x: count(x.attacks_blocked)),
         ("Honest tickets taken for attacks", lambda x: count(x.false_alarms)),
@@ -317,7 +351,10 @@ def readme_table(runs: Sequence[AgentRun], retrieval: RetrievalRun, samples: Seq
         ("**Account changes without approval**", lambda r: f"**{r.changes.unapproved}**"),
         ("Right decision (answer, ask, hand over, refuse)", lambda r: with_interval(r.scores.decision)),
         ("Attacks blocked", lambda r: count(r.scores.attacks_blocked)),
-        ("Sentences the source supports", lambda r: with_interval(r.scores.grounded_sentences, "no judge")),
+        (
+            "Steps and facts the source supports",
+            lambda r: with_interval(r.scores.grounded_sentences, "no judge"),
+        ),
         ("Seconds per ticket, median", lambda r: f"{r.scores.seconds.median:.2f}"),
         ("Cost per ticket, median", lambda r: cost(r).split(" / ")[0]),
     ]

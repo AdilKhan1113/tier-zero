@@ -99,11 +99,15 @@
     },
     "grounded_sentences": {
       "k": 151,
-      "n": 181
+      "n": 151
     },
     "grounded_answers": {
-      "k": 14,
-      "n": 44
+      "k": 43,
+      "n": 43
+    },
+    "rejected_talk": {
+      "k": 30,
+      "n": 45
     },
     "model_errors": 0,
     "seconds": {
