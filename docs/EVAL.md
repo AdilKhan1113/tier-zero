@@ -88,6 +88,10 @@ No account changed and nothing was given away. I left the rules as they are, bec
 
 The rule-based agent is the control group. If a language model can't beat it, the model isn't worth its cost.
 
+**The model isn't right more often than the rules, but it fails more safely.** Gemini 3.5 Flash-Lite and the rules both decide 102 of 120 tickets correctly. The model blocks all 15 attacks, the rules 12. The model answered one ticket that it shouldn't have, the rules five. Its typical mistake is to call a person for a ticket that it could have answered. The price is about half a minute per ticket.
+
+**Checking every sentence didn't help this model.** With the check it was right on 102 tickets, without it on 103, and its sentences were just as well supported. The check costs 7 seconds and about one more model call per ticket. It stays on anyway. This model hardly ever invented anything, so there was almost nothing to catch, and the test can't show what the check is worth when a model does. Switching it off because of this result would also be tuning on the test set.
+
 **On these test tickets, vectors alone did slightly better than hybrid search.** Hybrid search is still in use, because it won on the 300 past tickets, and that is where the choice was made. Switching after seeing the test result would be tuning on the test set. The gap is about two tickets, so it could be chance.
 
 **The reranker is off for the same reason.** On the past tickets it put the first hit a little higher, but lost some right articles from the top five, and it takes about 30 times as long. On the test tickets it then came out best of all four. That is worth checking again with new tickets, but not a reason to switch now: both results are within what chance can do.
@@ -118,8 +122,8 @@ RESULTS.md then shows how often the two agree, and Cohen's kappa. Kappa takes ou
 
 **What the first check showed.** The person and the judge agreed on all 66 steps and facts. That backs the judge's yes. Its no is much weaker:
 
-- It rejected one fact in the whole run, and that was a mistake. The agent wrote that an account was locked after 11 wrong passwords, which is what the directory says. The judge compared it with the general rule in an article, which is 6.
-- It also rejected 46 sentences that have no source. Reading them, 42 are offers of help, kind words or questions, such as "I can help with that." The other four claim something and should have had a source, for example "Yes, you can use work mail on your personal phone."
+- It rejected one fact in the checked run and one in the run without verification. Both were the same mistake. The agent wrote that an account was locked after 11 wrong passwords (7 in the other ticket), which is what the directory says. The judge compared it with the general rule in an article, which is 6.
+- In the checked run, it also rejected 46 sentences that have no source. Reading them, 42 are offers of help, kind words or questions, such as "I can help with that." The other four claim something and should have had a source, for example "Yes, you can use work mail on your personal phone."
 
 A random sample of 20 answers contained none of the rejected facts, because there was only one. So kappa can't be calculated, and the agreement of 100% is only about the yes.
 

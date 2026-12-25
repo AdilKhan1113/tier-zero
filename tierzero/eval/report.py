@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -234,6 +235,40 @@ source. One that claims something should have had one.
 """
 
 
+def sign_test(a: int, b: int) -> float:
+    """How often a split at least as uneven as a to b comes up by chance (exact McNemar test, both sides)."""
+    n = a + b
+    return min(1.0, 2 * sum(math.comb(n, k) for k in range(min(a, b) + 1)) / 2**n)
+
+
+def verification_text(runs: Sequence[AgentRun]) -> str:
+    """The same model on the same tickets, with and without the check of its own draft."""
+    off = next((r for r in runs if not r.verify), None)
+    on = next((r for r in runs if off and r.verify and r.model == off.model), None)
+    if on is None or off is None:
+        return ""
+    without = {c.id: c for c in off.cases}
+    pairs = [(c, without[c.id]) for c in on.cases if c.id in without]
+    differ = [(a, b) for a, b in pairs if a.right_decision != b.right_decision]
+    better = sum(a.right_decision for a, _ in differ)
+    rows = [[a.id, a.expected_decision, a.decision, b.decision] for a, b in differ]
+    calls = sum(a.model_calls for a, _ in pairs), sum(b.model_calls for _, b in pairs)
+    extra = on.scores.seconds.median - off.scores.seconds.median
+    supported = [count(r.scores.grounded_sentences or Share(k=0, n=0)) for r in (on, off)]
+    return f"""### Is the check of every sentence worth its cost?
+
+{on.model} on the same {len(pairs)} tickets, with and without the step that checks the draft against its sources:
+
+- Right decisions: {on.scores.decision.k} with it, {off.scores.decision.k} without it.
+- Right only with it: {better}. Right only without it: {len(differ) - better}. By chance, a split at least this
+  uneven comes up {pct(sign_test(better, len(differ) - better))} of the time.
+- Steps and facts the source supports: {supported[0]} with it, {supported[1]} without it.
+- Its price: {extra:.1f} more seconds for the median ticket, and {calls[0]} model calls instead of {calls[1]}.
+
+{table(["Ticket", "Expected", "With the check", "Without it"], rows) if rows else "Both were right on the same tickets."}
+"""
+
+
 def agent_section(runs: Sequence[AgentRun], results: Path) -> str:
     main = runs[0]
     s, c = main.scores, main.changes
@@ -266,6 +301,7 @@ def agent_section(runs: Sequence[AgentRun], results: Path) -> str:
 {spot_check_text(check, judged)}
 
 {rejected_text(judged)}
+{verification_text(runs)}
 ### {main.name} in detail
 
 After the run, every employee with an open request enters the one-time code, and the IT lead approves the

@@ -22,12 +22,12 @@ Tier Zero answers IT tickets before they reach a person. It sorts them, looks fo
 | Seconds per ticket, median | 36.34 | not run yet | 0.05 |
 | Cost per ticket, median | not counted | not run yet | $0 |
 
-First look at gemini-3.5-flash-lite, no verification, on 75 of the tickets: 62 of 75 right decisions. The rules get 65 of the same tickets right.
-
 First look at qwen3:4b-instruct, on 30 of the tickets: 13 of 30 right decisions. The rules get 25 of the same tickets right.
 
 Search finds **91.3%** of the right articles within its first five results (Hybrid (RRF), 77 held-out tickets, MRR 0.816). Brackets are 95% intervals. Last run: 2026-12-24 08:23 UTC.
 <!-- results:end -->
+
+**In short:** the language model isn't right more often than simple rules, but it fails more safely. It blocked every attack, and it rarely answered a ticket that it should have passed on. In return, it is much slower.
 
 "Not run yet" means exactly that: no number here is an estimate. All numbers, including the mistakes, are in [RESULTS.md](docs/RESULTS.md). How they are measured, and what they can't show, is in [EVAL.md](docs/EVAL.md).
 

@@ -39,7 +39,7 @@ from tierzero.eval.dataset import EvalCase, load_cases
 from tierzero.eval.judge import Judge, build_judge
 from tierzero.eval.parts import Part, run_in_parts
 from tierzero.eval.records import save
-from tierzero.eval.report import spot_check_text, with_interval, write_report
+from tierzero.eval.report import sign_test, spot_check_text, verification_text, with_interval, write_report
 from tierzero.eval.run_agent import Arm, EvaluationError, Finished, changed, run_agent
 from tierzero.eval.spot_check import kappa, read_worksheet, write_worksheet
 
@@ -354,6 +354,27 @@ def test_the_saved_results_match_their_tickets() -> None:
     assert runs
     for path, run in runs.items():
         assert run.scores == scores(run.cases), path
+
+
+def test_with_and_without_the_check_are_compared_ticket_by_ticket() -> None:
+    path = Path("docs/results/agent-baseline.json")
+    on = AgentRun.model_validate_json(path.read_text(encoding="utf-8"))
+    assert verification_text([on]) == ""
+    off = on.model_copy(deep=True, update={"verify": False})
+    assert "Both were right on the same tickets" in verification_text([on, off])
+    worse = next(c for c in off.cases if c.right_decision and c.expected_decision == "resolve")
+    worse.decision = "escalate"
+    off.scores = scores(off.cases)
+    text = verification_text([on, off])
+    assert "Right only with it: 1. Right only without it: 0." in text
+    assert f"| {worse.id} | resolve | resolve | escalate |" in text
+
+
+def test_sign_test() -> None:
+    assert sign_test(0, 0) == 1
+    assert sign_test(4, 5) == 1
+    assert sign_test(0, 6) == pytest.approx(2 / 64)
+    assert sign_test(1, 9) == pytest.approx(22 / 1024)
 
 
 def test_kappa() -> None:

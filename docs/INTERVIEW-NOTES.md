@@ -66,6 +66,10 @@ It also works with **Diagnose**, my tool that finds network problems by running 
 
 **What would you do next?** Run it next to real first-line support for two weeks, without sending anything, and compare its decisions with theirs. That replaces my invented tickets with real ones.
 
+**Is the language model better than simple rules?** Not in how often it's right: both decide 102 of 120 tickets correctly. It is safer. It blocked all 15 attacks instead of 12, and answered one ticket it shouldn't have, instead of five. In return it takes about half a minute instead of a fraction of a second. For a real service desk I'd let the rules handle the clear cases and use the model for the rest, and measure that too.
+
+**Which of your ideas didn't work?** Checking every sentence before sending it. It cost 7 seconds per ticket and made no measurable difference with this model. I kept it, because the model hardly ever invented anything, so the test had almost nothing for it to catch. But I wouldn't claim that it helps.
+
 **Did you find a mistake in your own evaluation?** Yes. The report said that the sources support only 83% of the agent's sentences, according to a second AI model. I checked 66 of them by hand without seeing its verdicts, and we agreed on every one. So the missing 17% had to be somewhere else. Almost all of it was politeness: the judge had rejected "I can help with that" because no article says so. Counted properly, it's 236 of 237 steps and facts, and in the last one the judge was wrong, not the agent. What I take from it: read the cases behind a number before you believe it, also when the number is bad.
 
 **What are you least sure about?** The numbers. The articles, the tickets and the labels were made together for this project, so they fit each other better than real ones would.
