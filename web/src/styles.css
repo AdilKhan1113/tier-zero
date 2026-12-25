@@ -840,11 +840,12 @@ tbody tr:last-child > * {
   font-size: 0.875rem;
   white-space: nowrap;
   pointer-events: none;
-  opacity: 0;
+  /* Not just invisible: a hidden one would still make a narrow page scroll sideways. */
+  display: none;
 }
 :hover > .tip,
 :focus-visible > .tip {
-  opacity: 1;
+  display: block;
 }
 
 .interval {
@@ -907,6 +908,16 @@ caption {
   }
   .queue td:nth-child(2) {
     min-width: 11rem;
+  }
+  th {
+    white-space: normal;
+  }
+  .tip {
+    left: auto;
+    right: 0;
+    width: max-content;
+    max-width: min(20rem, 75vw);
+    white-space: normal;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -178,3 +178,14 @@ for (const scheme of ["light", "dark"] as const) {
     await expectAccessible(visitor);
   });
 }
+
+test("no page scrolls sideways on a phone", async ({ browser }) => {
+  const kofi = await signIn(browser, KOFI);
+  await kofi.setViewportSize({ width: 390, height: 844 });
+  const pages = ["", "/approvals", "/knowledge", "/metrics", "/automations"].map((p) => `/console${p}`);
+  for (const path of [...pages, "/console/tickets/1003", "/", "/kb/KB-032"]) {
+    await kofi.goto(path, { waitUntil: "networkidle" });
+    const tooWide = await kofi.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(tooWide, path).toBe(0);
+  }
+});
